@@ -43,6 +43,8 @@ Everything is an array with one value per texel, so you paint with real position
 
 ## Print and labels
 
+A label that goes round a curve lies on many strips. Its texture must run on from strip to strip with no gap or overlap, or letters double at every seam. No check sees that. Render the label close up and read every word.
+
 Draw text with Pillow and `font('arialbd.ttf', size)`; a computer without that font gets a similar one. The examples show how to lay a picture on a flat place in mm. Keep the contrast at 7 to 1, or 4.5 to 1 where it is worn. Copy the layout of a real label from the photo, and use symbols from published artwork.
 
 ## Old plastic

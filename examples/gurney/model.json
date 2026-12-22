@@ -1,6 +1,7 @@
 {
  "name": "Gurney",
  "class": "complex",
+ "budget_why": "A folding ambulance cot: two frames, crossed legs, rails, brakes and four casters, each a mechanism of its own.",
  "finish": {
   "Pad": "textured",
   "Frame": "smooth",

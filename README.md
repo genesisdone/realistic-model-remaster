@@ -66,11 +66,25 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 
 | prop | original | LOD0 | LOD1 | LOD2 | LOD3 | shows |
 |---|---|---|---|---|---|---|
-EXAMPLE_ROWS
+| [Office chair](examples/chair) | 436 | 31,273 | 9,395 | 2,438 | 743 | cushions, cast base, casters |
+| [Gurney](examples/gurney) | 1,550 | 56,564 | 22,648 | 7,391 | 2,175 | a folding frame with many parts |
+| [Fire extinguisher](examples/extinguisher) | 378 | 7,920 | 2,754 | 744 | 264 | the shortest one, with a full plan |
+| [Wheelchair](examples/wheelchair) | 2,242 | 43,208 | 14,600 | 4,810 | 2,008 | tubes, spoked wheels, cloth |
+| [Centrifuge](examples/centrifuge) | 85 | 9,224 | 846 | 272 | 106 | a small device with a dial, lamp and labels |
 
-Build one with `python remaster.py build examples/extinguisher`. BUILD_TIME
+Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes and the centrifuge about 7. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
 
-FAULTS
+These five were made while the tools were growing, before the triangle ceilings and the curve check existed. They are published as they are, so `build` ends with some FAIL lines:
+
+| example | what the checks still find |
+|---|---|
+| Centrifuge | nothing, all pass |
+| Office chair | about twice the triangle ceiling on all levels; eleven curves up to 1.0 mm off round |
+| Wheelchair | about one and a half to two and a half times the ceiling; eleven curves up to 0.9 mm off round |
+| Gurney | frame a little too even in roughness; pad open underneath on the farthest level; eleven curves just over the limit |
+| Fire extinguisher | seal tag 2 mm loose; label so close to the bottle that it can flicker; horn open inside; five curves up to 1.9 mm off round; far outlines change too much. Its small print also doubles at the seams, which no check found: only looking did |
+
+A new prop should end with every check passing.
 
 `examples/extinguisher/plan.json` is a complete plan. The reference photos belong to others, so it only links to them.
 

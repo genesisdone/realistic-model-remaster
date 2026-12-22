@@ -128,7 +128,7 @@ Do one prop at a time and show me old and new side by side before you call it do
  <h2>Good to know</h2>
  <div class="two"><div>
  <h3>The examples are not perfect</h3>
- <p id="faults"></p>
+ <p>They were made while the tools were still growing. The centrifuge passes every check. The chair and wheelchair use about twice the triangles now allowed, and four of the five have curves that are slightly too coarse. The extinguisher's small print doubles at the seams. <a href="https://github.com/genesisdone/realistic-model-remaster#examples">The full list is on GitHub.</a></p>
  </div><div>
  <h3>Checks cannot see beauty</h3>
  <p>They find faults that can be measured. Whether it looks good, and whether the photos show the right product, still needs eyes. The guide makes the AI open its own pictures, and you should too.</p>
@@ -142,7 +142,7 @@ Do one prop at a time and show me old and new side by side before you call it do
  <p>Scanned materials come from <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com">Poly Haven</a> (CC0) and are downloaded from there. The code is under the MIT license.</p>
 </div></footer>
 <script>
-const P={chair:["Office chair","436","CHAIR"],gurney:["Gurney","1,550","GURNEY"],extinguisher:["Extinguisher","378","EXTINGUISHER"],wheelchair:["Wheelchair","2,242","WHEELCHAIR"],centrifuge:["Centrifuge","85","CENTRIFUGE"]};
+const P={chair:["Office chair","436","31,273, 9,395, 2,438, 743"],gurney:["Gurney","1,550","56,564, 22,648, 7,391, 2,175"],extinguisher:["Extinguisher","378","7,920, 2,754, 744, 264"],wheelchair:["Wheelchair","2,242","43,208, 14,600, 4,810, 2,008"],centrifuge:["Centrifuge","85","9,224, 846, 272, 106"]};
 const $=i=>document.getElementById(i);let prop="chair",side="front";
 function show(){const[n,a,b]=P[prop];$("new").src=`img/${prop}_after_${side}.webp`;$("old").src=`img/${prop}_before_${side}.webp`;$("new").alt=`${n}, remaster, ${side}`;$("old").alt=`${n}, original, ${side}`;$("count").textContent=`${n}: ${a} triangles in the original. Remaster, near to far: ${b}.`;
 document.querySelectorAll("#props button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.p==prop));document.querySelectorAll("#sides button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.s==side))}
