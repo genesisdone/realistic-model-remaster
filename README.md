@@ -72,7 +72,7 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | [Wheelchair](examples/wheelchair) | 2,242 | 43,208 | 14,600 | 4,810 | 2,008 | tubes, spoked wheels, cloth |
 | [Centrifuge](examples/centrifuge) | 85 | 9,224 | 846 | 272 | 106 | a small device with a dial, lamp and labels |
 
-Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes and the centrifuge about 7. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
+Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes, the centrifuge 7.5, the gurney 8, the wheelchair 9 and the office chair 11. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
 
 These five were made while the tools were growing, before the triangle ceilings and the curve check existed. They are published as they are, so `build` ends with some FAIL lines:
 
