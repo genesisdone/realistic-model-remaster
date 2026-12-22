@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realistic model remaster</title>
+<meta name="description" content="Tools and a written guide that let an AI model rebuild old game props as realistic, worn, game-ready models with four detail levels.">
+<meta property="og:title" content="Realistic model remaster">
+<meta property="og:description" content="Give an AI model an old game prop and photos of the real thing. Get back a game-ready model with four detail levels.">
+<meta property="og:image" content="https://genesisdone.github.io/realistic-model-remaster/img/before-after.jpg">
+<style>
+:root{--ground:#1b1c1c;--raised:#252726;--line:#3b3e3c;--text:#e9e7e0;--soft:#aeb0a8;--enamel:#e0a81c;--enamel-ink:#201800;--head:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Franklin Gothic Medium","Arial Narrow",sans-serif;--body:"Segoe UI","Avenir Next","Helvetica Neue",Arial,sans-serif;--mono:"Cascadia Mono","SF Mono",Consolas,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--ground);color:var(--text);font:17px/1.6 var(--body)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.5rem,5vw,4.1rem);letter-spacing:-.01em}h2{font-size:clamp(1.7rem,3vw,2.35rem);margin-bottom:18px}h3{font-size:1.2rem;margin-bottom:6px}
+p{margin:0 0 1em;max-width:66ch}a{color:var(--enamel);text-underline-offset:3px}a:hover{color:#f3c552}
+:focus-visible{outline:3px solid var(--enamel);outline-offset:3px}
+header{padding:52px 0 0}
+.lead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.lead p{font-size:1.15rem;color:var(--soft);margin:22px 0 28px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.b{display:inline-block;font:600 1rem/1 var(--head);padding:15px 22px;border-radius:4px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:none;cursor:pointer}
+.b:hover{border-color:var(--soft);color:var(--text)}.b.main{background:var(--enamel);border-color:var(--enamel);color:var(--enamel-ink)}.b.main:hover{background:#f3c552;color:var(--enamel-ink)}
+.stage{position:relative;height:min(68vh,640px);min-height:380px;display:flex;align-items:center;justify-content:center;background:#232424;border-radius:6px;overflow:hidden}
+.pair{position:relative;aspect-ratio:var(--ar,4/5);height:100%;max-width:100%;flex:none;touch-action:pan-y;cursor:ew-resize;--at:50%}
+.pair img{position:absolute;inset:0;display:block;height:100%;width:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pair .old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+.pair::after{content:"";position:absolute;top:0;bottom:0;left:var(--at);width:2px;margin-left:-1px;background:var(--enamel);pointer-events:none}
+.pair input{position:absolute;inset:auto 0 0 0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.pair:has(input:focus-visible){outline:3px solid var(--enamel);outline-offset:-3px}
+.pair.wide{height:auto;width:100%}.tag{position:absolute;bottom:14px;font:600 .92rem/1 var(--head);background:rgba(18,19,19,.82);padding:8px 11px;border-radius:3px;pointer-events:none}.tag.l{left:14px}.tag.r{right:14px}
+.under{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;margin-top:12px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{font:600 .97rem/1 var(--head);color:var(--soft);background:none;border:0;border-bottom:2px solid transparent;padding:11px 8px;cursor:pointer}.pick button:hover{color:var(--text)}.pick button[aria-pressed=true]{color:var(--text);border-color:var(--enamel)}
+.count{font-size:.97rem;color:var(--soft);font-variant-numeric:tabular-nums;margin:6px 0 0;max-width:none}
+section{padding:84px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px}
+table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:var(--head);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 32px}
+ol.steps li{counter-increment:s;border-top:2px solid var(--line);padding-top:14px}ol.steps li::before{content:counter(s);font:600 1.1rem/1 var(--head);color:var(--enamel)}ol.steps h3{margin-top:8px}ol.steps p{font-size:1rem;color:var(--soft);margin:0}
+.code{position:relative;background:var(--raised);border:1px solid var(--line);border-radius:5px;margin:0 0 18px}
+.code pre{margin:0;padding:18px 92px 18px 20px;overflow-x:auto;font:15px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code button{position:absolute;top:10px;right:10px;font:600 .88rem/1 var(--head);color:var(--text);background:#343736;border:1px solid var(--line);border-radius:3px;padding:9px 12px;cursor:pointer}.code button:hover{border-color:var(--soft)}
+ul{padding-left:1.15em;margin:0 0 1em}li{margin:.35em 0}
+footer{margin-top:96px;padding:30px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:.97rem}
+@media(max-width:900px){.lead,.two{grid-template-columns:minmax(0,1fr)}.lead{gap:30px}ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-top:32px}section{padding-top:62px}.stage{height:auto;min-height:0}.pair{height:auto;width:min(100%,calc(72vh*var(--n,.8)))}}
+@media(max-width:520px){.wrap{padding:0 18px}ol.steps{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="lead">
+  <div>
+   <h1>Rebuild old game props as the real thing</h1>
+   <p>Give an AI coding model an old prop and photos of the real object. These tools and this guide take it to a worn, realistic model with scanned materials and four detail levels, ready for a game.</p>
+   <div class="acts"><a class="b main" href="#start">Get started</a><a class="b" href="https://github.com/genesisdone/realistic-model-remaster">View on GitHub</a></div>
+  </div>
+  <div>
+   <div class="stage"><div class="pair" id="pair"><img id="new" alt=""><img id="old" class="old" alt=""><input id="cut" type="range" min="0" max="100" value="50" aria-label="Show more of the original or of the remaster"></div><span class="tag l">Original</span><span class="tag r">Remaster</span></div>
+   <div class="under"><div class="pick" id="props" role="group" aria-label="Prop"></div><div class="pick" id="sides" role="group" aria-label="Side"><button data-s="front" aria-pressed="true">Front</button><button data-s="back" aria-pressed="false">Back</button></div></div>
+   <p class="count" id="count" aria-live="polite"></p>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+<section>
+ <h2>The original says what it is, not how well it was made</h2>
+ <p>Old props were limited by the console and by the schedule. A copy with more polygons keeps those limits. So the original and the real object each decide different things.</p>
+ <div class="scroll"><table><thead><tr><th>The original decides</th><th>The real object decides</th></tr></thead><tbody>
+ <tr><td>What it is and what it is for</td><td>How every part is made, curved and joined</td></tr>
+ <tr><td>Size, place and direction</td><td>Bends, edges, thickness</td></tr>
+ <tr><td>Which working parts there are, and where</td><td>The true shape of each part</td></tr>
+ <tr><td>The color family</td><td>The material inside that family</td></tr>
+ <tr><td>Features and damage put there on purpose</td><td>What was left out: base, back, feet, hinges, seams</td></tr></tbody></table></div>
+</section>
+<section>
+ <h2>What the AI does for each prop</h2>
+ <ol class="steps">
+ <li><h3>Measure</h3><p>The old model is measured and photographed from six sides.</p></li>
+ <li><h3>Research</h3><p>It finds the exact real product and photos of every part.</p></li>
+ <li><h3>Plan</h3><p>Parts, screws, labels, materials and wear are written down until the plan check finds no gap.</p></li>
+ <li><h3>Shape</h3><p>One short Python file builds all four levels in seconds, in real millimetres.</p></li>
+ <li><h3>Paint</h3><p>Scanned surfaces are laid on with wear where hands, floors and water cause it.</p></li>
+ <li><h3>Check</h3><p>Scripts look for flat color, floating parts, flicker, stretched texture, faceted curves and wasted triangles.</p></li>
+ <li><h3>Compare</h3><p>Old and new are rendered under one camera and light, beside the real photos.</p></li>
+ <li><h3>You decide</h3><p>The AI shows the result. Only you call it finished.</p></li></ol>
+</section>
+<section id="start">
+ <h2>Get started</h2>
+ <div class="two"><div>
+ <h3>What you need</h3>
+ <ul>
+ <li><a href="https://www.blender.org/download/">Blender 5.2</a>, where this was built and tested</li>
+ <li><a href="https://www.python.org/downloads/">Python 3.12</a> or newer, with NumPy, SciPy, OpenCV and Pillow</li>
+ <li>An AI coding agent that can run commands and look at pictures, such as Claude Code or Codex</li>
+ <li>A graphics card is best. Without one Blender uses the processor, which takes much longer</li>
+ <li>16 GB of memory, and about 2 GB of free space to start</li></ul>
+ <p>It was made and tested on Windows with an NVIDIA RTX 5070. Mac, Linux and other cards are supported in the code but have not been tried.</p>
+ </div><div>
+ <h3>Install</h3>
+ <div class="code"><button>Copy</button><pre>git clone https://github.com/genesisdone/realistic-model-remaster
+cd realistic-model-remaster
+python -m pip install -r requirements.txt
+python remaster.py setup</pre></div>
+ <p>Setup finds Blender, downloads 13 scanned materials (about 450 MB) and tests every checker.</p>
+ </div></div>
+ <h3>Then open the folder in your AI agent and say</h3>
+ <div class="code"><button>Copy</button><pre>Read SKILL.md and follow it. Remaster this prop: PATH/TO/old_model.glb
+It is a hospital wheelchair from a 2008 game and should look used, not new.
+Find photos of the real one first, show me the plan, then build it.
+Do one prop at a time and show me old and new side by side before you call it done.</pre></div>
+ <p>To see it work first, build an example that is already written: <code>python remaster.py build examples/extinguisher</code></p>
+</section>
+<section>
+ <h2>Triangle ceilings</h2>
+ <p>Each prop gets a class by what it is. These are the most it may use, and less is better.</p>
+ <div class="scroll"><table><thead><tr><th>Kind of prop</th><th class="n">Closest</th><th class="n">Next</th><th class="n">Far</th><th class="n">Farthest</th></tr></thead><tbody>
+ <tr><td>One flat thing: mouse pad, sign, tray</td><td class="n">500</td><td class="n">160</td><td class="n">50</td><td class="n">12</td></tr>
+ <tr><td>A few parts: switch, bin, box</td><td class="n">2,500</td><td class="n">800</td><td class="n">250</td><td class="n">80</td></tr>
+ <tr><td>Furniture: cabinet, chair, cart</td><td class="n">15,000</td><td class="n">5,000</td><td class="n">1,400</td><td class="n">400</td></tr>
+ <tr><td>Device with many controls or moving parts</td><td class="n">30,000</td><td class="n">10,000</td><td class="n">2,600</td><td class="n">800</td></tr>
+ <tr><td>Several devices in one</td><td class="n">60,000</td><td class="n">24,000</td><td class="n">7,500</td><td class="n">2,200</td></tr></tbody></table></div>
+</section>
+<section>
+ <h2>Good to know</h2>
+ <div class="two"><div>
+ <h3>The examples are not perfect</h3>
+ <p id="faults"></p>
+ </div><div>
+ <h3>Checks cannot see beauty</h3>
+ <p>They find faults that can be measured. Whether it looks good, and whether the photos show the right product, still needs eyes. The guide makes the AI open its own pictures, and you should too.</p>
+ <h3>It writes code, it does not guess a mesh</h3>
+ <p>Every shape is described in Python from real sizes. That takes longer than a generator that makes a mesh from a picture, but every part stays editable and all four levels share one texture.</p>
+ </div></div>
+</section>
+</main>
+<footer><div class="wrap">
+ <p>Original props: Saints Row 2 by Volition, shown for comparison. ULTOR and Blue2 are made-up brands from that game. No game files are included, and this project is not connected to the game's owners.</p>
+ <p>Scanned materials come from <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com">Poly Haven</a> (CC0) and are downloaded from there. The code is under the MIT license.</p>
+</div></footer>
+<script>
+const P={chair:["Office chair","436","CHAIR"],gurney:["Gurney","1,550","GURNEY"],extinguisher:["Extinguisher","378","EXTINGUISHER"],wheelchair:["Wheelchair","2,242","WHEELCHAIR"],centrifuge:["Centrifuge","85","CENTRIFUGE"]};
+const $=i=>document.getElementById(i);let prop="chair",side="front";
+function show(){const[n,a,b]=P[prop];$("new").src=`img/${prop}_after_${side}.webp`;$("old").src=`img/${prop}_before_${side}.webp`;$("new").alt=`${n}, remaster, ${side}`;$("old").alt=`${n}, original, ${side}`;$("count").textContent=`${n}: ${a} triangles in the original. Remaster, near to far: ${b}.`;
+document.querySelectorAll("#props button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.p==prop));document.querySelectorAll("#sides button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.s==side))}
+for(const k in P){const b=document.createElement("button");b.textContent=P[k][0];b.dataset.p=k;b.onclick=()=>{prop=k;show()};$("props").append(b)}
+document.querySelectorAll("#sides button").forEach(b=>b.onclick=()=>{side=b.dataset.s;show()});
+const cut=v=>{v=Math.max(0,Math.min(100,v));$("pair").style.setProperty("--at",v+"%");$("cut").value=v};
+$("cut").oninput=e=>cut(+e.target.value);$("pair").addEventListener("pointermove",e=>{if(e.pointerType=="mouse"&&!e.buttons)return;const r=$("pair").getBoundingClientRect();cut((e.clientX-r.left)/r.width*100)});
+document.querySelectorAll(".code button").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent="Copied"}catch{getSelection().selectAllChildren(b.nextElementSibling);b.textContent="Selected"}setTimeout(()=>b.textContent="Copy",1600)});
+$("new").onload=e=>{const{naturalWidth:w,naturalHeight:h}=e.target;$("pair").style.setProperty("--ar",`${w}/${h}`);$("pair").style.setProperty("--n",w/h);$("pair").classList.toggle("wide",w/h>1)};
+show();
+</script>
+</body>
+</html>

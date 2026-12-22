@@ -1,0 +1,34 @@
+[
+ {
+  "id": "ext-front",
+  "object": "carbon dioxide extinguisher",
+  "shows": [
+   "Amerex 330 CO2 extinguisher studio photo from the front",
+   "label art, valve, ring pin, hose, horn and strap in detail"
+  ],
+  "view": "front",
+  "linked_only": true,
+  "url": "https://firesupplydepot.com/amerex-330-10-lb-carbon-dioxide-fire-extinguisher.html"
+ },
+ {
+  "id": "ext-used",
+  "object": "carbon dioxide extinguisher",
+  "shows": [
+   "used Amerex 10 lb CO2 extinguisher standing against a wall",
+   "painted steel strap clip, dusty horn, chipped shoulder, hose crimp"
+  ],
+  "view": "front",
+  "linked_only": true,
+  "url": "https://commons.wikimedia.org/wiki/File:10lb._CO2_Fire_Extinguisher.jpg"
+ },
+ {
+  "id": "ext-bracket",
+  "object": "carbon dioxide extinguisher",
+  "shows": [
+   "wall hanger bracket for this extinguisher type"
+  ],
+  "view": "back",
+  "linked_only": true,
+  "url": "https://nafeco.com/Products/amerex-extinguisher/330"
+ }
+]

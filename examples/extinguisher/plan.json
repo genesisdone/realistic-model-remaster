@@ -1,0 +1,824 @@
+{
+ "object": "Extinguisher",
+ "slug": "extinguisher",
+ "file": "the old game model (not included)",
+ "original": {
+  "size_mm": [
+   341,
+   221,
+   621
+  ],
+  "pictures": [
+   "../../docs/img/extinguisher_before_front.webp",
+   "../../docs/img/extinguisher_before_back.webp"
+  ],
+  "features": [
+   "Red cylinder 216 mm in diameter with a rounded shoulder, darker toward the foot.",
+   "Silver valve with two flat levers pointing right.",
+   "Black hose that leaves the valve upward, arcs over to the left and runs into a long black tapered horn beside the cylinder.",
+   "White label with black INSTRUCTIONS bar, step list and red picture field.",
+   "Dark foot ring."
+  ],
+  "places": [
+   "In a wall case with a glass door, 1.44 to 2.06 m above the floor."
+  ],
+  "triangles": 378
+ },
+ "current": {
+  "faults": [
+   "Changed into a dry-chemical type with short thin hose; the big black horn is missing.",
+   "Label was redrawn without the original layout.",
+   "Paint is even red with no chips."
+  ],
+  "keep": "Its place inside the case."
+ },
+ "counterpart": {
+  "variant": "Amerex model 330, 10 lb carbon dioxide extinguisher, aluminum cylinder, 10B:C",
+  "why": "Black hose arc, horn beside the cylinder, chrome valve without gauge and a white INSTRUCTIONS label are the features of the original; height 24 in equals the original 621 mm.",
+  "sources": [
+   "https://www.webstaurantstore.com/amerex-fe-330-10-lb-carbon-dioxide-bc-fire-extinguisher-01714-ul-rating-10b-c/62B1714.html",
+   "https://nafeco.com/products/amerex-co2-fire-extinguisher/330",
+   "https://commons.wikimedia.org/wiki/File:10lb._CO2_Fire_Extinguisher.jpg",
+   "https://web.archive.org/web/20050205112341/http://www.amerex-fire.com:80/Literature/co2.pdf"
+  ],
+  "period": {
+   "introduced": "by 2003",
+   "source": "Amerex leaflet Carbon Dioxide, PDF of 19 November 2003: https://web.archive.org/web/20050205112341/http://www.amerex-fire.com:80/Literature/co2.pdf",
+   "note": "Model 330 listed with 10 lb, 24 in height and 10B:C. On sale in 2003 at the latest."
+  }
+ },
+ "dimensions": [
+  {
+   "what": "Overall",
+   "mm": [
+    341,
+    221,
+    621
+   ],
+   "from": "old mesh, measured"
+  },
+  {
+   "what": "Cylinder diameter",
+   "mm": 216,
+   "from": "old mesh; the real 330 has 178 mm"
+  },
+  {
+   "what": "Cylinder straight wall height",
+   "mm": 388,
+   "from": "old mesh, shoulder starts at 388"
+  },
+  {
+   "what": "Shoulder top and collar",
+   "mm": [
+    460,
+    56
+   ],
+   "from": "old mesh: height and collar diameter"
+  },
+  {
+   "what": "Foot ring",
+   "mm": [
+    190,
+    25
+   ],
+   "from": "old mesh: in-turned lower 25 mm"
+  },
+  {
+   "what": "Horn length and diameters",
+   "mm": [
+    386,
+    46,
+    84
+   ],
+   "from": "old mesh: 28 to 414 mm high, top and mouth width"
+  },
+  {
+   "what": "Hose outside diameter",
+   "mm": 19,
+   "from": "3/8 in bore wire-braid CO2 hose; ext-front proportion"
+  },
+  {
+   "what": "Lever length",
+   "mm": 118,
+   "from": "ext-front proportion against 24 in height"
+  },
+  {
+   "what": "Label",
+   "mm": [
+    300,
+    118
+   ],
+   "from": "wraps half round, height from the original"
+  }
+ ],
+ "views": {
+  "front": [
+   "ext-front",
+   "ext-used"
+  ],
+  "side": [
+   "ext-used"
+  ],
+  "back": [
+   "ext-bracket"
+  ],
+  "top": [
+   "ext-front"
+  ],
+  "underside": {
+   "none": "No dealer or Commons picture shows the foot of a CO2 extinguisher from below.",
+   "tried": [
+    "Amerex 330 10 lb CO2 fire extinguisher parts manual horn hose valve handle hanger bracket label underside photos",
+    "Amerex 330 10 lb CO2 fire extinguisher nameplate label instructions \"PULL PIN\" \"SQUEEZE\" height diameter hydrostatic test photos",
+    "CO2 fire extinguisher cylinder bottom base underside photo",
+    "Wikimedia Commons category Fire extinguishers in the United States"
+   ],
+   "instead": "Spun aluminum base: 25 mm in-turned radius, ring 150 mm wide that carries it, center pushed up 14 mm, red overspray thinning to bare grey, white shelf rub on the ring."
+  }
+ },
+ "parts": [
+  {
+   "id": "cylinder",
+   "shape": "Seamless aluminum bottle, 216 mm wide, straight to 388 mm, elliptical shoulder to a 56 mm collar at 460 mm. Foot turns in with 25 mm radius to a 150 mm ring; center pushed up 14 mm.",
+   "size_mm": [
+    216,
+    216,
+    460
+   ],
+   "joins": "Collar takes the valve thread; stands on the case floor",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "material": "Red enamel",
+   "details": [
+    "Stamped line round the shoulder",
+    "Small dent 1 mm deep, 22 mm wide, right rear",
+    "Neck shows three thread turns with white tape"
+   ]
+  },
+  {
+   "id": "valve",
+   "shape": "Forged brass valve body, chromed: hex base 32 mm, round siphon boss, outlet elbow pointing up at the left rear, safety burst disc nut 17 mm at the right.",
+   "size_mm": [
+    64,
+    48,
+    78
+   ],
+   "joins": "Threaded in the collar with 2 mm gap",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "material": "Chrome",
+   "details": [
+    "Knurled hose swivel nut 24 mm",
+    "Burst disc nut with four holes 2 mm",
+    "Cast number 5712 raised"
+   ]
+  },
+  {
+   "id": "levers",
+   "shape": "Upper carrying handle, straight chrome channel 118 x 20 mm, and lower squeeze lever, black oxide, bent down at the end, 2.5 mm steel with rolled edges. They open 24 degrees.",
+   "size_mm": [
+    126,
+    20,
+    48
+   ],
+   "joins": "Both turn on one 5 mm rivet through the valve head",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "material": "Chrome",
+   "details": [
+    "Hole for the ring pin through both",
+    "Lever end cupped 6 mm for the thumb"
+   ]
+  },
+  {
+   "id": "pin-and-seal",
+   "shape": "Steel ring pin: ring 28 mm, wire 2.6 mm, pin 4 x 38 mm, tied by a yellow plastic pull seal with a 9 x 14 mm flag.",
+   "size_mm": [
+    30,
+    40,
+    34
+   ],
+   "joins": "Pin goes through levers; seal loops round handle and ring",
+   "photos": [
+    "ext-front"
+   ],
+   "material": "Chrome",
+   "details": [
+    "Seal strap 1.8 mm",
+    "Date flag points forward"
+   ]
+  },
+  {
+   "id": "hose",
+   "shape": "Black rubber hose 19 mm, length 760 mm, that rises from the valve, tops out at 621 mm and drops at the left into the horn grip. Crimped steel ferrules 24 x 34 mm at both ends.",
+   "size_mm": [
+    230,
+    60,
+    240
+   ],
+   "joins": "Swivel nut at the valve, threaded into the horn grip",
+   "photos": [
+    "ext-used",
+    "ext-front"
+   ],
+   "material": "Hose rubber",
+   "details": [
+    "Fabric print through the rubber, 0.15 mm",
+    "White size line printed along it, half worn",
+    "Slight kink 40 mm behind the first ferrule"
+   ]
+  },
+  {
+   "id": "horn",
+   "shape": "Black molded polyethylene horn: grip 34 mm wide with 12 ribs and 95 mm long, shoulder ring, then a cone from 46 to 84 mm wide with a 5 mm rolled mouth. Hollow 70 mm deep with a visible nozzle hole.",
+   "size_mm": [
+    84,
+    84,
+    386
+   ],
+   "joins": "Pushed into the clip on the cylinder band; mouth hangs 28 mm above the floor",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "material": "Horn plastic",
+   "details": [
+    "Mold seam front and rear",
+    "Mouth rim scuffed grey"
+   ]
+  },
+  {
+   "id": "band",
+   "shape": "Red painted steel band 24 mm wide and 1.2 mm thick round the cylinder at 330 mm, ends bent out into a clip that holds the horn grip, closed by one bolt.",
+   "size_mm": [
+    232,
+    218,
+    24
+   ],
+   "joins": "Tightened on the cylinder by the bolt",
+   "photos": [
+    "ext-used"
+   ],
+   "material": "Red enamel",
+   "details": [
+    "Clip lips flared 4 mm",
+    "Paint cracked at both bends"
+   ]
+  },
+  {
+   "id": "label",
+   "shape": "Half-round white label 300 x 118 mm with black title bar, four picture steps, side strips CARBON and DIOXIDE and two class pictures.",
+   "size_mm": [
+    300,
+    118,
+    0.12
+   ],
+   "joins": "Glued flat below the band, 214 to 332 mm above the floor",
+   "photos": [
+    "ext-front"
+   ],
+   "material": "Label film",
+   "details": [
+    "One bubble 9 mm",
+    "Lower right corner curled 1 mm"
+   ]
+  },
+  {
+   "id": "tag",
+   "shape": "Yellow card inspection tag 67 x 133 mm with punched months on a wire tie round the valve neck.",
+   "size_mm": [
+    67,
+    2,
+    133
+   ],
+   "joins": "Hangs from the valve neck over the shoulder",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "material": "Tag card",
+   "details": [
+    "Metal eyelet 9 mm",
+    "Bent once across the middle"
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "band-bolt",
+   "type": "machine screw 1/4-20 with nut",
+   "head": "hex 7/16 in",
+   "drive": "hex with slot",
+   "finish": "zinc",
+   "size_mm": [
+    11.1,
+    4,
+    22
+   ],
+   "count": 1,
+   "where": "horn clip of the band",
+   "photos": [
+    "ext-used"
+   ]
+  },
+  {
+   "id": "lever-rivet",
+   "type": "solid rivet 5 mm",
+   "head": "dome 9 mm",
+   "drive": "none",
+   "finish": "chrome",
+   "size_mm": [
+    9,
+    2.6,
+    26
+   ],
+   "count": 1,
+   "where": "valve head, through both levers",
+   "photos": [
+    "ext-front"
+   ]
+  }
+ ],
+ "moving": [
+  {
+   "part": "lever",
+   "travel": "squeezes 24 degrees up",
+   "gap_mm": "6 to the handle at rest"
+  },
+  {
+   "part": "horn",
+   "travel": "pulls up 90 mm out of the clip",
+   "gap_mm": "0.6 in the clip"
+  }
+ ],
+ "marks": [
+  {
+   "id": "title",
+   "source": "ext-front label",
+   "size_mm": [
+    172,
+    16
+   ],
+   "place": "top bar of the label",
+   "sits": "printed white on black",
+   "text": "INSTRUCTIONS",
+   "only_here": false
+  },
+  {
+   "id": "steps",
+   "source": "ext-front label",
+   "size_mm": [
+    110,
+    70
+   ],
+   "place": "middle field",
+   "sits": "printed, red and black pictures redrawn from the photo",
+   "text": "1 HOLD UPRIGHT. PULL RING PIN.  2 START BACK 10 FEET. AIM AT BASE OF FIRE.  3 SQUEEZE LEVER AND SWEEP SIDE TO SIDE.",
+   "only_here": false
+  },
+  {
+   "id": "agent",
+   "source": "ext-front label",
+   "size_mm": [
+    10,
+    100
+   ],
+   "place": "left and right strips, letters stacked",
+   "sits": "printed",
+   "text": "CARBON / DIOXIDE",
+   "only_here": false
+  },
+  {
+   "id": "class",
+   "source": "ext-front label",
+   "size_mm": [
+    74,
+    24
+   ],
+   "place": "lower field",
+   "sits": "printed",
+   "text": "B LIQUIDS  C ELECTRICAL EQUIPMENT",
+   "symbol": "two standard black class pictures: fuel can with fire, plug with fire",
+   "only_here": false
+  },
+  {
+   "id": "brand",
+   "source": "Made-up brand of the game, set as plain text inside the diamond plate of ext-front",
+   "size_mm": [
+    108,
+    40
+   ],
+   "place": "cylinder, 60 mm below the label",
+   "sits": "flat sticker, white diamond with black line",
+   "text": "ULTOR",
+   "only_here": false
+  },
+  {
+   "id": "tag-print",
+   "source": "usual US service tag form, wording kept generic",
+   "size_mm": [
+    60,
+    120
+   ],
+   "place": "inspection tag",
+   "sits": "printed black, holes punched at MAR 06",
+   "text": "DO NOT REMOVE BY ORDER OF THE STATE FIRE MARSHAL / ANNUAL MAINTENANCE / 2006",
+   "only_here": false
+  }
+ ],
+ "materials": [
+  {
+   "name": "Red enamel",
+   "scan": [
+    "PaintedMetal004",
+    "Scratches001",
+    "SurfaceImperfections015"
+   ],
+   "finish": "textured",
+   "rgb": [
+    146,
+    28,
+    24
+   ],
+   "roughness": [
+    0.25,
+    0.5
+   ],
+   "wear": [
+    {
+     "what": "chips",
+     "where": "shoulder, band edges, foot",
+     "how": "silver aluminum 1 to 5 mm"
+    },
+    {
+     "what": "darkening",
+     "where": "lowest 60 mm",
+     "how": "brown black film as in the original"
+    },
+    {
+     "what": "dust",
+     "where": "shoulder top",
+     "how": "grey 25 percent"
+    },
+    {
+     "what": "rub ring",
+     "where": "behind the horn",
+     "how": "matte vertical strip 20 mm wide"
+    }
+   ],
+   "uv": "2048 sheet, cylinder unrolled 2.6 px per mm"
+  },
+  {
+   "name": "Chrome",
+   "scan": [
+    "Metal049B",
+    "Fingerprints005"
+   ],
+   "finish": "bare metal",
+   "rgb": [
+    176,
+    176,
+    172
+   ],
+   "roughness": [
+    0.14,
+    0.4
+   ],
+   "wear": [
+    {
+     "what": "pits",
+     "where": "valve body",
+     "how": "brown dots 0.3 mm"
+    },
+    {
+     "what": "finger marks",
+     "where": "levers",
+     "how": "roughness prints"
+    },
+    {
+     "what": "green film",
+     "where": "under the swivel nut",
+     "how": "thin verdigris line"
+    }
+   ],
+   "uv": "1024 sheet, 6 px per mm"
+  },
+  {
+   "name": "Hose rubber",
+   "scan": [
+    "Rubber001",
+    "Rubber003"
+   ],
+   "finish": "textured",
+   "rgb": [
+    30,
+    29,
+    28
+   ],
+   "roughness": [
+    0.55,
+    0.8
+   ],
+   "wear": [
+    {
+     "what": "ozone cracks",
+     "where": "top of the arc",
+     "how": "0.2 mm cross lines"
+    },
+    {
+     "what": "dust",
+     "where": "upper side",
+     "how": "brown grey"
+    },
+    {
+     "what": "worn print",
+     "where": "outer side",
+     "how": "broken white line"
+    }
+   ],
+   "uv": "1024 x 128 strip along the hose, 4 px per mm"
+  },
+  {
+   "name": "Horn plastic",
+   "scan": [
+    "Plastic012A",
+    "Plastic012B"
+   ],
+   "finish": "textured",
+   "rgb": [
+    27,
+    27,
+    28
+   ],
+   "roughness": [
+    0.5,
+    0.72
+   ],
+   "wear": [
+    {
+     "what": "grey bloom",
+     "where": "front",
+     "how": "cloudy patches"
+    },
+    {
+     "what": "scuffs",
+     "where": "mouth rim and left side",
+     "how": "light grey strokes"
+    },
+    {
+     "what": "dust",
+     "where": "grip ribs",
+     "how": "grey lines"
+    }
+   ],
+   "uv": "1024 sheet, 3 px per mm"
+  },
+  {
+   "name": "Label film",
+   "scan": [
+    "Paper001",
+    "Scratches004"
+   ],
+   "finish": "smooth",
+   "rgb": [
+    216,
+    213,
+    203
+   ],
+   "roughness": [
+    0.32,
+    0.5
+   ],
+   "wear": [
+    {
+     "what": "scratches",
+     "where": "right third",
+     "how": "thin red lines to the paint"
+    },
+    {
+     "what": "yellow edge",
+     "where": "cut edge",
+     "how": "brown glue 1 mm"
+    },
+    {
+     "what": "dirt",
+     "where": "around the band",
+     "how": "grey film"
+    }
+   ],
+   "uv": "2400 x 944 px, 8 px per mm"
+  },
+  {
+   "name": "Tag card",
+   "scan": [
+    "Paper006",
+    "SurfaceImperfections012"
+   ],
+   "finish": "smooth",
+   "rgb": [
+    205,
+    176,
+    84
+   ],
+   "roughness": [
+    0.6,
+    0.8
+   ],
+   "wear": [
+    {
+     "what": "bend",
+     "where": "middle",
+     "how": "white crease"
+    },
+    {
+     "what": "thumb dirt",
+     "where": "lower edge",
+     "how": "grey"
+    },
+    {
+     "what": "stain",
+     "where": "upper corner",
+     "how": "brown ring part"
+    }
+   ],
+   "uv": "536 x 1064 px, 8 px per mm"
+  }
+ ],
+ "coverage": {
+  "materials and aging": [
+   "Red enamel",
+   "Chrome",
+   "Hose rubber"
+  ],
+  "labels and print": [
+   "label",
+   "tag"
+  ],
+  "seams and panel gaps": [
+   "horn",
+   "cylinder"
+  ],
+  "vents and grilles": {
+   "absent": "no vents, only the burst disc nut"
+  },
+  "hinges and latches": [
+   "levers",
+   "band"
+  ],
+  "feet and casters": [
+   "cylinder"
+  ],
+  "cables and strain relief": [
+   "hose"
+  ],
+  "welds": {
+   "absent": "seamless cylinder, nothing welded"
+  },
+  "screens and lights": {
+   "absent": "CO2 type has no gauge or lamp"
+  },
+  "back": [
+   "cylinder",
+   "band"
+  ],
+  "underside": [
+   "cylinder",
+   "horn"
+  ]
+ },
+ "lods": [
+  {
+   "triangles": 7920,
+   "keeps": "every part"
+  },
+  {
+   "triangles": 2754,
+   "keeps": "fewer sides, ribs in the relief"
+  },
+  {
+   "triangles": 744,
+   "keeps": "bottle, hose, horn, levers and collar"
+  },
+  {
+   "triangles": 264,
+   "keeps": "the outline"
+  }
+ ],
+ "steps": [
+  "Revolve the cylinder from the listed heights, add shoulder stamp, foot ring and dent.",
+  "Build valve, elbow, burst disc nut and rivet; set levers at 24 degrees.",
+  "Draw the hose as one smooth curve that peaks at 621 mm and ends in the horn grip at the left, length 760 mm.",
+  "Model grip and cone of the horn, hollow it 70 mm, hang it in the band clip.",
+  "Add ring pin, seal and tag with its wire.",
+  "Draw the label as vector art from the photo layout with ULTOR in the diamond and lay it flat.",
+  "Paint red, darkening, chips, dust, then hose, horn and chrome wear.",
+  "Test it inside the fire cabinet: 15 mm free at the glass, 20 mm above the hose.",
+  "Bake three simpler versions with the listed triangle counts and compare their outlines at 2 m."
+ ],
+ "proof": [
+  "Same view as the original picture: hose arc, horn at the left, levers to the right",
+  "Label straight on, all words readable",
+  "Valve close-up with pin, seal and rivet",
+  "Rear with band and rub strip",
+  "Underside",
+  "Inside the fire cabinet from 2 m"
+ ],
+ "decisions": [
+  {
+   "question": "Dry chemical or CO2?",
+   "chosen": "CO2, Amerex 330 type",
+   "why": "Only a CO2 unit has the black horn of the original."
+  },
+  {
+   "question": "216 mm cylinder against 178 mm on the real one",
+   "chosen": "Keep 216 mm",
+   "why": "The stout shape is part of the original look; small parts stay at real size."
+  },
+  {
+   "question": "Horn shape differs: real new horn is a straight tube",
+   "chosen": "Long tapered cone as in the original",
+   "why": "Earlier CO2 horns were tapered; the ribs, clip and grip come from the photos."
+  },
+  {
+   "question": "Inspection tag",
+   "chosen": "A usual US service tag, wording kept generic",
+   "why": "The photos of this extinguisher show only the pull seal, not a tag. This part has no photo of its own yet, and the part review says so."
+  }
+ ],
+ "cushions": [],
+ "glow": [],
+ "sockets": [],
+ "reuse": [],
+ "open": [],
+ "class": "furniture",
+ "limits": [
+  {
+   "feature": "cylinder",
+   "original": "Ten flat sides and a shoulder made of two straight steps.",
+   "real": "A round bottle with one continuous domed shoulder.",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "build": "Round, 48 sides near and 8 far, elliptical shoulder, foot turned in with a 25 mm radius."
+  },
+  {
+   "feature": "horn",
+   "original": "A flat four-sided wedge that ends without thickness.",
+   "real": "A round molded horn with a ribbed grip, a rolled mouth and a hollow inside.",
+   "photos": [
+    "ext-front",
+    "ext-used"
+   ],
+   "build": "Tapered horn, round at the grip and an oval of 76 by 120 mm at the mouth like the original, with a thick rim and a dark hollow."
+  },
+  {
+   "feature": "valve and levers",
+   "original": "One white block with a plain wedge for each lever.",
+   "real": "A plated valve body with a swivel nut, a burst disc, a ring pin with its seal, and two bent steel levers on one rivet.",
+   "photos": [
+    "ext-front"
+   ],
+   "build": "Every one of those as its own part, with the levers pointing the same way as before."
+  },
+  {
+   "feature": "label",
+   "original": "A 64 pixel picture. INSTRUCTIONS can be guessed, the steps cannot be read.",
+   "real": "A printed film label with numbered steps and small pictures.",
+   "photos": [
+    "ext-front"
+   ],
+   "build": "The same layout redrawn sharp: black title bar, three red numbers, readable steps, class marks."
+  },
+  {
+   "feature": "hose",
+   "original": "A thin eight-piece arc that grows out of the valve.",
+   "real": "A 19 mm rubber hose with crimped steel ends.",
+   "photos": [
+    "ext-used",
+    "ext-front"
+   ],
+   "build": "One smooth curve of the same height, with both ferrules."
+  }
+ ],
+ "earlier": [
+  {
+   "better": "An earlier remake had a smooth, clean outline and a label that could be read from two metres.",
+   "kept": "The outline is as smooth, and the label is larger and sharper."
+  }
+ ],
+ "shared": {
+  "places": [
+   "wall cases",
+   "corridors",
+   "kitchens",
+   "garages"
+  ]
+ }
+}

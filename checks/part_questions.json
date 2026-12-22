@@ -1,0 +1,101 @@
+{
+ "identity": {
+  "reuse": "Did we inspect the latest existing remaster, its textures, scale, mounts and placements before making a replacement?",
+  "source": "Do all original material IDs resolve, including white, black, transparent or emissive surfaces, from all approach angles?",
+  "scope": "Do the reference photographs and period documents identify this exact variant and explain what each part does?",
+  "concept": "Does the individual concept preserve the game silhouette, dimensions, support contacts, negative spaces, color boundaries and damage?",
+  "inventory": "Have all visible pieces been listed separately, including reverse faces, lips, inserts, seams, labels, fasteners and controls?",
+  "overrides": "Are deliberate design changes and uncertain details documented, including discrepancies with the source model and user feedback?"
+ },
+ "part": {
+  "photo": "Can you identify this exact part, its function and mounting in a real photo? Record the image and any variant difference.",
+  "profile": "Do its outline, depth, proportion, handedness, edge changes and negative spaces follow the reference at both angles?",
+  "joint": "Are mating surfaces seated, continuous where molded or bent, and free of unintended gaps, intersections, buried surfaces and floating edges?",
+  "finish": "Do material, grain scale, gloss, aging and localized contact wear match how this specific part is used?"
+ },
+ "control": {
+  "motion": "Is it clear how the control moves and returns, with plausible travel, finger access, clearance and support?",
+  "recess": "Does the mechanism require a real recess, pivot, guard or continuous membrane? Is the chosen construction visible in close-up?",
+  "state": "Do function, marking, tactile shape and status indication agree without redundant invented controls?"
+ },
+ "port": {
+  "opening": "Is the opening the exact shape of the real socket, with its cut corners, keys and rim, and not a plain square or round hole?",
+  "interface": "Do you see the correct plug or socket gender, keying, aperture, rim and insertion depth in a close photo?",
+  "contacts": "Do the pin or hole counts, row offsets, insulator, metal shell, retaining hardware and orientation match?",
+  "access": "Can its correct mate enter without hitting the plate, adjacent controls, mount, cables or cover?",
+  "depth": "Does the port really go into the case as deep as its plug, with a dark inside and the contacts set back, and not sit nearly flush with the panel?"
+ },
+ "fastener": {
+  "drive": "Is every screw a specific drive type with recess walls, correct head, tool clearance and seating depth, distinct from rivets and plugs?",
+  "fit": "Is the fastener actually supported, accessible and scaled to the joint in an oblique view?",
+  "blank": "Does the check flag a blank disk, floating screw, missing drive or painted cross in place of a recess?"
+ },
+ "print": {
+  "print": "Does artwork keep the intended pixel aspect, type, alignment, color and hierarchy, including the side returns?",
+  "legibility": "Are tiny symbols and text legible at the reference distance, with plausible ink wear and substrate response?",
+  "artwork": "Does every symbol, icon and sticker come from published artwork or a photo of the real thing, never one we made up?",
+  "seated": "Do stickers and prints lie flat on the surface, with no raised block under them?",
+  "clear": "Does every raised symbol, letter and badge stand fully clear of its button or panel, with no part sunk in, covered or cut off?",
+  "brand": "Is the name on it one the game or the user owns, never a real company's, and printed at a size where the artwork stays sharp, or else as plain text?"
+ },
+ "surface": {
+  "substrate": "Which real finish, ambientCG source ID or custom material was used, and do texture scale and grain direction follow the substrate?",
+  "contact": "Do fingerprints, oils, rubbed sheen or softened fabric appear only where handling supports them?",
+  "aged": "Are scratches directional, exposed edges abraded, and fading or yellowing plausible without coating the whole object in grime?",
+  "shelter": "Is dust concentrated on ledges and in protected seams? Are neighboring surfaces and repeated instances varied?",
+  "channels": "Do color, AO, metalness, roughness, relief and normal orientation agree in the actual exported asset?",
+  "rake": "Can you see the change from the clean control to the worn export under matched soft and grazing lighting, without baked highlights?",
+  "flat": "Does any surface still look like one flat color in the angled light close-up?",
+  "distance": "Does the surface read at actual use distance without losing recognizable materials or producing repeating marks?",
+  "wear": "Would anyone take this for a brand new object? If so it fails, unless the user asked for a new one."
+ },
+ "continuity": {
+  "seams": "Do intended continuous solids have shared edges, continuous normals and no doubles, hidden caps or false seams?",
+  "mechanism": "Do hoses bend naturally and do real supports, welds, seams, strain relief and attachments follow the reference?",
+  "topology": "Were reverse and hidden faces checked before removal, including the underside and surfaces visible during motion?"
+ },
+ "uv": {
+  "checkers": "Do square checks stay square and circles round across returns, narrow rims, bends and all UV seams?",
+  "stretch": "Have the delivered triangle UVs been checked for collapse, shear, directional stretch and scale jumps with actual texture dimensions?",
+  "controlUV": "Did a deliberately stretched example fail, and was each flagged region visually checked on the export?"
+ },
+ "lod": {
+  "same": "Does the exported master match the intended revision and do reopened LODs use the latest texture pixels?",
+  "budget": "Do measured triangle counts fall with distance and meet the agreed budget without dropping the silhouette or important openings?",
+  "transition": "Do controls, worn edges, silhouettes, normals and printed details survive every intended transition without popping or shimmer?",
+  "geo": "Did negative tests reject invalid indices, missing textures, wrong material channels or a displaced copy?"
+ },
+ "room": {
+  "placement": "Does the actual placement preserve dimensions, pivots, support contacts, floor clearance, openings and animation reach?",
+  "collision": "Are collision, clearance and interaction verified against the assembled scene at each relevant angle?",
+  "runtime": "Where requested, were the installed file, texture cache, active model ID, illumination, animation and LOD behavior confirmed through the game renderer?"
+ },
+ "motion": {
+  "travel": "Have the full motion, pivots, attachment paths, collisions and rest poses been checked in both directions?",
+  "frames": "Do all required frames and variations change as intended, with a frozen or mistimed negative test and no visible loop break?"
+ },
+ "review": {
+  "actual": "Have individual reimported views and close-ups been inspected against real photos, with front, rear, sides, top and underside covered?",
+  "fixes": "Is there evidence of every corrective pass, with failed views rerendered and neighboring details checked again?",
+  "final": "Have all unresolved items been recorded, including game tests outside the current scope, without treating a wide shot or automated test as visual approval?"
+ },
+ "product": {
+  "packing": "Do product shapes, dimensions, folds, contents and individual packaging art fit their real supports and remain clear of guides and moving parts?",
+  "mechanics": "Do complete supply, payment, return, display, service and delivery paths follow a reference machine of the correct era?"
+ },
+ "textile": {
+  "folds": "Do thickness, seams, piping, drape, creases, wear, wrinkles and compression respond to gravity, support and contact?",
+  "grain": "Does fabric grain follow the weave around seams, bends, hems and attached components without stretching?"
+ },
+ "counterpart": {
+  "variant": "Is this part modeled after one specific real-world variant, with that same variant shown in the photograph?",
+    "period": "Was this real variant already on sale in the year the game is set, with nothing newer in its shape, screen, keys, ports, lamps, labels or symbols?",
+  "detail_parity": "Side by side at the same angle, is every visible detail of the real part present? Any missing or simplified detail is a failure.",
+  "scale": "Is it the right size against its neighbours, allowing for the game object's own scale?"
+ },
+ "cushion": {
+  "crown": "Does the cushion bulge as in the photo: middle clearly higher than its rim, sides rounded, never a flat slab? Name the measured height from seat_check.",
+  "give": "Does it look like foam under a cover: soft dip where people sit or lean, folds or tension lines at corners and seams, shape held by the pan or welt?",
+  "edge": "Is the way the cover ends right (welt, piping, tuck, staples), with stitching or seam where the photo has it?"
+ }
+}

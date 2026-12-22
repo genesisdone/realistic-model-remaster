@@ -1,0 +1,50 @@
+# Planning a prop
+
+A good plan means nobody has to look anything up while building. `python remaster.py plan NAME` lists what is missing until it says FULL. `examples/extinguisher/plan.json` is a complete one.
+
+## Find the real one
+
+1. Name what you see on the original: features, counts, places, color family.
+2. Find the exact product: make, model, year. Good sources are service manuals, parts lists, patents, catalogs, museum pages, Wikimedia Commons and sale listings.
+3. Find it from the front, back, side, top and underside, then each part close up. Search at least four different ways before writing that no photo exists.
+4. Look at each photo, then keep it:
+
+   `python remaster.py photo FILE --source URL --object "hospital bed" --shows "crank handle; red grip" --tags "bed crank" --view detail`
+
+   You can also put photos in the prop's folder and list them in `photos.json`: `[{"id", "file", "object", "shows": [], "view", "url"}]`.
+
+## The fields
+
+| field | holds |
+|---|---|
+| `object`, `slug`, `file`, `class` | name, folder, original file, and the class from the triangle table |
+| `original` | `size_mm` (3 numbers), `features` (3 or more), `places`, `pictures` |
+| `current` | `faults` of the model there is now, and what to `keep` |
+| `counterpart` | `variant` (make and model), `why` it matches, `sources` (2 or more), `period` with `introduced`, `source`, `note` |
+| `limits` | what the old model could not show: `feature`, `original`, `real`, `photos`, `build` |
+| `earlier` | what an earlier remake does better, as `better` and `kept`, or `{"none": why}` |
+| `shared` | `{"places": []}`, or `{"single": why it can only stand here}` |
+| `dimensions` | 6 or more: `what`, `mm`, `from` (measured, manual page, or scaled from which photo) |
+| `views` | photo ids for `front`, `back`, `side`, `top`, `underside`; without a photo: `none`, `tried`, `instead` |
+| `parts` | `id`, `shape` (how it is made), `size_mm`, `joins`, `photos`, `material`, `details` |
+| `fasteners` | `id`, `type`, `head`, `drive`, `finish`, `size_mm`, `count`, `where`, `photos` |
+| `moving` | `part`, `travel`, `gap_mm` |
+| `cushions` | `part`, `crown_mm`, `sag_mm`, `creases`, `seams` |
+| `glow` | `part`, `color`, `where` |
+| `sockets` | `part`, `standard` (id in `library/sockets.json`), `depth_mm` |
+| `marks` | `id`, `text` or `symbol`, `source`, `size_mm`, `place`, `sits`, and `only_here` for shared props |
+| `materials` | `name`, `scan` (ids), `finish` (`textured`, `smooth`, `bare metal`, `clear`), `rgb`, `roughness` (low, high), `wear` (3 or more of `what`, `where`, `how`), `uv` |
+| `coverage` | for each category the parts or materials that cover it, or `{"absent": why}` |
+| `lods` | four entries: `triangles`, `keeps` |
+| `steps`, `proof` | the build order, and the pictures that will prove it |
+| `decisions` | `question`, `chosen`, `why` wherever sources differ |
+| `reuse`, `open` | parts shared with other props; open questions, which must end up empty |
+
+## Limits, the field that matters most
+
+Write down every place where the old model shows its age, and what will be built instead:
+
+    {"feature": "horn", "original": "six flat sides", "real": "round molded cone with a rolled mouth",
+     "photos": ["horn-close"], "build": "round, 32 sides near, rolled 5 mm mouth"}
+
+"As in the original" is never a reason to keep a facet, a straight strip or a bare box. A photo of a real one made that way is.

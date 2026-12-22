@@ -1,0 +1,83 @@
+{
+ "loose": [],
+ "hollow": [],
+ "flat": [],
+ "moving": [
+  {
+   "name": "casters: wheel 1",
+   "at": [-0.0118, 0.2635, 0.0004],
+   "gap": 0.4
+  },
+  {
+   "name": "casters: wheel 2",
+   "at": [-0.2459, 0.0748, 0.0004],
+   "gap": 0.4
+  },
+  {
+   "name": "casters: wheel 3",
+   "at": [-0.1463, -0.2121, 0.0004],
+   "gap": 0.4
+  },
+  {
+   "name": "casters: wheel 4",
+   "at": [0.1516, -0.2064, 0.0004],
+   "gap": 0.4
+  },
+  {
+   "name": "casters: wheel 5",
+   "at": [0.2536, 0.0703, 0.0004],
+   "gap": 0.4
+  },
+  {
+   "name": "back-knob: hand knob",
+   "at": [0, 0.343, 0.9],
+   "rests": [
+    {
+     "at": [0, 0.3168, 0.9062],
+     "within": 0.016,
+     "why": "The knob screws down on its washer and stud."
+    },
+    {
+     "at": [0, 0.3421, 0.9043],
+     "within": 0.01,
+     "why": "End of the threaded stud, seated in the middle of the knob."
+    }
+   ]
+  },
+  {
+   "name": "depth-knob: clamp knob",
+   "at": [0.0186, 0.1, 0.465],
+   "rests": [
+    {
+     "at": [0, 0.1, 0.4723],
+     "within": 0.022,
+     "why": "The knob turns on the clamp stud and presses the sleeve."
+    }
+   ]
+  }
+ ],
+ "cushions": [
+  {
+   "name": "seat-cushion",
+   "at": [0, 0, 0.6105],
+   "normal": [0, 0, 1]
+  },
+  {
+   "name": "back-cushion",
+   "at": [0, 0.238, 0.949],
+   "normal": [0, -1, 0.07]
+  },
+  {
+   "name": "arm-pads: left",
+   "at": [-0.2845, 0.009, 0.7455],
+   "normal": [0, 0, 1]
+  },
+  {
+   "name": "arm-pads: right",
+   "at": [0.2845, 0.009, 0.7455],
+   "normal": [0, 0, 1]
+  }
+ ],
+ "lit": [],
+ "joints": []
+}

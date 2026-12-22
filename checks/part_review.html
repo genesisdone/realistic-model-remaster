@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part inspection</title>
+<style>
+:root{color-scheme:dark;--bg:#141718;--paper:#202426;--rule:#3a4142;--muted:#acb4b4;--lime:#c6f69c;--gold:#fac68d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff1ec;font:14px/1.45 system-ui,sans-serif}
+header,.row,.tools,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}header{padding:13px 2vw;border-bottom:1px solid var(--rule)}
+.wrap{display:grid;grid-template-columns:260px 1fr}aside{height:calc(100vh - 80px);overflow:auto;padding:13px;position:sticky;top:0;border-right:1px solid var(--rule)}
+main{padding:18px 2vw 38px;min-width:0}
+b,small,label{font-weight:500}small,label{color:var(--muted)}
+h1{font-size:clamp(22px,2vw,34px);line-height:1.1;margin:6px 0 12px;font-weight:560;letter-spacing:-.04em}
+h3,.eyebrow{font:12px monospace;letter-spacing:.09em;color:#cbdaea;text-transform:uppercase}
+h3{margin:17px 6px 6px}p{margin:8px 0}a{color:var(--lime)}
+button,select,textarea,input{background:var(--paper);color:inherit;padding:7px 10px;border:1px solid var(--rule);border-radius:5px;font:inherit}
+button{cursor:pointer}button:hover{border-color:#e0e8d2}button:disabled{opacity:.4;cursor:default}
+button.sel,#next{background:var(--lime);color:#17220f}
+#list button{width:100%;justify-content:space-between;text-align:left;background:none;border-color:transparent;padding:7px;display:flex;gap:8px}
+#list button.current{background:#364236;color:var(--lime)}
+#list button:hover{border-color:var(--rule)}.fix,.blocked,#issue{color:var(--gold)}.failed{color:#ff9b8a}#real{margin:6px 0;color:var(--muted)}#real b{color:#eff1ec}#real li.bad{color:#ff9b8a}#real ul{columns:2;margin:6px 0;padding-left:18px}.reviewed{color:var(--lime)}.open,.stale{color:#abb5b8}
+#issue{margin:10px 0}#issue:not(:empty){border-left:2px solid var(--gold);background:#2d2821;padding:10px 14px}
+#evidence{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:12px 0}
+figure{margin:0;background:#0c0e0f;min-width:0;border-radius:6px;border:1px solid var(--rule);overflow:hidden}
+svg{display:block;width:100%;height:clamp(220px,33vh,480px)}
+figcaption{padding:8px 10px;background:var(--paper);display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:12px}
+figcaption select{max-width:80%;border:none;background:#2a3031}
+#questions{margin:12px 0}.qa{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule)}
+.qa:first-child{font-size:17px;color:#fafbf6}.qa div{display:flex;flex-shrink:0;gap:5px}.qa button{font-size:13px}
+.qa .sel.fix{background:#f4af8c}.qa .sel.open{background:#c5d0dc}
+#note{width:100%;resize:vertical;margin:6px 0 12px}#search,#filter{width:100%;margin-bottom:5px}
+#count{color:var(--muted)}#state{font:13px monospace;text-transform:uppercase}details{margin:20px 0}
+@media(max-width:900px){.wrap{display:block}aside{position:static;height:auto}#list{max-height:135px;overflow:auto}#search,#filter{width:49%}.qa{align-items:start;flex-direction:column}svg{height:26vh}figcaption{flex-wrap:wrap}figcaption select{max-width:100%}}
+</style>
+<header><div><div class="eyebrow">Physical inspection</div><b id="title"></b></div><span id="count"></span><div class="tools"><button id="restore">Load answers</button><input id="file" type="file" hidden accept="application/json"><button id="export">Save review JSON</button></div></header>
+<div class="wrap"><aside><input type="search" id="search" placeholder="Find a part" aria-label="Search parts"><select id="filter" aria-label="Show parts"><option value="">All parts</option><option>failed</option><option>open</option><option>fix</option><option>blocked</option><option>stale</option><option>reviewed</option></select><div id="list"></div></aside>
+<main><div class="row"><span class="eyebrow" id="group"></span><span id="state"></span></div>
+<h1 id="label"></h1><div id="issue"></div>
+<div id="real"></div><div id="evidence"></div>
+<div class="row"><button id="zoom">Show full frames</button><small>Choose another view above or open either photo at full resolution.</small></div>
+<div id="questions"></div>
+<label for="note">Which images support your answer? Record the visible detail, difference, or fix needed.</label>
+<textarea id="note" rows="2" placeholder="Evidence is required for a completed part."></textarea>
+<footer><div class="tools"><button id="prev">Previous</button><button id="next">Next part</button><button id="skip">Next unresolved</button></div><small id="saved"></small></footer>
+<details><summary>Sources and review rules</summary><p>Use the original model for identity, object photographs for layout and hardware close-ups for construction. A related part is evidence for its mechanism only. No concept or previous render counts as a real photo. Every question needs a yes and a written observation before an item can be marked reviewed. Missing evidence blocks completion. Changed exports invalidate earlier answers.</p><div id="refs"></div></details>
+</main></div>
+<script>
+const [d,seed]=/*REVIEW_DATA*/;
+const $=s=>document.getElementById(s),key='PartInspection/2/'+d.asset,parts=d.parts;
+let saved={},focus=true,index=0;
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+let state={...seed,...saved}
+function el(name,text,cls){let e=document.createElement(name);e.textContent=text;if(cls)e.className=cls;return e}
+function button(t,fn,cls){let b=el('button',t,cls);b.onclick=fn;return b}
+function status(p){let r=state[p.id]
+ if(r&&r.revision!==p.revision)return 'stale'
+ if(p.fails.length)return 'failed'
+ if(p.gaps.length)return 'blocked'
+ if(!r)return 'open'
+ if(Object.values(r.checks).includes('fix'))return 'fix'
+ return Object.keys(p.questions).every(q=>r.checks[q]==='yes')&&r.note.trim()?'reviewed':'open'}
+function row(){let p=parts[index],r=state[p.id];return r?.revision===p.revision?r:{revision:p.revision,checks:{},note:''}}
+function update(){
+ let n=0,fix=0,miss=0,bad=0,group='',p=parts[index]
+ $('list').replaceChildren()
+ parts.forEach((x,i)=>{
+ let s=status(x);if(s==='reviewed')n++;if(s==='fix')fix++;if(s==='blocked')miss++;if(s==='failed')bad++;
+ if($('filter').value&&s!==$('filter').value||!(x.group+' '+x.label+' '+x.id).toLowerCase().includes($('search').value.toLowerCase()))return
+ if(group!==x.group){group=x.group;$('list').append(el('h3',group))}
+ let b=button(x.label,()=>go(i),i===index?'current':'');b.append(el('small',s,s));$('list').append(b)
+ })
+ $('count').textContent=n+' / '+parts.length+' reviewed   ·   '+bad+' failed   ·   '+fix+' need fixes   ·   '+miss+' blocked'
+ $('state').textContent=status(p);$('state').className=status(p)
+}
+function persist(r){
+ state[parts[index].id]=r
+ try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='Saved in this browser. Export JSON for the project.'}
+ catch(e){$('saved').textContent='Save review JSON to keep your answers.'}
+ update()
+}
+function go(i){location.hash=parts[i].id;render(i);window.scrollTo(0,0)}
+function showPhoto(fig,id,p){
+ let item=d.images[id],svg=fig.querySelector('svg'),link=fig.querySelector('a')
+ svg.replaceChildren();link.href=item.src
+ if(item.error){link.textContent=item.error;return}
+ let [w,h]=item.size,[x,y,a,b]=focus&&p.crop?.[id]||[0,0,1,1]
+ svg.setAttribute('viewBox',[w*x,h*y,w*a,h*b].join(' '))
+ let im=document.createElementNS('http://www.w3.org/2000/svg','image')
+ im.setAttribute('width',w);im.setAttribute('height',h);im.setAttribute('href',item.src);svg.append(im)
+ link.textContent='Open ↗'
+ let source=fig.querySelector('small');source.replaceChildren()
+ if(item.source){let a=el('a','Source ↗');a.href=item.source;a.target='_blank';a.rel='noopener';source.append(a)}
+}
+function images(p){
+ $('evidence').replaceChildren()
+ for(let col=0;col<2;col++){
+ let ids=p.views.filter(k=>['photo','macro'].includes(d.images[k].role)===(col===0))
+ if(!ids.length){$('evidence').append(el('p','Image evidence required'));continue}
+ let f=el('figure',''),cap=el('figcaption',''),select=el('select',''),link=el('a','');link.target='_blank'
+ select.setAttribute('aria-label',col?'Model view':'Physical reference')
+ for(let k of ids){let im=d.images[k],o=el('option',im.role.toUpperCase()+'   /   '+im.label);o.value=k;select.append(o)}
+ cap.append(select,el('small',''),link)
+ f.append(document.createElementNS('http://www.w3.org/2000/svg','svg'),cap)
+ $('evidence').append(f);select.onchange=()=>showPhoto(f,select.value,p);select.onchange()
+ }
+}
+function questionList(p){
+ $('questions').replaceChildren()
+ for(let [id,q] of Object.entries(p.questions)){
+ let section=el('section','','qa'),buttons=el('div','');section.append(el('span',q),buttons)
+ for(let [answer,label] of [['yes','Yes'],['fix','Needs fix'],['open','Unsure']]){
+ let b=button(label,()=>{let r=row();if(r.checks[id]===answer)delete r.checks[id];else r.checks[id]=answer;persist(r);questionList(p)},(row().checks[id]===answer?'sel ':'')+answer)
+ b.disabled=answer==='yes'&&(p.gaps.length>0||p.fails.length>0);buttons.append(b)}
+ $('questions').append(section)
+ }}
+function render(i){
+ index=i;let p=parts[i];$('label').textContent=p.label;$('group').textContent=(i+1)+' / '+parts.length+'   ·   '+p.group
+ $('issue').replaceChildren()
+ for(let t of [...p.fails.map(x=>'FAILED   '+x),...p.gaps,...(p.tips||[]),p.finding,status(p)==='stale'?'Evidence changed. Inspect again.':''].filter(Boolean))$('issue').append(el('p',t))
+ let c=p.counterpart||{},box=$('real');box.replaceChildren()
+ let line=el('div','Modeled after  ');line.append(el('b',c.variant||'nothing tracked'));box.append(line)
+ if(c.source){let a=el('a','Variant source ↗');a.href=c.source;a.target='_blank';a.rel='noopener';box.append(a)}
+ let ul=el('ul','');for(let [k,v] of Object.entries(c.features||{})){let t=typeof v==='string'?v:'adapted, '+v.adapted;ul.append(el('li',k+'  ·  '+t,v==='modeled'||typeof v!=='string'?'':'bad'))}
+ box.append(ul)
+ $('note').value=row().note;$('prev').disabled=i===0;$('next').disabled=i===parts.length-1;images(p);questionList(p);update()
+ let curr=document.querySelector('#list .current')
+ if(curr)curr.scrollIntoView({block:'nearest'})
+}
+$('title').textContent=d.asset
+$('note').oninput=()=>{let r=row();r.note=$('note').value;persist(r)}
+$('filter').onchange=$('search').oninput=update
+$('zoom').onclick=()=>{focus=!focus;$('zoom').textContent=focus?'Show full frames':'Focus on part';document.querySelectorAll('figure select').forEach(s=>s.onchange())}
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1)
+$('skip').onclick=()=>{for(let n=1;n<=parts.length;n++){let i=(index+n)%parts.length;if(status(parts[i])!=='reviewed'){go(i);return}}}
+$('export').onclick=()=>{let a=el('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='answers.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async()=>{try{let q=JSON.parse(await $('file').files[0].text());if(!Object.keys(q).length||Object.keys(q).some(k=>!parts.some(p=>p.id===k)||typeof q[k]?.checks!=='object'||typeof q[k]?.note!=='string'||typeof q[k]?.revision!=='string'))throw Error();state={...state,...q};render(index);localStorage.setItem(key,JSON.stringify(state))}catch(e){$('saved').textContent='Could not load this review log.'}}
+for(let [name,url] of d.sources){let a=el('a',name);a.href=url;a.target='_blank';$('refs').append(a,el('br',''))}
+function current(){let i=parts.findIndex(p=>p.id===location.hash.slice(1));render(i<0?0:i)}
+window.onhashchange=current;current()
+</script></html>

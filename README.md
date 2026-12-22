@@ -1,0 +1,97 @@
+# Realistic model remaster
+
+Tools and a written guide that let an AI coding model rebuild an old game prop as the real object it stands for: real parts, scanned materials, believable wear, four detail levels, checked and ready for a game.
+
+![Five props from an old game above, the remasters below](docs/img/before-after.jpg)
+
+*Above: original props. Below: made with these tools. [Compare them yourself](https://genesisdone.github.io/realistic-model-remaster/) with a slider, front and back.*
+
+## The idea
+
+**The original says what a prop is, not how well it was made.** It decides the size, the place, the working parts and the color family. The real object, seen in photographs, decides how everything is shaped, joined, finished and worn. An old six-sided knob becomes round, a bare box gets its folded sheet, seams, hinges and feet.
+
+The AI writes two short Python files per prop: one for the shape, in real millimetres, and one for the finishes. The tools lay out the texture, bake, paint, export four levels, check them and take pictures.
+
+## What you need
+
+- [Blender 5.2](https://www.blender.org/download/)
+- [Python 3.12](https://www.python.org/downloads/) or newer
+- An AI coding agent that can run commands and look at pictures, such as Claude Code or Codex
+- 16 GB of memory. A graphics card is best; without one Blender uses the processor, which takes much longer
+- About 2 GB of free space to start. Every extra scanned material is about 35 MB
+
+Made and tested on Windows with an NVIDIA RTX 5070. Mac, Linux, AMD and Intel cards are supported in the code but have not been tried. Reports are welcome.
+
+## Install
+
+```
+git clone https://github.com/genesisdone/realistic-model-remaster
+cd realistic-model-remaster
+python -m pip install -r requirements.txt
+python remaster.py setup
+```
+
+`setup` finds Blender, downloads 13 scanned materials (about 450 MB) from ambientCG and tests every checker. If it cannot find Blender: `python remaster.py setup --blender "path/to/blender"`. To keep the materials on another drive: `--textures FOLDER`.
+
+## Use it with an AI agent
+
+Open the folder in your agent and say something like:
+
+```
+Read SKILL.md and follow it. Remaster this prop: PATH/TO/old_model.glb
+It is a hospital wheelchair from a 2008 game and should look used, not new.
+Find photos of the real one first, show me the plan, then build it.
+Do one prop at a time and show me old and new side by side before you call it done.
+```
+
+Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one, and both lead to [SKILL.md](SKILL.md). To use it as a skill from any folder, clone it into your agent's skills folder.
+
+**You get better results when you** say what the prop is and how old it should look, give photos of the exact real one if you have them, and point at what looks wrong in the pictures. The agent fixes that everywhere it occurs.
+
+## Or by hand
+
+| command | does |
+|---|---|
+| `python remaster.py new chair --original old.glb` | starts `props/chair`, measures and photographs the old model |
+| `python remaster.py find rubber black` | searches reference photos and 2,949 scanned materials |
+| `python remaster.py plan chair` | says what the plan still lacks |
+| `python remaster.py shape chair` | builds the grey shape and pictures in seconds |
+| `python remaster.py build chair --draft` | the whole model at half texture size |
+| `python remaster.py build chair` | the finished model, checks and pictures |
+| `python remaster.py compare chair` | old beside new, same camera and light |
+
+`python remaster.py` lists the rest. The finished files are in `props/chair/game/`: `Chair_LOD0.glb` to `Chair_LOD3.glb`, with color, normal, roughness, metal and shade textures inside. The original may be glb, gltf, obj, fbx, stl, ply or blend.
+
+## Examples
+
+| prop | original | LOD0 | LOD1 | LOD2 | LOD3 | shows |
+|---|---|---|---|---|---|---|
+EXAMPLE_ROWS
+
+Build one with `python remaster.py build examples/extinguisher`. BUILD_TIME
+
+FAULTS
+
+`examples/extinguisher/plan.json` is a complete plan. The reference photos belong to others, so it only links to them.
+
+## What is inside
+
+| | |
+|---|---|
+| [SKILL.md](SKILL.md) | the work order and the rules for the AI |
+| [guide/](guide) | how to write a [plan](guide/plan.md), a [shape](guide/shape.md) and a [finish](guide/paint.md), and what the [checks](guide/checks.md) mean |
+| `kit/` | shape builders, bake, painter, export, studio pictures |
+| `checks/` | plan, surface, fit, triangle, curve, print, socket and part-by-part checks |
+| `library/` | search and download for scanned materials, your own reference photos |
+| `rules.json` | the year your game is set, and names that may not appear on a model |
+
+## Limits
+
+- Hard props: cabinets, tools, furniture, devices, vehicles' parts. Not made for characters, plants or terrain.
+- It writes code from real sizes, so it is slower than tools that guess a mesh from one picture. Every part stays editable.
+- The checks find what can be measured. Whether it looks good still needs eyes.
+- Reference photos and original game files usually belong to someone else. Use them to look at, and do not publish them.
+
+## Credits
+
+Original props shown for comparison: Saints Row 2 by Volition. ULTOR and Blue2 are made-up brands from that game. No game files are included, and this project is not connected to the game's owners. Scanned materials: [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com), CC0. Code: [MIT](LICENSE).

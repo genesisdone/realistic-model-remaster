@@ -1,0 +1,69 @@
+{
+ "object": "",
+ "slug": "SLUG_HERE",
+ "file": "",
+ "class": "",
+ "original": {
+  "size_mm": [],
+  "triangles": 0,
+  "features": [],
+  "places": [],
+  "pictures": [
+   "original/sheet.jpg"
+  ]
+ },
+ "current": {
+  "faults": [],
+  "keep": []
+ },
+ "counterpart": {
+  "variant": "",
+  "why": "",
+  "sources": [],
+  "period": {
+   "introduced": "",
+   "source": "",
+   "note": ""
+  }
+ },
+ "limits": [],
+ "earlier": [],
+ "shared": {},
+ "dimensions": [],
+ "views": {
+  "front": [],
+  "back": [],
+  "side": [],
+  "top": [],
+  "underside": []
+ },
+ "parts": [],
+ "fasteners": [],
+ "moving": [],
+ "cushions": [],
+ "glow": [],
+ "sockets": [],
+ "marks": [],
+ "materials": [],
+ "coverage": {
+  "materials and aging": [],
+  "labels and print": [],
+  "seams and panel gaps": [],
+  "vents and grilles": [],
+  "hinges and latches": [],
+  "feet and casters": [],
+  "cables and strain relief": [],
+  "welds": [],
+  "screens and lights": [],
+  "back": [],
+  "underside": []
+ },
+ "lods": [],
+ "steps": [],
+ "proof": [],
+ "reuse": [],
+ "decisions": [],
+ "open": [
+  "everything: this plan has not been filled in"
+ ]
+}
