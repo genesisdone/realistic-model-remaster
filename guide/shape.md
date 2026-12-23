@@ -70,6 +70,14 @@ All four levels wear the texture painted for LOD0. A far face that is named, siz
 - A panel that is a frame with an inner sheet at LOD0 and one plain face far away must wear the inner sheet's name and size. The frame has a hole there, and the far face turns black.
 - Parts that share one texture (`share`) have to face the same way in their own frame. A mirrored left and right part cannot share when it carries print or one-sided wear.
 - Paint ink, labels and scales as `part(..., face=normal)`, one flat face without a back.
+- **What lies on something follows the surface that level really has.** A mattress, dome or seat gets lower between its corners when it is thinned, so a belt, strap, label or cable placed on the ideal surface sinks in or hangs above it. Measure the finished triangles of that level and lay the belt on those.
+- **Whatever holds a part stays as long as the part does.** If a grip, rail or tube is drawn at a level, so are the joints that carry it, or the tube is made long enough to reach the frame.
+- **A hose or tube has at least four sides, the same count and turn as its sleeve,** and enough points on its bend to stay on its line. Three sides sit off center and stick out of the sleeve.
+- **A band round a part has its corners where that part has its corners at that level,** a little further out. Fewer corners cut inside it and the part shows through.
+- Screw heads that are only a flat face far away lie on the surface, not at the height of the full head.
+- A soft top that is thinned on its own no longer meets its side. Build the top first and end the side on the border the top really has at that level (`rim` in the gurney example).
+- Keys and buttons that stand over a well: bring the floor of the well up under them far away, or they float.
+- The picture on a lit screen reaches the frame on all four sides. When the device is off, its lamp is off too.
 - Aim for every level at no more than 55 % of the one before.
 
 `shape` prints four warnings. Look at every part they name, at every level:

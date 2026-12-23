@@ -39,9 +39,13 @@ def bottle():
  with part('band'):
   B_=[(RC-.3,336),(RC+1.4,336),(RC+1.4,360),(RC-.3,360)]
   for i,q in enumerate((B_[:2],B_[1:3],B_[2:])):rev(f'b{i}','redband',q,48,S48,tol=.1) if lod<3 or i==1 else None
- z=348.;r=18.2;y0=r*sin(radians(48));x0=-168+r*cos(radians(48));a=np.radians(np.linspace(-48,-312,17));C=[(-107.5,-y0),(x0+3,-y0)]+[(-168+r*cos(t),r*sin(t)) for t in a]+[(x0+3,y0),(-107.5,y0)];C=np.array(C);C=C[thin(C[:,None],TOL[lod]*nn(.7,.9,.9,1.1))]
+ z=348.;r=18.2;y0=r*sin(radians(48));x0=-168+r*cos(radians(48));a=np.radians(np.linspace(-48,-312,17));C=[(-107.5,-y0),(x0+3,-y0)]+[(-168+r*cos(t),r*sin(t)) for t in a]+[(x0+3,y0),(-107.5,y0)];C=np.array(C)
+ if lod<2:C=C[thin(C[:,None],TOL[lod]*nn(.7,.9))]
+ else:g=np.radians([45,0,-45,-90,-135,-180,-225,-270,-315])[::-1];rr_=18.6/cos(radians(0));C=np.array([(-107.5,-y0),(x0+3,-y0)]+[(-168+rr_*cos(t),rr_*sin(t)) for t in np.radians([-45,-90,-135,-180,-225,-270,-315])]+[(x0+3,y0),(-107.5,y0)]) # the grip has eight sides here, corners at every 45 degrees
  n=len(C);R_=np.array([unit(np.append(C[min(i+1,n-1)]-C[max(i-1,0)],0)) for i in range(n)]);P=np.c_[C,np.full(n,z)]
- with part('clip',orient=True):along('c','redband',np.array([(-.75,-12),(.75,-12),(.75,12),(-.75,12),(-.75,-12)]),P,np.cross(R_,(0,0,1)),tol=.001,least=(n,5))
+ with part('clip',orient=True):
+  along('c','redband',np.array([(-.75,-12),(.75,-12),(.75,12),(-.75,12),(-.75,-12)]),P,np.cross(R_,(0,0,1)),tol=.001,least=(n,5))
+  if lod>2:cur['f']=[q for q in cur['f'] if any(np.hypot(cur['v'][i][0]+168,cur['v'][i][1])>18.9 and True for i in q[0]) and (max(cur['v'][i][0] for i in q[0])>x0+2 or np.ptp([cur['v'][i][2] for i in q[0]])>10)] # nobody sees the inside and the thin edges of the band round the grip
  bolt('clip_bolt',Fr((-133,-y0-.7,z),(1,0,0),(0,0,1)),11.1,4.2,False);bolt('clip_nut',Fr((-133,y0+.7,z),(-1,0,0),(0,0,1)),11.1,5.2,False)
 def chan(w,h,t):a=[(-w/2,-h),(-w/2,0),(w/2,0),(w/2,-h)];return np.array(a+([(w/2-t,-h),(w/2-t,-t),(-w/2+t,-t),(-w/2+t,-h)] if lod<2 else [])+a[:1],float) # outer faces first, so far levels without the hollow wear the same paint
 def pressed_lever(name,kind,Q,t):
@@ -49,17 +53,17 @@ def pressed_lever(name,kind,Q,t):
  Q=np.array(Q,float);P=np.c_[Q[:,0],0*Q[:,0],Q[:,1]]
  with part(name):along('l',kind,chan(1,1,.1),P,(0,1,0),scale=lambda i,s:chan(Q[i,2],Q[i,3],t),tol=nn(.5,.8,.9,1.5),least=(nn(4,4,4,3),9 if lod<2 else 5))
 def valve():
- with part('valve'):rev('v',CH,[(27.6,486.4),(27.6,493),(26,495),(17.4,497.4),(17.4,510)],24,(1,2,3,4),tol=nn(.6,.7,.8,1.),start=radians(7.5));lid_('low',CH,27.6,486.4,24,(1,2,3,4),start=radians(7.5),dens=.8) if lod<3 else None;lid_('high',CH,17.4,510,24,(1,2,3,4),start=radians(7.5),dens=.3)
+ with part('valve'):rev('v',CH,[(27.6,486.4),(27.6,493),(26,495),(17.4,497.4),(17.4,510)],24,(1,2,3,4),tol=nn(.6,.7,.8,2.4),start=radians(7.5));lid_('low',CH,27.6,486.4,24,(1,2,3,4),start=radians(7.5),dens=.8) if lod<3 else None;lid_('high',CH,17.4,510,24,(1,2,3,4),start=radians(7.5),dens=.3) if lod<3 else None
  with part('block'):plate('h',CH,rounded([(-18,508.8),(18,508.8),(18,543),(-18,543)],[4]*4,nn(3,1,1,1)),26,Fr((0,13,0),(1,0,0),(0,0,1)),nn(1.,.8,0,0),tol=.4)
  with part('disc'):F_=Fr((0,0,516),(1,0,0),(0,0,1));rev('d',CH,[(9.8,12.5),(9.8,19.4),(8.8,20.6)],16,S16,F_,tol=.7,start=pi/4);lid_('face',CH,8.8,20.6,16,S16,F_,start=pi/4,dens=1.8)
  with part('elbow'):tube('e',CH,8.4,bend([(-15,0,514),(-38,0,514),(-38,0,526)],10,5),(0,1,0),12,S12,tol=.7)
  pressed_lever('handle',CH,[(-22.5,543.5,26,7),(-20.5,548.8,29.6,14),(-15,551,29.8,19),(20,551.6,29.8,19),(42,553,28,15.5),(70,556,25,11.5),(104,560.4,22,9.),(126,563.6,18.6,6.5),(133,564.8,13,3.)],1.6)
  pressed_lever('lever','oxide',[(12,537.5,21,17),(34,533.4,21,17),(48,529.8,21,15.4),(58,526.6,20.6,14.),(67,523.4,20.2,14.6),(76,519.8,19.8,12.2),(85,515.8,19.4,12.8),(94,511.4,19,10.2),(104,505.6,18,9.6),(115,497.8,15,6.),(121,492.4,11,2.6)],2.)
  for s in(-1,1):
-  for i,x in enumerate((-13,11)):rivet(f'rivet{i}{s}',Fr((x,s*14.7,538),(1,0,0),(0,0,-s)),3.9,2.4,CH)
+  for i,x in enumerate((-13,11)):rivet(f'rivet{i}{s}',Fr((x,s*nn(14.7,14.7,13.6),538),(1,0,0),(0,0,-s)),3.9,nn(2.4,2.4,1.4),CH)
  with part('pin',2):F_=Fr((31,0,541.5),(1,0,0),(0,0,1));rev('p','wire',[(2.1,-17),(2.1,19.5)],8,(1,2,2,2),F_);[lid_(f'e{i}','wire',2.1,z,8,(1,2,2,2),F_) for i,z in enumerate((-17,19.5))]
  t=np.linspace(0,2*pi,25)[::nn(1,2,3,4)];c=A(31,-18.6,527.4)
- with part('pin_ring',orient=True):
+ with part('pin_ring',2,orient=True): # it hangs on the pin, and goes with it
   q=np.linspace(0,2*pi,(6,5,4,3)[lod]);P=np.array([[c+A((14.2+1.4*cos(b))*sin(a),1.4*sin(b)-1.2*cos(a)*0,(14.2+1.4*cos(b))*cos(a)) for a in t] for b in q]);sheet('r','wire',P,tol=.001,least=(len(q),len(t)),grain='u')
  # pull seal: a yellow strap round handle and lever, its flag in front
  L=[(48,-15.2,554.8),(48,15.2,554.8),(50,12,513.4),(50,-12,513.4)];P=np.array(L+L[:1]);Rm=lambda k:np.array([P[i%4]+k*A(0,np.sign(P[i%4][1])*.7,.7 if i%4<2 else -.7) for i in range(5)])
@@ -67,17 +71,17 @@ def valve():
  with part('flag',2):plate('f','seal',rr(9,15,1.4,nn(2,1,1,1)),1.,Fr((50.,-12.2,507.),(1,0,0),(0,0,1)),.2,dens=1.8)
 HOSE=smooth([(-38,0,552),(-38,0,575),(-44,0,594),(-58,0,607),(-80,0,611.4),(-108,0,602),(-132,0,574),(-150,0,528),(-162,0,480),(-166.6,0,452),(-167.4,0,428)],6)
 def hose():
- with part('hose'):HP=np.vstack([(-38,0,nn(552,552,552,530)),(-38,0,571.5),HOSE[8:-8],(-167.4,0,452),(-167.4,0,428)]);tube('h','hose',9.5,HP if lod<3 else [(-38,0,530),(-38,0,576),(-58,0,606),(-92,0,608),(-134,0,568),(-162,0,480),(-167.4,0,428)],(0,1,0),12,(1,2,2,4),tol=nn(1.,1.,1.,.9))
+ with part('hose'):HP=np.vstack([(-38,0,nn(552,552,552,530)),(-38,0,571.5),HOSE[8:-8],(-167.4,0,452),(-167.4,0,428)]);tube('h','hose',nn(9.5,9.7,9.9,10.8),HP if lod<3 else [(-38,0,530),(-38,0,584),(-70,0,614),(-118,0,594),(-162,0,482),(-167.4,0,428)],(0,1,0),12,(1,2,2,3),tol=nn(1.,1.,.9,.1))
  E_=Fr((-38,0,0),(1,0,0),(0,1,0));t=np.linspace(0,2*pi,7);R=[(8.2,521.),(12.9,521),(13.9,522.6),(13.9,535),(12.9,536.6),(9.6,536.6)];R=[R,[R[0],(13.9,521),(13.9,536.6),R[-1]],[R[0],(13.9,521),(13.9,536.6),R[-1]],[(13.9,521),(13.9,536.6)]][lod]
  with part('nut'):sheet('n',CH,np.array([E_(a*np.cos(t),a*np.sin(t),z) for a,z in R]),tol=.001,least=(len(R),7),grain='u',dens=1.3)
- with part('crimp_a'):rev('f','steel',[(10.,534.6),(11.9,536.8),(11.9,566),(11.2,567.6),(9.2,567.6)],16,S16,E_,tol=.6);lid_('low','steel',10.,534.6,16,S16,E_,dens=.3)
- with part('crimp_b'):F_=Fr((-167.4,0,0),(1,0,0),(0,1,0));rev('f','steel',[(12.2,404),(12.2,445.6),(11.4,447),(9.2,447)],16,S16,F_,tol=.6);lid_('low','steel',12.2,404,16,S16,F_,dens=.3)
+ with part('crimp_a'):rev('f','steel',[(10.,534.6),(11.9,536.8),(11.9,566),(11.2,567.6),(9.2,567.6)] if lod<3 else [(11.9,534.6),(11.9,567.6)],16,(1,2,2,4),E_,tol=.6);lid_('low','steel',10.,534.6,16,(1,2,2,4),E_,dens=.3) if lod<3 else None
+ with part('crimp_b'):F_=Fr((-167.4,0,0),(1,0,0),(0,1,0));rev('f','steel',[(12.2,404),(12.2,445.6),(11.4,447),(9.2,447)] if lod<3 else [(12.2,404),(12.2,447)],16,(1,2,2,4),F_,tol=.6);lid_('low','steel',12.2,404,16,(1,2,2,4),F_,dens=.3) if lod<3 else None
 def horn():
  "Grip, collar and flared horn in one moulding; the mouth is oval as on the original."
  k=lambda z:float(np.clip((305-z)/266,0,1));ov=lambda z:(1-.0*k(z),1.+.58*k(z)**.8,-168-1.*k(z)) # r is the half width in x
  O=[(14.6,411),(17.2,409),(17.2,321),(21,318),(21,310.5),(18.8,304),(21.6,250),(27,170),(38.2,37),(38.6,32),(37.4,28)];I_=[(34.6,28.6),(33.4,42),(23.6,170),(15,262)]
  with part('horn'):
-  s=(1,2,4,4);lid_('top','horn',14.6,411,32,s,oval=ov,dens=.6);rev('o','horn',O,32,s,oval=ov,tol=nn(1.,.9,.9,1.3));rev('lip','horn',[O[-1],I_[0]],32,s,oval=ov) if lod<3 else None;rev('in','horn_in',I_ if lod<3 else [O[-1]]+I_[1:],32,s,oval=ov,tol=1.2);lid_('deep','horn_in',15,262,32,s,oval=ov)
+  s=(1,2,4,4);lid_('top','horn',14.6,411,32,s,oval=ov,dens=.6);rev('o','horn',O,32,s,oval=ov,tol=nn(1.,.9,.9,2.2));rev('lip','horn',[O[-1],I_[0]],32,s,oval=ov) if lod<3 else None;rev('in','horn_in',I_ if lod<3 else [O[-1]]+I_[1:],32,s,oval=ov,tol=nn(1.2,1.2,1.2,4.));lid_('deep','horn_in',15,262,32,s,oval=ov)
 TAG=[(42,468.4),(58,463),(80,447),(100,419),(110,389),(112.5,358)]
 def tag():
  "Inspection card on a wire: lies over the shoulder at the right front, its foot on the band."

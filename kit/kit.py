@@ -195,7 +195,7 @@ def screw(name,fr,r,h,kind='zinc',drive=True):
  """Pan head, twelve sides near by, six and four farther away. The cross recess is painted with depth: at this size it costs more triangles than the whole head."""
  stamp_(name,fr,r,kind,drive) # drive 'hex' paints a socket for a hexagon key
  if lod>1:
-  with part(name,2,face=fr.z):o=circle(r*.95,n=6)[:-1];poly('top',kind,fr(o[:,0],o[:,1],h*.8),o*.84,dens=1.5)
+  with part(name,2,face=fr.z):o=circle(r*.95,n=6)[:-1];poly('top',kind,fr(o[:,0],o[:,1],min(h*.8,.5)),o*.84,dens=1.5)
   return
  with part(name,2):
   t=np.linspace(0,2*pi,13);k=(1,2,3)[min(lod,2)];P=np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in((r,-.3),(r*.8,h))]);sheet('head',kind,P[:,::k],grain='u',tol=.001,least=(2,13//k+(k<2)*0),even=True)
@@ -214,7 +214,7 @@ def bolt(name,fr,af=13.,h=5.5,washer=True,kind='zinc',upto=1):
 def rivet(name,fr,r,h,kind='enamel',upto=0):
  stamp_(name,fr,r,kind)
  if lod>1:
-  with part(name,upto,face=fr.z):q=circle(r,n=4)[:-1];poly('r_flat',kind,fr(q[:,0],q[:,1],h*.8),q)
+  with part(name,upto,face=fr.z):q=circle(r,n=4)[:-1];poly('r_flat',kind,fr(q[:,0],q[:,1],min(h*.8,.5)),q)
   return
  with part(name,upto):t=np.linspace(0,pi/2,(4,3)[lod]);turn('r',kind,[(r,-.3)]+[(r*cos(a),h*sin(a)) for a in t],fr,16,tol=1)
 def corners(L,least=40.):

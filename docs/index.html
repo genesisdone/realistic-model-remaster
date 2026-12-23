@@ -103,7 +103,7 @@ footer{margin-top:96px;padding:30px 0 54px;border-top:1px solid var(--line);colo
  <li><h3>Plan</h3><p>Parts, screws, labels, materials and wear are written down until the plan check finds no gap.</p></li>
  <li><h3>Shape</h3><p>One short Python file builds all four levels in seconds, in real millimetres.</p></li>
  <li><h3>Paint</h3><p>Scanned surfaces are laid on with wear where hands, floors and water cause it.</p></li>
- <li><h3>Check</h3><p>Scripts look for flat color, floating parts, flicker, stretched texture, faceted curves, wasted triangles, cables that miss their socket, print under hardware and pieces missing on far levels.</p></li>
+ <li><h3>Check</h3><p>Scripts look for flat color, floating parts, flicker, stretched texture, faceted curves, wasted triangles, cables that miss their socket, print under hardware, pieces missing on far levels, belts that sink into cushions, and any color or part that changes with distance. Every fault found on a model is added as a new check.</p></li>
  <li><h3>Compare</h3><p>Old and new are rendered under one camera and light, beside the real photos.</p></li>
  <li><h3>You decide</h3><p>The AI shows the result. Only you call it finished.</p></li></ol>
 </section>
@@ -162,7 +162,7 @@ Do one prop at a time and show me old and new side by side before you call it do
  <p>Scanned materials come from <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com">Poly Haven</a> (CC0) and are downloaded from there. The code is under the MIT license.</p>
 </div></footer>
 <script>
-const P={chair:["Office chair","436","31,273, 9,395, 2,438, 743"],gurney:["Gurney","1,550","34,717, 14,325, 5,818, 1,985"],extinguisher:["Extinguisher","378","6,464, 2,676, 1,368, 496"],wheelchair:["Wheelchair","2,242","43,208, 14,600, 4,810, 2,008"],centrifuge:["Centrifuge","85","7,616, 3,492, 1,186, 299"]};
+const P={chair:["Office chair","436","31,273, 9,395, 2,438, 743"],gurney:["Gurney","1,550","34,229, 14,349, 5,882, 1,994"],extinguisher:["Extinguisher","378","6,464, 2,676, 1,396, 484"],wheelchair:["Wheelchair","2,242","43,208, 14,600, 4,810, 2,008"],centrifuge:["Centrifuge","85","7,616, 3,492, 1,186, 299"]};
 const $=i=>document.getElementById(i);let prop="chair",side="front";
 function show(){const[n,a,b]=P[prop];$("new").src=`img/${prop}_after_${side}.webp`;$("old").src=`img/${prop}_before_${side}.webp`;$("new").alt=`${n}, remaster, ${side}`;$("old").alt=`${n}, original, ${side}`;$("count").textContent=`${n}: ${a} triangles in the original. Remaster, near to far: ${b}.`;
 document.querySelectorAll("#props button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.p==prop));document.querySelectorAll("#sides button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.s==side))}

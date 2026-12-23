@@ -4,13 +4,14 @@
 
 | check | fails when | extra list |
 |---|---|---|
-| surface | a material reads as one flat color, has too little relief or no change in roughness | `finish` in `model.json` |
-| fit | a piece floats, a surface is missing or inside out, two faces flicker, a texture is stretched, a far level changes the outline | `fit.json` |
+| surface | a material reads as one flat color, has too little relief or no change in roughness, or a lit screen picture stops short of its frame | `finish` in `model.json`, `screen_border` in `fit.json` |
+| fit | a piece floats, at any level, a belt or strap sinks into what it lies on, a surface is missing or inside out, two faces flicker, a texture is stretched, a far level changes the outline | `fit.json` |
 | triangles | over the class ceiling, triangles wasted on flat areas, fans | `class` in `model.json` |
 | curves | flat strips stand in for a curve | `facets` in `fit.json` |
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
+| far levels | a far level shows a color the closest one does not have there, or lost one it had; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}` |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |
 | sockets | a port has the wrong outline or is too shallow | `sockets.json` |
 | print | a legend cannot be read | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |
@@ -22,6 +23,7 @@ The header of each script in `checks/` explains its list in full.
 - `loose`, `hollow`: pieces that really hang free or are really open, each with a reason from the real object
 - `flat`: stickers and print, with test points on and beside them
 - `moving`: buttons, wheels, levers: `{"name", "at": [x, y, z]}`, in metres
+- `tucked`: a strap or strip that really lies in a groove, `{"at", "within", "why"}`
 - `cushions`: `{"name", "at", "normal"}`
 - `lit`: everything that glows
 - `joints`: plugs in their sockets
@@ -33,7 +35,20 @@ Both lists have to be there. A prop without cables or print says so with an empt
 
 Print goes on a flat area. If a label lies across an edge, a screw or a curve, the check says so. Plug ends sit within .1 to .5 mm of the hole's edge.
 
-**What the file checks do not see** is far paint in the wrong place. `python remaster.py shape NAME` prints it as `WRONG PAINT`, see [shape.md](shape.md).
+`python remaster.py shape NAME` warns about far paint in the wrong place before the long build, as `WRONG PAINT`. See [shape.md](shape.md).
+
+## Every mistake becomes a check
+
+When you or the user finds a fault that all checks passed, do this before repairing the model:
+
+1. Keep a copy of the broken game files.
+2. Write or extend a check that measures this kind of fault on any model. Do not test for this one prop.
+3. Run it on the broken copy. It has to fail and name the right place. Run it on models known to be good. They have to pass.
+4. Recreate the fault with a few simple boxes or tubes in the script's `--test`, next to an honest version that passes.
+5. Repair the model, then run the new check on every finished model. The same fault is usually in more than one.
+6. Add a line to the table above and send the change to this repository.
+
+Found this way: belts that sank into a mattress, handle grips left hanging in the air, a hose that no longer fit its sleeve, a black grip showing through its red band.
 
 ## Done
 

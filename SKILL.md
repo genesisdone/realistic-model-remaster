@@ -76,3 +76,4 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - Set the year of the game in `rules.json` (`"sold_before": 2008`) and nothing newer can be used as the reference. Names in `never_print` may not appear on a model.
 - Blender uses a lot of memory. Build one prop at a time.
 - When the user points out a fault, fix it everywhere it occurs, and check the whole object again.
+- **Every mistake becomes a check.** A fault that you or the user found while all checks passed gets its own automatic check first, proven on the broken files, then the repair. The steps are in [guide/checks.md](guide/checks.md#every-mistake-becomes-a-check).

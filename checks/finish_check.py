@@ -12,7 +12,7 @@ MUST=('shape.py','paint.py','model.json','fit.json','art/islands.json')
 def old(d,n):
  "Files that are safe to lose. Links are never followed."
  t=min((d/f'game/{n}_LOD{l}.glb').stat().st_mtime for l in range(4));told=' '.join(p.read_text(encoding='utf8',errors='ignore') for q in('*.html','*.json','*.md') for p in d.glob(q));L=[*d.glob('art/*.npy'),*d.glob('art/raster_*.npz'),*d.glob('art/texels.npz'),*d.glob('art/clay*.npz'),*d.glob('art/log_*')]
- L+=[p for q in('png','jpg') for p in d.glob(f'proof/*.{q}') if p.stat().st_mtime<t and p.name not in told];L+=[p for p in d.glob('game/*_LOD*.glb') if p.name not in{f'{n}_LOD{l}.glb' for l in range(4)}];L+=[*d.glob('__pycache__/*.pyc')]
+ L+=[p for q in('png','jpg') for p in d.glob(f'proof/*.{q}') if p.stat().st_mtime<t and p.name not in told];L+=[p for p in d.glob('game/*_LOD*.glb') if p.name not in{f'{n}{v}_LOD{l}.glb' for l in range(4) for v in('',*('_'+q for q in json.loads((d/'model.json').read_text(encoding='utf8')).get('variants',[])))}] # other versions of the same shape, such as a screen that is off;L+=[*d.glob('__pycache__/*.pyc')]
  return [p for p in L if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(d)]
 def finish(d,delete,run):
  d=Path(d).resolve();j=json.loads((d/'model.json').read_text(encoding='utf8'));n=j['name'];gone=[f for f in(*MUST,*(f'game/{n}_LOD{l}.glb' for l in range(4))) if not (d/f).is_file()]

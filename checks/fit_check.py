@@ -219,8 +219,9 @@ def lights(path,rows):
   if (want or {}).get('pattern')!=(have or {}).get('pattern'):out.append(f"{r['name']} should {'animate as '+want['pattern'] if want else 'be steady'}, but its material says {have['pattern'] if have else 'steady'}")
  return out
 def excused(c,rows):return any(np.linalg.norm(np.asarray(c)-np.asarray(l['at'],float))<=l['within'] and str(l.get('why','')).strip() for l in rows)
-def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None):
- """[(centre, size, nearest gap or None, material)] of every group of pieces that does not touch the main body."""
+def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None,span=None):
+ """[(centre, size, nearest gap or None, material)] of every group of pieces that does not touch the main body. span is how close counts as touching; far levels are cut coarser and get more."""
+ far=span is not None;span_=span if far else TOUCH;reach=max(reach,span_*1.5)
  lab=pieces(T);n=lab.max()+1;lo=np.full((n,3),9e9);hi=-lo;np.minimum.at(lo,lab,T.min(1));np.maximum.at(hi,lab,T.max(1));tl,th=T.min(1),T.max(1);par=np.arange(n);near={}
  def root(i):
   while par[i]!=i:par[i]=par[par[i]];i=par[i]
@@ -231,7 +232,7 @@ def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None):
   """Labels of larger pieces within span of piece i, with the gap to each."""
   t=T[order[start[i]:start[i+1]]];k=np.flatnonzero(((tl<=hi[i]+span)&(th>=lo[i]-span)).all(1)&(rank[lab]>rank[i]))
   if not len(k):return {}
-  s=max(np.ptp(t.reshape(-1,3),axis=0).max()/80,1e-4);L=np.linalg.norm(t-np.roll(t,-1,1),axis=2).max();m=int(np.clip(L/s,1,24));q=np.arange(m)/m
+  s=max(np.ptp(t.reshape(-1,3),axis=0).max()/80,1e-4) if not far else span_;L=np.linalg.norm(t-np.roll(t,-1,1),axis=2).max();m=int(np.clip(L/s,1,300 if far else 24));q=np.arange(m)/m # a coarse piece has long edges: they need closer points
   P=np.concatenate([(t[:,j,None]*(1-q[None,:,None])+t[:,(j+1)%3,None]*q[None,:,None]).reshape(-1,3) for j in range(3)]+[t.mean(1)]);P=np.unique(np.round(P/2e-5).astype(np.int64),axis=0)*2e-5;res={}
   if len(P)>4000:P=P[np.random.default_rng(1).permutation(len(P))[:4000]]
   for c in np.array_split(k,max(1,len(k)*len(P)//3000000)):
@@ -241,8 +242,8 @@ def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None):
     for j,e in zip(*(lambda u:(u[0],d[o][u[1]]))(np.unique(l[o],return_index=True))):res[j]=min(res.get(j,9),e)
   return res
  for i in np.argsort(area):
-  for j,d in touch(i,TOUCH).items():
-   if d<=TOUCH:par[root(i)]=root(j)
+  for j,d in touch(i,span_).items():
+   if d<=span_:par[root(i)]=root(j)
  groups={}
  for i in range(n):groups.setdefault(root(i),[]).append(i)
  main=max(groups,key=lambda g:sum(area[i] for i in groups[g]));out=[]
@@ -252,6 +253,38 @@ def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None):
   if excused(c,loose) or seen is not None and not any(seen[order[start[i]:start[i+1]]].sum()>=4 for i in ids):continue # nobody can see it
   d=[e for i in ids for j,e in touch(i,reach).items() if root(j)!=g];f=order[start[ids[0]]];out.append((c,np.ptp([a,b],axis=0),min(d) if d else None,names[mat[f]] if names else ''))
  return sorted(out,key=lambda r:-r[1].max())
+def shoot(P,Q,B,N,most):
+ """From every point P along Q: distance to the first of the triangles B (9 if none within most), and whether it is seen from behind."""
+ best=np.full(len(P),9.);back=np.zeros(len(P),bool);lo,hi=B.min(1),B.max(1);a_,b_=np.minimum(P,P+Q*most).min(0),np.maximum(P,P+Q*most).max(0);c=np.flatnonzero((lo<=b_).all(1)&(hi>=a_).all(1))
+ for j in np.array_split(c,max(1,len(c)*len(P)//3000000)):
+  if not len(j):continue
+  d=Q@N[j].T;h=(B[j,0]*N[j]).sum(1)-P@N[j].T;r=h/np.where(abs(d)>.05,d,1);x,y=np.nonzero((abs(d)>.05)&(r>1e-6)&(r<most));v=r[x,y];X=P[x]+Q[x]*v[:,None];K=B[j[y]];e=np.ones(len(x),bool)
+  for z in range(3):e&=(np.cross(K[:,(z+1)%3]-K[:,z],X-K[:,z])*N[j[y]]).sum(1)>=-1e-12
+  o=np.flatnonzero(e);o=o[np.argsort(-v[o])];f=v[o]<best[x[o]];o=o[f];best[x[o]]=v[o];back[x[o]]=d[x[o],y[o]]>0
+ return best,back
+def sunk(T,lod=0,tucked=()):
+ """[(centre, depth, share of its length)] of every strap, belt or web that goes below the surface it lies on.
+ A strap is a piece under 4 mm thick through its broad sides and over 80 mm long. It is under where the first other face seen straight out from it is seen from behind.
+ The last tenth at either end may be tucked in: ends go into slots, loops and caps."""
+ lab=pieces(T);cr=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ar=np.linalg.norm(cr,axis=1);N=cr/np.maximum(ar,1e-15)[:,None];k=lab.max()+1;A=np.bincount(lab,ar/2,k)
+ lo=np.full((k,3),9e9);hi=-lo;np.minimum.at(lo,lab,T.min(1));np.maximum.at(hi,lab,T.max(1));long=(hi-lo).max(1);wide=A/2/np.maximum(long,1e-9);out=[];least=(.0005,.001,.002,.004)[lod]
+ for i in np.flatnonzero((long>.08)&(wide>.012)&(wide<.14)&(long>2*wide)):
+  own=lab==i;t,n,a=T[own],N[own],ar[own]/2;P,Q,W=[],[],[]
+  for tri,nn,aa in zip(t,n,a):
+   if aa<1e-7:continue
+   m=int(np.clip(np.sqrt(aa)/.006,1,14));u,v=np.meshgrid((np.arange(m)+.5)/m,(np.arange(m)+.5)/m);u,v=u.ravel(),v.ravel();f=u+v>1;u[f],v[f]=1-u[f],1-v[f];P.append(tri[0]+u[:,None]*(tri[1]-tri[0])+v[:,None]*(tri[2]-tri[0]));Q.append(np.repeat(nn[None],m*m,0));W.append(np.full(m*m,aa/m/m))
+  if not P:continue
+  P,Q,W=np.concatenate(P),np.concatenate(Q),np.concatenate(W)
+  if W.sum()<.002:continue
+  q=np.random.default_rng(1).permutation(len(P))[:300];w,_=shoot(P[q],-Q[q],t,n,.02)
+  if W[q][w<.004].sum()<.85*W[q].sum():continue # not a strap: a bar, a tube or a case
+  other=~own;near=(T[other].min(1)<=hi[i]+.03).all(1)&(T[other].max(1)>=lo[i]-.03).all(1)
+  if not near.any():continue
+  best,back=shoot(P,Q,T[other][near],N[other][near],.03);x=int((hi[i]-lo[i]).argmax());u=(P[:,x]-lo[i][x])/long[i];bad=back&(best>least)&(u>.1)&(u<.9)
+  if len(tucked) and bad.any():bad&=~np.array([excused(q,tucked) for q in P])
+  g=W[bad].sum()/W.sum()*2 # only one side of a strap looks outward
+  if g>(.035,.04,.06,.08)[lod] and W[bad].sum()>5e-5:w=int(np.where(bad,best,0).argmax());out.append((P[w],best[w],min(1,g)))
+ return sorted(out,key=lambda r:-r[2])
 def outline(T,d,step,lo,shape):
  u,w,n=axes(d);A=((np.stack([T@u,T@w],-1)-lo)/step*16).round().astype(np.int32);m=np.zeros(shape,np.uint8)
  for t in A:cv.fillConvexPoly(m,t,1,shift=4)
@@ -324,12 +357,15 @@ def section(job):
  glb,spec,what,arg=job;glb=Path(glb);root=Path(spec).parent if spec else glb.parent;S=json.loads(Path(spec).read_text(encoding='utf8')) if spec else {};hollow=S.get('hollow',[]);G=load(glb);out=[]
  if what=='main':
   bad,seen=looks(G);bad['open']=[b for b in bad['open'] if not excused(b[0],hollow)]
+  out+=[f'Strap at {place(c)} is up to {d*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d,g in sunk(G['T'],0,S.get('tucked',[]))]
   for c,s,g,m in floating(G['T'],G['mat'],G['names'],S.get('loose',[]),seen=seen):out.append(f"Floating piece at {place(c)}, {' x '.join(f'{x*1000:.1f}' for x in s)} mm, {m}, "+(f'{g*1000:.2f} mm from the nearest part' if g is not None else 'nothing within 6 mm'))
   out+=[f'Open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in bad['open']]+[f'Two faces in the same plane at {place(c)}, {a:.0f} mm2, {m}, will flicker' for c,a,m in bad['flicker']]
   out+=[f'{m}: {why}, worst at {place(c)}' for m,why,c in stretch(G,seen)]
  elif what=='lod':
-  L=load(glb.with_name(glb.name.replace('LOD0',f'LOD{arg}')));e,d=drift(G['T'],L['T']);most=LOD_DRIFT[arg]
-  out+=[f'LOD{arg} open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in looks(L)[0]['open'] if not excused(c,hollow)]
+  L=load(glb.with_name(glb.name.replace('LOD0',f'LOD{arg}')));e,d=drift(G['T'],L['T']);most=LOD_DRIFT[arg];size=np.ptp(L['T'].reshape(-1,3),axis=0).max();bad_,seen_=looks(L)
+  out+=[f'LOD{arg}: strap at {place(c)} is up to {d_*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d_,g in sunk(L['T'],arg,S.get('tucked',[]))]
+  out+=[f"LOD{arg}: floating piece at {place(c)}, {' x '.join(f'{x*1000:.0f}' for x in s)} mm, {m}: what held it is gone at this level" for c,s,g,m in floating(L['T'],L['mat'],L['names'],S.get('loose',[]),seen=seen_,span=max(TOUCH,size*(0,.001,.002,.004)[arg]))]
+  out+=[f'LOD{arg} open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in bad_['open'] if not excused(c,hollow)]
   if e>most:out.append(f"LOD{arg} outline moves {100*e:.1f}% of the model's size seen from {SIDE.get(d,'a corner')}, {100*most:g}% allowed")
  elif what=='moves':
   l,a,b=arg;out+=moves(G['T'] if not l else load(glb.with_name(glb.name.replace('LOD0','LOD1')))['T'],S['moving'][a:b],' at LOD1' if l else '')

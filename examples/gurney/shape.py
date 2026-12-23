@@ -43,7 +43,7 @@ def bead(name,fr,r0,r1=2.6):
  with part(name,2):sheet('b',E,np.array([fr(r*np.cos(t),r*np.sin(t),z) for r,z in((r0-.4,-r1*1.1),(r0+r1*.8,0),(r0-.4,r1*1.1))]),grain='u',tol=(1.,1.2,1.2,1.)[lod],least=(3,(5,7,5,5)[lod]),even=True)
 def sock(name,fr,r,h,kind='blackzinc',upto=2):
  "Button head screw with a hexagon socket."
- screw(name,fr,r,h*.9,kind,'hex')
+ screw(name,fr,r,h*.9 if lod<2 else .3,kind,'hex') # far away only the flat head is left: it lies on what holds it
 def disc(name,kind,L,fr,z=0.,dens=1.):
  "One flat printed face."
  q=np.asarray(L,float)[:-1];poly(name,kind,fr(q[:,0],q[:,1],z),q,dens=dens)
@@ -72,7 +72,7 @@ def rails():
    with onto(B_):
     with part(f'rest_{n}{i}',1):plate('r','rubber',rr(40,60,5,1),3.6,Fr((s*285,y,925.2),(1,0,0),(0,1,0)),.8,tol=1.)
     for j in(-1,1):sock(f'saddle_screw_{n}{i}{j}',Z((s*287,y+j*81.,888.),(0,j*76,-46)),7,4.4)
- for i,y in enumerate((TA,TB)):tube(f'cross_top{i}',[(-290,y,ZT),(290,y,ZT)],0,21.5,right=(0,1,0),caps=lod>2)
+ for i,y in enumerate((TA,TB)):tube(f'cross_top{i}',[(-290,y,ZT),(290,y,ZT)] if lod<3 else [(-333,y,ZT+6),(333,y,ZT+6)],0,21.5,right=(0,1,0),caps=lod>2)
 def litter():
  L=[(284,0,942.5),(284,972,942.5),(-284,972,942.5),(-284,-992,942.5),(284,-992,942.5),(284,0,942.5)];P=soft(L,120)
  with part('litter_frame'):along('f',E,ring(28.8,28.8,14.39,3),P,(0,0,1),caps=False,tol=(.9,.9,1.2,1.4)[lod],least=((6,6,6,5)[lod],5))
@@ -92,7 +92,7 @@ def leg(n,x,a,b,lab):
   with part(f'collar_{n}',2):turn('c','plastic',[(20.8,189.6),(33,191.4),(33,226),(25.8,228.4)],f,32,tol=(.9,1.,1.,.8)[lod])
   with part(f'chafe_{n}',1):turn('t','tape',[((21.5,22.4,23.4,23.4)[lod],62),((21.5,22.4,23.4,23.4)[lod],96)],f,32,tol=(1.,.9,.7,.7)[lod])
   sock(f'collar_screw_{n}',Fr(at(203)+A(s*32.6,0,0),(0,s,0),(0,0,1)),4.6,2.8)
- with part(f'sleeve_{n}'):along('s',E,ring(52,52,25.99,5),[at(q) for q in np.linspace(212,T-28,6)],(1,0,0),caps=lod>2,tol=.8,least=(2,5))
+ with part(f'sleeve_{n}'):along('s',E,ring(52,52,25.99,5),[at(q) for q in np.linspace(212,T-28 if lod<3 else T-4,6)],(1,0,0),caps=lod>2,tol=.8,least=(2,5))
  for k,(o,q) in enumerate(((a,1),(b,-1))):
   g=Fr(o,q*d,np.cross((1.,0,0),q*d))
   with part(f'eye_{n}{k}',2 if k else 3):turn('e',E,[(21,-25.4),(32.6,-23.2),(32.6,23.2),(21,25.4)],g,32,tol=(.9,1.1,1.1,1.)[lod])
@@ -105,11 +105,11 @@ def legs():
   # cast web over the crossing
   d=unit(A(TA-YB,ZT-ZB));c=A(28.,589.4);u=A(d[0],d[1]);v=A(-d[1],d[0]);q=[(-118,-20),(-60,-26),(-28,-62),(26,-66),(58,-28),(118,-20),(118,20),(58,28),(26,40),(-28,40),(-60,26),(-118,20)];L=rounded([c+u*i+v*j for i,j in q],[12,30,18,18,30,12,12,30,18,18,30,12],2)*[s,1]
   f=Fr((s*250.4,0,0),(0,s,0),(0,0,1))
-  with part(f'web_{n}',2):plate('w',E,L,7.4,f,1.6,tol=(1.,1.3,1.2,1.)[lod])
+  with part(f'web_{n}',3):plate('w',E,L,7.4,f,(1.6,1.6,1.6,0.)[lod],tol=(1.,1.3,1.2,1.2)[lod])
   for i,(p,af) in enumerate(((c,19),(c+u*4-v*46,13))):
    with onto(B_):bolt(f'web_bolt_{n}{i}',f.at(p[0]*s,p[1],7.2),af,af*.44,upto=1)
  with onto(B_):
-  with part('pivot_shaft',2):turn('s','tube',[(0,-250),(12.5,-250),(12.5,250),(0,250)],Fr((0,28,589.4),(0,1,0),(0,0,1)),20,tol=1.)
+  with part('pivot_shaft',3):turn('s','tube',[(0,-250),(12.5,-250),(12.5,250),(0,250)][lod>2:4-(lod>2)],Fr((0,28,589.4),(0,1,0),(0,0,1)),20,tol=1.)
 def pump():
  M=A(0,14,655)
  with onto(B_):
@@ -131,7 +131,7 @@ def pump():
  a=A(0,46.,632.);b=A(0,YF,ZB);d=unit(b-a);T=np.linalg.norm(b-a);f=Z(a,d)
  with onto(B_):
   with part('strut_pin',1):turn('p','tube',[(0,-70),(8,-70),(8,70),(0,70)],Fr(a,(0,1,0),(0,0,1)),14,tol=1.)
-  with part('cylinder'):turn('c',BE,[(0,-14),(18,-14),(22.5,-10),(22.5,18),(24.6,19.4),(24.6,27),(22.5,28.4),(22.5,398),(25.6,400),(25.6,424),(12,430),(10,431)],f,28,tol=(1.,1.1,1.,.8)[lod])
+  with part('cylinder'):turn('c',BE,[(0,-14),(18,-14),(22.5,-10),(22.5,18),(24.6,19.4),(24.6,27),(22.5,28.4),(22.5,398),(25.6,400),(25.6,424),(12,430),(10,431)],f,28,tol=(1.,1.1,1.,1.)[lod])
   with part('rod',3):turn('r','chrome',[(10,428),(10,T-44 if lod<3 else T-14)],f,20,tol=1.)
   with part('rod_nut',1):t=np.linspace(0,2*pi,7);along('n','zinc',np.stack([18.4*np.cos(t),18.4*np.sin(t)],1),[a+d*(T-62),a+d*(T-46)],(1,0,0),tol=.01)
   with part('rod_end',2):along('e',BE,rr(38,44,8,2),[a+d*(T-46),a+d*(T-20)],(1,0,0),tol=.8)
@@ -169,7 +169,7 @@ def siderails():
     bolt(f'leg_nut_{n}{i}',Fr((x+s*11.2,y,987),(0,s,0),(0,0,1)),13,6.5,upto=1)
     with part(f'leg_socket_{n}{i}',2):turn('s','plastic',[(13,1065.6),(18.4,1067),(18.4,1092),(12.4,1095.4)],Fr((x,y,0),(1,0,0),(0,1,0)),24,tol=1.)
   with onto(B_):
-   tube(f'hoop_{n}',soft([(x,-260,1072),(x,-260,1146),(x,380,1146),(x,380,1072)],42,6),0,12.6,BE,right=(1,0,0))
+   tube(f'hoop_{n}',soft([(x,-260,1072),(x,-260,1146),(x,380,1146),(x,380,1072)],42,6),0,12.6 if lod<3 else 15.6,BE,right=(1,0,0))
    g=np.linspace(-196,316,6)
    with part(f'hoop_grip_{n}',2):along('g','foam',ring(35,35,17.49,4),[(x,-200,1146),*[(x,y,1146) for y in g],(x,320,1146)],(1,0,0),scale=lambda i,q:np.array(q)*(.9 if i in(0,7) else 1.),tol=(1.1,1.2,.9,.8)[lod],caps=True)
    with part(f'latch_{n}',1):along('l','red',rr(9,17,3,2),[(x+s*3,374,1036),(x+s*13,370,1037),(x+s*18,360,1043),(x+s*20,332,1068),(x+s*20,322,1078)],(s*.3,.9,.4),scale=lambda i,q:np.array(q)*(1,1,1,1,.7)[i],tol=.6,least=(4,5),dens=1.4)
@@ -183,16 +183,16 @@ def siderails():
 def handle():
  U=[(RX-3,1000,957),(RX-3,1200,957),(-RX+3,1200,957),(-RX+3,1000,957)];Lw=[(RX-3,1000,926),(RX-3,1066,926),(RX-6,1130,856),(RX-10,1190,856),(-RX+10,1190,856),(-RX+6,1130,856),(-RX+3,1066,926),(-RX+3,1000,926)]
  with onto(B_):
-  with part('loop_up',2): # the foam covers the bends
+  with part('loop_up',3): # the foam covers the bends
    for i,(a,b) in enumerate([((s*(RX-3),1000,957),(s*(RX-3),1118,957)) for s in(-1,1)]+[((s*118,1200,957),(s*60,1200,957)) for s in(-1,1)]):along(f't{i}',BE,ring(27.8,27.8,13.89,3),[a,b],(0,0,1),caps=False,tol=.8,least=(2,5))
-  tube('loop_low',soft(Lw,[30,30,46,46,30,30],7),0,13.9,BE,right=(0,0,1))
+  tube('loop_low',soft(Lw,[30,30,46,46,30,30],7),0,13.9,BE,right=(0,0,1),tol=(0,0,0,1.6)[lod])
   P=soft(U,58)
   for s in(-1,1):
    n=sd(s);q=soft([(s*(RX-3),1112,957),(s*(RX-3),1200,957),(s*112,1200,957)],58,8)
    with part(f'grip_{n}',3):along('g','foam',ring(43,43,21.49,4),q,(0,0,1),tol=(1.,1.2,1.,.8)[lod],caps=True,least=(5,5))
    # uprights of the control box, clamped over both loops
    c=lambda y,z:(s*62,y,z);sec=rr(22,20,5,2)
-   with part(f'upright_{n}',2):along('u','plastic',sec,[(s*84,1222,972),(s*82,1226,950),(s*70,1222,905),(s*76,1216,862),(s*80,1212,840)],(1,0,0),tol=.7,least=(4,5))
+   with part(f'upright_{n}',3):along('u','plastic',sec,[(s*84,1222,972),(s*82,1226,950),(s*70,1222,905),(s*76,1216,862),(s*80,1212,840)],(1,0,0),tol=(.7,.7,.7,2.)[lod],least=((4,4,4,2)[lod],5))
    for i,(xx,yy,zz) in enumerate(((82.5,1235.8,953),(78.4,1225.8,858))):sock(f'box_screw_{n}{i}',Fr((s*xx,yy,zz),(-1,0,0),(0,0,1)),5.2,5.)
   # switch heads
   for i,(o,d) in enumerate(((A(RX-3,1078,957),(0,1,0)),(A(RX-6,1131,857),(.0,1,0)))):
@@ -218,7 +218,7 @@ def base():
    with part(f'tee_{n}{i}',2):turn('t',E,[(21,-22.6),(27,-20.6),(27,20.6),(21,22.6)],Fr((s*268,y,ZB),(0,1-2*i,0),(0,0,1-2*i)),28,tol=(.9,1.1,1.1,1.)[lod])
    bead(f'tee_weld_{n}{i}',Z((s*268,y+(26 if i==0 else -26),ZB-1),(0,1,0)),16.4)
    with part(f'corner_{n}{i}',3):along('c',E,rr(1,1,.42,4),[(s*291,y,ZB),(s*300,y,ZB),(s*322,y,ZB+1.4),(s*336,y,ZB+2)],(0,1,0),scale=lambda j,q:np.array(q)*[(49,49),(52,50),(56,38),(50,34)][j],tol=.8,caps=lod>2)
-   with part(f'boss_{n}{i}',3):turn('b',E,[(14,170.2),(30.6,171.4),(30.6,202.4),(28.4,204)],Fr((s*340,y,0),(s,0,0),(0,s,0)),28,tol=(.9,1.1,1.1,1.)[lod])
+   with part(f'boss_{n}{i}',3):turn('b',E,[(14,170.2),(30.6,171.4),(30.6,202.4),(28.4,204)] if lod<3 else [(30.6,166.6),(30.6,204)],Fr((s*340,y,0),(s,0,0),(0,s,0)),28,tol=(.9,1.1,1.1,1.)[lod])
    with onto(B_):
     with part(f'boss_cap_{n}{i}',3):turn('c','plastic',[(28.6,203.6),(28.6,208),(20,215.6),(0,217)],Fr((s*340,y,0),(s,0,0),(0,s,0)),24,tol=(1.,1.1,1.,1.)[lod])
     sock(f'corner_screw_{n}{i}',Fr((s*306,y,ZB+24.6),(1,0,0),(0,1,0)),6.4,4.)
@@ -233,15 +233,15 @@ def caster(s,i,turned,roll,brake):
  O=rounded([(-30,168),(44,168),(96,152),(108,108),(70,72),(44,58),(22,60),(4,86),(-30,134)],[4,30,13,13,14,14,14,26,13],2);H=rounded([(56,142),(84,138),(92,112),(66,96),(58,112)],[5,5,5,5,5],2)
  for j in(-1,1):
   g=Fr(h(j*31.5,0,0),h.y*j,(0,0,1))
-  with part(f'fork_{j}_{n}'):plate('f',E,O*[j,1],4,g,0,[H*[j,1]] if lod<2 else (),tol=(1.4,1.5,1.4,1.)[lod])
+  with part(f'fork_{j}_{n}'):plate('f',E,O*[j,1],4,g,0,[H*[j,1]] if lod<2 else (),tol=(1.4,1.5,1.4,2.)[lod])
   with onto(B_):
    bolt(f'axle_{n}{j}',g.at(j*34,79,3.9),17,6.4 if j>0 else 8,upto=1)
- with part(f'hood_{n}',3):along('h',E,box_(64,4),[h(0,-29,136),h(0,-29,164.6),h(0,-24,167.6),h(0,46,167.4),h(0,60,165.8),h(0,74,161.2),h(0,86,153.6),h(0,95,144.4),h(0,100.6,135.2),h(0,103,126)],h.x,tol=(.8,1.4,1.2,1.7)[lod],least=(3,4))
+ with part(f'hood_{n}',3):along('h',E,box_(64,4),([h(0,-29,136),h(0,-29,164.6),h(0,-24,167.6)] if lod<3 else [h(0,-33,136),h(0,-33,167.6)])+[h(0,46,167.4),h(0,60,165.8),h(0,74,161.2),h(0,86,153.6),h(0,95,144.4),h(0,100.6,135.2),h(0,103,126)],h.x,tol=(.8,1.4,1.2,2.0)[lod],least=(3,4))
  with onto(B_):
   with part(f'spacer_{n}',2):turn('s','zinc',[(12,-31.6),(12,31.6)],f,18,tol=1.)
   with part(f'tire_{n}'):turn('t','tire',[(52,-23.6),(74.4,-26.6),(79,-20.4),(79,20.4),(74.4,26.6),(52,23.6)],f,32,tol=(1.1,1.35,1.4,1.)[lod])
   for j in(-1,1): # one dish on each side, the tire hides what lies between
-   with part(f'hub_{n}{j}',3,face=h.x*j):turn('h','hub',[(12,28),(20,17),(46,16),((53,53,62,62)[lod],23)],f if j>0 else Fr(f.o,f.x,-f.y),32,tol=(1.1,1.1,1.4,1.)[lod])
+   with part(f'hub_{n}{j}',3,face=h.x*j):turn('h','hub',[(12,28),(20,17),(46,16),((53,53,62,62)[lod],23)],f if j>0 else Fr(f.o,f.x,-f.y),32,tol=(1.1,1.1,1.4,2.4)[lod])
   for j in(-1,1):
    with part(f'sticker_{n}{j}',2,face=h.x*j):disc('s_top','manual',circle(14,0,0,(16,12,6,6)[lod]),Fr(h(j*35.7,16,118),h.y*j,(0,0,1)),0,2.2)
   if brake:
@@ -270,6 +270,15 @@ def crown(x,y,gap=None):
  for m,(a,b,c) in enumerate(((96,.10,-60),(128,-.08,30),(262,.06,-20),(300,-.12,60),(236,.15,-120))):o=o-2.2*np.exp(-((y-a-b*x-9*np.sin(x/61+m))/8)**2)*np.exp(-((x-c)/110)**2)
  o=o+1.2*np.sin(x/47+y/90)*np.sin(y/61)
  return o if gap is None else o+9*np.sin(pi/2*np.minimum(gap/34,1))/np.clip(gap/27.2,.03,1) # the top panel leaves the piped seam at about twenty degrees, as a filled box cushion does
+def rim(name,L):
+ "The points L moved onto the real border of a finished open skin of this level."
+ b,e=next((b,e) for nm,b,e in parts if nm==name);D={}
+ for q in F:
+  if b<=q[0]<e:
+   for i in range(len(q)):D[(q[i],q[(i+1)%len(q)])]=1
+ E=np.array([(V[i],V[j]) for i,j in D if (j,i) not in D],float);a,d=E[:,0],E[:,1]-E[:,0];o=[]
+ for x,y in L:t=np.clip((((x,y)-a[:,:2])*d[:,:2]).sum(1)/np.maximum((d[:,:2]**2).sum(1),1e-9),0,1);p=a+d*t[:,None];o.append(p[np.linalg.norm(p[:,:2]-(x,y),axis=1).argmin()])
+ return np.array(o)
 def pad():
  L=rr(2*PW,Y1-Y0,46,6)+[0,(Y0+Y1)/2];q=[L[0]] # long sides get points, so the edge line can follow the waves
  for a,b in zip(L,L[1:]):m=max(1,int(np.linalg.norm(b-a)/24));q+=[a+(b-a)*t for t in np.linspace(0,1,m+1)[1:]]
@@ -278,38 +287,78 @@ def pad():
  G=[]
  for d,k in rows:p=inset(L,d) if d else L;p=p+(inset(L,-1)-L)*(bul(L)*4*k*(1-k))[:,None];G.append(np.stack([p[:,0],p[:,1],ZP+k*edge(L[:,1])],1))
  with onto(P_):
+  fr=lambda a,b,z:np.stack(np.broadcast_arrays(a,b,z+ZP+edge(b)),-1);top=lambda:cushion('pad_top',L,fr,(0.,0.,-1.,-3.)[lod],.01,34.,crown,40,120,(2.2,1.7,1.4,1.2)[lod],1.,'vinyl',P_,back=False)
+  if lod>2:top();G[-1]=rim('pad_top',L) # from afar the side ends exactly where the top really ends
   with part('pad_band'):
-   _,c=sheet('band','band',np.array(G),P_,(.6,1.2,1.2,1.)[lod],'u',1.,(2,12),split=corners(L),even=False,rows=((0,2,3,4,5,6),(0,4,6),(0,4,6),(0,4,6))[lod]);w=inset(L,rows[0][0])[c[:-1]];poly('bottom','padunder',G[0][c[:-1]],w,mat=P_,dens=.9)
-  fr=lambda a,b,z:np.stack(np.broadcast_arrays(a,b,z+ZP+edge(b)),-1)
-  cushion('pad_top',rr(2*PW+8,Y1-Y0+8,26,6)+[0,(Y0+Y1)/2] if lod>2 else L,fr,(0.,0.,-1.,-9.)[lod],.01,34.,crown,40,120,(2.2,1.7,1.4,1.2)[lod],1.,'vinyl',P_,back=False)
+   _,c=sheet('band','band',np.array(G),P_,(.6,1.2,1.2,.2)[lod],'u',1.,(2,12),split=corners(L),even=False,rows=((0,2,3,4,5,6),(0,4,6),(0,4,6),(0,6))[lod]);w=inset(L,rows[0][0])[c[:-1]];poly('bottom','padunder',G[0][c[:-1]],w,mat=P_,dens=.9)
+  if lod<3:top()
   Q=np.stack([L[:,0],L[:,1],ZP+edge(L[:,1])+.6],1);nrm=np.vstack([(L-inset(L,1)),]);
   with part('piping',2):along('p','piping',circle((3.2,3.3,4.,4.)[lod],n=5),Q,[A(*v,0) for v in nrm],caps=False,tol=(1.7,1.6,1.5,1.)[lod],least=(8,(6,5,4,4)[lod]),dens=1.3)
 def surf(x,y):
  k=np.clip((PW-np.abs(x))/34,0,1);return ZP+edge(y)+9*np.sin(pi/2*k)+crown(x,y)*np.clip((PW-np.abs(x))/27.2,0,1)
+STRAP={}
+def skin(names):
+ "Triangles of finished pieces of this level, as they really are after thinning."
+ T=[]
+ for nm,b,e in parts:
+  if nm in names:
+   for q in F:
+    if b<=q[0]<e:T+=[(V[q[0]],V[q[m]],V[q[m+1]]) for m in range(1,len(q)-1)]
+ return np.array(T,float)
+def drape(T,y0,half,xs):
+ "Highest point of the triangles under a belt as wide as 2 x half, at every x: the belt may not go below it."
+ o=np.full(len(xs),-9e9);lo,hi=T.min(1),T.max(1);T=T[(hi[:,1]>=y0-half)&(lo[:,1]<=y0+half)]
+ for t in T:
+  q=[p for p in t]
+  for s_ in(-1,1): # cut the triangle to the width of the belt
+   n=[];lim=y0+s_*half
+   for a,b in zip(q,q[1:]+q[:1]):
+    ia,ib=s_*(a[1]-lim)<=0,s_*(b[1]-lim)<=0
+    if ia:n.append(a)
+    if ia!=ib:n.append(a+(b-a)*(lim-a[1])/(b[1]-a[1]))
+   q=n
+   if not q:break
+  if len(q)<2:continue
+  for a,b in zip(q,q[1:]+q[:1]): # the top of a flat piece is on its border
+   if a[0]>b[0]:a,b=b,a
+   k=(xs>=a[0])&(xs<=b[0])
+   if k.any():o[k]=np.maximum(o[k],a[2]+(b[2]-a[2])*((xs[k]-a[0])/max(b[0]-a[0],1e-9)))
+ return o
 def strap(k,y0,tails):
- "Webbing over the pad, down both sides and round the rails."
- x=np.linspace(-PW+4,PW-4,27);top=[(a,y0+3*sin(a/90),float(max(surf(a,y0-20),surf(a,y0),surf(a,y0+20)))+1.5) for a in x]
- e=float(edge(y0))+ZP;side=lambda s:[(s*(RX+25.6),y0,914),(s*(RX+25.6),y0,962),(s*(RX+20),y0,970.6),(s*(RX-16),y0,972),(s*(PW+22),y0,972 if e>972 else 966),(s*(PW+8),y0,e-9),(s*(PW+2.4),y0,e+5.4)]
- P=np.array(side(-1)+top+side(1)[::-1],float);k0=3;w=P[7:-7,2]
- for _ in range(16):w[1:-1]=np.maximum(w[1:-1],0)*.5+(w[:-2]+w[2:])*.25
- P[7:-7,2]=w+1.
- for _ in range(2):P=np.vstack([P[:k0],*[(a*.75+b*.25,a*.25+b*.75) for a,b in zip(P[k0-1:-k0],P[k0:-k0+1])],P[-k0:]])
+ "Webbing pulled over the pad, down both sides and round the rails. It rides on this level's own mattress and seam, never on the ideal one."
+ e=float(edge(y0))+ZP;xs=np.linspace(-PW-9,PW+9,181);h=drape(skin(('pad_top','piping')),y0,26.,xs)+1.6;h=np.maximum(h,e-20)
+ pts=list(zip(xs,h));H=[] # a pulled belt spans hollows in straight lines: the upper hull
+ for p in pts:
+  while len(H)>1 and (H[-1][0]-H[-2][0])*(p[1]-H[-2][1])-(H[-1][1]-H[-2][1])*(p[0]-H[-2][0])>=0:H.pop()
+  H.append(p)
+ H=np.array(H);want=(15,9,7,5)[lod];lift=(.25,.6,1.2,2.)[lod]
+ g=lambda x:np.interp(x,H[:,0],H[:,1]);u=np.array([-1,-.985,-.95,-.88,-.75,-.55,-.28,0,.28,.55,.75,.88,.95,.985,1])*(PW+9);keep=(range(15),(0,2,4,5,7,9,10,12,14),(0,2,4,7,10,12,14),(0,3,7,11,14))[lod];x=u[list(keep)];z=g(x)
+ for _ in range(60): # where the hull bulges over a straight stretch, lift that stretch
+  d=h-np.interp(xs,x,z)
+  if d.max()<=.02:break
+  m=int(d.argmax());a=min(len(x)-2,int(np.searchsorted(x,xs[m],'right'))-1);t=(xs[m]-x[a])/(x[a+1]-x[a]);r=d[m]/(t*t+(1-t)**2);z[a]+=r*(1-t);z[a+1]+=r*t
+ top=[(a,y0+(3*sin(a/90) if lod<2 else 0),b+lift*0) for a,b in zip(x,z)]
+ out=lambda s:[(s*(RX+26.6),y0,914),(s*(RX+26.6),y0,962),(s*(RX+20),y0,970.6),(s*(RX-16),y0,972)][(0 if lod<2 else 0):]
+ if lod>2:out=lambda s:[(s*(RX+26.8),y0,914),(s*(RX+26.8),y0,972.8)]
+ elif lod>1:out=lambda s:[(s*(RX+26.8),y0,914),(s*(RX+26.8),y0,970.),(s*(RX-16),y0,972.5)]
+ P=np.array(out(-1)+top+out(1)[::-1],float);STRAP[k]=(x,z)
  with onto(P_):
-  with part(f'strap{k}'):along('s','web',box_(50,1.8),P,(0,1,0),tol=(.27,1.2,1.4,1.4)[lod],least=((9,7,6,5)[lod],5))
+  with part(f'strap{k}'):along('s','web',box_(50,1.8),P,(0,1,0),tol=.01,least=(2,5))
   for s in(-1,1): # end sewn back round the rail
-   with part(f'strap_loop{k}{sd(s)}',1):along('l','web',box_(50,1.8),[(s*(RX+25.6),y0,915),(s*(RX+23),y0,910.6),(s*(RX+8),y0,909.6),(s*(RX-15),y0,909.8)] if not -110<y0<720 else [(s*(RX+25.6),y0,915),(s*(RX+25.2),y0,911)],(0,1,0),tol=.8,least=(2,5))
+   with part(f'strap_loop{k}{sd(s)}',1):along('l','web',box_(50,1.8),[(s*(RX+26.6),y0,915),(s*(RX+23),y0,910.6),(s*(RX+8),y0,909.6),(s*(RX-15),y0,909.8)] if not -110<y0<720 else [(s*(RX+26.6),y0,915),(s*(RX+25.2),y0,911)],(0,1,0),tol=.8,least=(2,5))
  with onto(B_):
-  xb=70.;i=int(np.argmin(np.abs(x-xb)));a,b=A(*top[i-1]),A(*top[i+1]);t=unit(b-a);f=Fr(A(*top[i])+A(0,0,.6),t,(0,1,0));f=Fr(f.o,t,unit(np.cross(np.cross(t,(0,1,0)),t)))
+  xb=70.;at=lambda q:A(q,y0,float(np.interp(q,x,z)));a,b=at(xb-30),at(xb+30);t=unit(b-a);f=Fr((a+b)/2+A(0,0,.6+max(0,at(xb)[2]-(a+b)[2]/2)),t,(0,1,0));f=Fr(f.o,t,unit(np.cross(np.cross(t,(0,1,0)),t)))
   with part(f'buckle{k}',2):plate('b','chrome',rr(70,58,7,2),4.,f,1.2,tol=.8);
-  with part(f'buckle_case{k}',2):along('c','plastic',rounded([(-26,3),(26,3),(24,15),(-24,15)],[2,2,5,5],2),[f(-30,0,0),f(-26,0,0),f(18,0,0),f(22,0,0)],f.y,scale=lambda i,q:np.array(q)*[(1,.7),(1,1),(1,1),(1,.8)][i]*A(1,-1. if np.cross(t,f.y)@f.z<0 else 1.),tol=.6)
+  with part(f'buckle_case{k}',3):along('c','plastic',rounded([(-26,3),(26,3),(24,15),(-24,15)],[2,2,5,5],2),[f(-30,0,0),f(-26,0,0),f(18,0,0),f(22,0,0)],f.y,scale=lambda i,q:np.array(q)*[(1,.7),(1,1),(1,1),(1,.8)][i]*A(1,-1. if np.cross(t,f.y)@f.z<0 else 1.),tol=.6)
   with part(f'buckle_button{k}',1):plate('r','red',rr(17,30,3,2),2.4,f.at(8,0,14.2),.8,tol=.6,dens=1.6)
 def loose():
  "Third strap: open, hanging from the left rail with a curled end."
- y=-700.;x=-(RX+25.8);P=[(x+19,y,973),(x+6,y,972.4),(x+.4,y,966),(x,y,915),(x-2,y+2,840),(x-5,y+5,760),(x-3,y+8,680),(x+3,y+9,640),(x+2,y+9,622),(x-9,y+9,612),(x-20,y+9,619),(x-22,y+9,634),(x-14,y+9,641)]
+ y=-700.;x=-(RX+26.7);P=[(x+19,y,973),(x+6,y,972.4),(x+.4,y,966),(x,y,915),(x-2,y+2,840),(x-5,y+5,760),(x-3,y+8,680),(x+3,y+9,640),(x+2,y+9,622),(x-9,y+9,612),(x-20,y+9,619),(x-22,y+9,634),(x-14,y+9,641)]
+ if lod>2:P=P[:9] # the curl at the end is flat from afar
  with onto(P_):
-  with part('strap_loose',3):along('s','web',box_(50,1.8),P,[(0,1,0)]*5+[(.03,1,0)]*8,tol=(1.,1.1,1.2,1.3)[lod],least=(5,5))
+  with part('strap_loose',3):along('s','web',box_(50,1.8),P,([(0,1,0)]*5+[(.03,1,0)]*8)[:len(P)],tol=(1.,1.1,1.2,1.6)[lod],least=((5,5,5,4)[lod],5))
  with onto(B_):
-  with part('strap_slide',1):plate('s','chrome',rr(62,36,4,2),3.,Fr((x-3.4-3,y+4,790),(0,-1,0),(.04,0,1)),.9,tol=.7)
+  with part('strap_slide',1):plate('s','chrome',rr(62,36,4,2),3.,Fr((x-(6.4,6.2,1.,1.)[lod],y+4,790),(0,-1,0),(.04,0,1)),.9,tol=.7)
 def marks():
  for s in(-1,1):
   with onto(B_):

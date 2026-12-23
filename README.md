@@ -68,8 +68,8 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | prop | original | LOD0 | LOD1 | LOD2 | LOD3 | shows |
 |---|---|---|---|---|---|---|
 | [Office chair](examples/chair) | 436 | 31,273 | 9,395 | 2,438 | 743 | cushions, cast base, casters |
-| [Gurney](examples/gurney) | 1,550 | 34,717 | 14,325 | 5,818 | 1,985 | a folding frame with many parts |
-| [Fire extinguisher](examples/extinguisher) | 378 | 6,464 | 2,676 | 1,368 | 496 | the shortest one, with a full plan |
+| [Gurney](examples/gurney) | 1,550 | 34,229 | 14,349 | 5,882 | 1,994 | a folding frame with many parts |
+| [Fire extinguisher](examples/extinguisher) | 378 | 6,464 | 2,676 | 1,396 | 484 | the shortest one, with a full plan |
 | [Wheelchair](examples/wheelchair) | 2,242 | 43,208 | 14,600 | 4,810 | 2,008 | tubes, spoked wheels, cloth |
 | [Centrifuge](examples/centrifuge) | 85 | 7,616 | 3,492 | 1,186 | 299 | a small device with a dial, lamp and labels |
 

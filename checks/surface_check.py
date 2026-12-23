@@ -63,9 +63,47 @@ def failure(name,row,note):
  if row is None:return name+': flat color, it has no color, roughness and relief maps'
  low=[f'{k} {row[k]:.3g} under {v:g}' for k,v in zip(('relief','rough','broad','tone'),FINISH[note['finish']]) if row[k]<v]
  return name+': reads as flat color ('+', '.join(low)+')' if low else ''
+def acc(doc,blob,i):
+ a=doc['accessors'][i];v=doc['bufferViews'][a['bufferView']];t=np.dtype({5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']]);n={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']];o=v.get('byteOffset',0)+a.get('byteOffset',0);w=v.get('byteStride') or n*t.itemsize
+ return np.ndarray((a['count'],n),t,blob,o,(w,t.itemsize))
+def screen_gap(glow,used=None):
+ """Share of the width and height left dark round a lit picture: (left, right, top, bottom), or None when this is a lamp and not a picture."""
+ a=glow.max(2).astype('f') if glow.ndim==3 else glow.astype('f')
+ if used is not None and used.any(): # only the part of the sheet that the model really shows
+  y,x=np.flatnonzero(used.any(1)),np.flatnonzero(used.any(0));a=np.where(used,a,255)[y[0]:y[-1]+1,x[0]:x[-1]+1]
+ on=a>10
+ if on.mean()<.5 or (abs(np.diff(a,axis=1))>25).mean()<.002:return None # a lamp, a label or a small display on a larger sheet: no picture with sharp detail
+ on=a>.3*np.median(a[on]) # the soft glow beside a picture is not the picture
+ def gap(k):q=np.flatnonzero(k>.5);return q[0]/len(k),(len(k)-1-q[-1])/len(k)
+ return (*gap(on.mean(0)),*gap(on.mean(1)))
+def screens(path,most=.015,said=None):
+ """A lit picture must reach the frame of its screen. fit.json "screen_border": {material: "the real thing that has this dark border"} allows one."""
+ doc,blob=read_glb(path);out=[]
+ for m in doc.get('materials',[]):
+  s=m.get('emissiveTexture');name=m['name'].split('_LOD')[0]
+  if not s or str((said or {}).get(name,'')).strip():continue
+  im=doc['images'][doc['textures'][s['index']]['source']]
+  if 'bufferView' in im:v=doc['bufferViews'][im['bufferView']];a=v.get('byteOffset',0);g=cv.imdecode(np.frombuffer(blob[a:a+v['byteLength']],np.uint8),cv.IMREAD_COLOR)
+  else:g=cv.imread(str(Path(path).parent/im['uri']))
+  used=np.zeros(g.shape[:2],np.uint8);size=np.array([g.shape[1],g.shape[0]])
+  for e in doc['meshes']:
+   for t in e['primitives']:
+    if doc['materials'][t.get('material',0)] is not m or 'TEXCOORD_0' not in t['attributes']:continue
+    uv,ix=[acc(doc,blob,i) for i in(t['attributes']['TEXCOORD_0'],t['indices'])]
+    for f in np.int32(np.floor(uv[ix.reshape(-1,3)]*size)):cv.fillConvexPoly(used,f,1)
+  gap=screen_gap(g,used>0)
+  if gap and max(gap)>most:out.append(f'{name}: the lit picture does not fill the screen, dark border left {gap[0]:.1%} right {gap[1]:.1%} top {gap[2]:.1%} bottom {gap[3]:.1%}, {most:.1%} allowed')
+ return out
+def test():
+ g=np.zeros((300,400,3),np.uint8);full=g.copy();full[2:-2,2:-2]=(120,90,40);full[60:200,30:370:9]=0;small=g.copy();small[12:-12,15:-15]=(200,200,200);small[40:260:8,30:370]=0;small[60:200,30:370:9]=0;side=g.copy();side[:,14:]=200;side[60:200,30:370:9]=0;lamp=g.copy();lamp[140:160,180:220]=255;glow=np.repeat(np.repeat(np.uint8(np.minimum(200,np.arange(400)*4))[None,:,None],300,0),3,2);assert screen_gap(glow) is None;text=full.copy();text[40:260:8,30:370]=0
+ assert max(screen_gap(full))<.015 and max(screen_gap(text))<.015 and screen_gap(lamp) is None;half=np.zeros((300,400),bool);half[:240,:320]=1;q=g.copy();q[:240,:320]=200;q[40:200,30:280:9]=0;assert max(screen_gap(q))>.15 and max(screen_gap(q,half))<.015 # an unused part of the sheet is not a border
+ assert min(screen_gap(small))>.015 and screen_gap(side)[0]>.015;print('self test ok')
 if __name__=='__main__':
+ if '--test' in sys.argv:test();sys.exit()
  bad=0;note=json.loads(Path(sys.argv[2]).read_text(encoding='utf8')).get('finish',{}) if len(sys.argv)>2 else {} # model.json: "finish": {material: textured | smooth | metal | {"plain": "why"}}
  for k,v in sorted(materials(sys.argv[1]).items()):
   q=note.get(k,'textured');why=failure(k,v,{'plain':q.get('plain','')} if isinstance(q,dict) else {'finish':q,'scan':['?']});bad+=bool(why)
   print(f'{k:10}',v and ' '.join(f'{a} {b:.3f}' for a,b in v.items()),'|',why or 'ok')
+ fj=Path(sys.argv[1]).resolve().parent.parent/'fit.json'
+ for q in screens(sys.argv[1],said=json.loads(fj.read_text(encoding='utf8')).get('screen_border') if fj.exists() else None):print('SCREEN',q);bad+=1
  sys.exit(bool(bad))
