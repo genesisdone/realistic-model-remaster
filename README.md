@@ -99,6 +99,10 @@ A new prop should end with every check passing.
 | `library/` | search and download for scanned materials, your own reference photos |
 | `rules.json` | the year your game is set, and names that may not appear on a model |
 
+## Used for
+
+[SR2 remodelling](https://genesisdone.github.io/sr2-remodelling/) remakes every model of Saints Row 2 with this. You can claim one and join.
+
 ## Limits
 
 - Hard props: cabinets, tools, furniture, devices, vehicles' parts. Not made for characters, plants or terrain.
