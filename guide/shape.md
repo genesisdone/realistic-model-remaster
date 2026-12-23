@@ -83,6 +83,8 @@ All four levels wear the texture painted for LOD0. A far face that is named, siz
 - A soft top that is thinned on its own no longer meets its side. Build the top first and end the side on the border the top really has at that level (`rim` in the gurney example).
 - Keys and buttons that stand over a well: bring the floor of the well up under them far away, or they float.
 - The picture on a lit screen reaches the frame on all four sides. When the device is off, its lamp is off too.
+- A tray that something fills, such as a cushion in its pan: give `tray` the height the filling starts at as `deep`. Far levels are then closed there. Closed level with the rim, the board covers the rolled edge of the cushion.
+- A bent tube or neck that ends over a wheel needs its corners where the wheel is: check the gap at every level, not only at LOD0.
 - Aim for every level at no more than 55 % of the one before.
 
 `shape` prints four warnings. Look at every part they name, at every level:

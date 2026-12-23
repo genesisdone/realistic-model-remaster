@@ -42,6 +42,10 @@ Everything is an array with one value per texel, so you paint with real position
 - Change roughness more than color. Finger marks and polish should show up when the light moves.
 - Rust, chips and cracks have a dark core, a ragged edge and a stain around them.
 
+## Where pieces meet
+
+Every texture piece takes its pattern from its own spot of the scan. Where two pieces of one finish meet on a smooth surface, the painter brings color, shine and metal of both sides together by itself. What it cannot repair is a detail you draw on one side only: draw streaks, stains and scratches from the real position (`p.x`, `p.y`, `p.z`), not from `p.u` and `p.v`, and they run across. A wall that is split by hand into several pieces needs the same `root`, and `at` set to where each piece starts.
+
 ## Covered paint
 
 Paint under a screw, a foot or a plate is never seen at LOD0, but a far level that leaves the screw out shows it. The painter fills such covered spots from the paint around them (`uncover`), so do not paint a dark disc there yourself. A painted stand-in for a hole or a vent belongs in the tone the real one shows from a few metres away, which is a soft gray and not black.

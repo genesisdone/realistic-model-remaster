@@ -11,7 +11,8 @@
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
-| far levels | a far level shows a color the closest one does not have there, or lost one it had; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}`; `away`: `{"side": "back", "why"}` for a side fixed to a wall or floor, where nobody can stand |
+| far levels | a far level shows a color the closest one does not have there, or lost one it had, or has another tint over a wide spot, such as brown board beside black vinyl; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}`; `away`: `{"side": "back", "why"}` for a side fixed to a wall or floor, where nobody can stand |
+| joins | the pattern of a material breaks off in a line where two texture pieces meet on a smooth surface | `joined` in `fit.json`: `{"at", "within", "why"}` |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |
 | sockets | a port has the wrong outline or is too shallow | `sockets.json` |
 | print | a legend cannot be read | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |
@@ -48,11 +49,13 @@ When you or the user finds a fault that all checks passed, do this before repair
 5. Repair the model, then run the new check on every finished model. The same fault is usually in more than one.
 6. Add a line to the table above and send the change to this repository.
 
-Found this way: belts that sank into a mattress, handle grips left hanging in the air, a hose that no longer fit its sleeve, a black grip showing through its red band.
+Found this way: belts that sank into a mattress, handle grips left hanging in the air, a hose that no longer fit its sleeve, a black grip showing through its red band, paint grain that ended on a line down a bottle, a brown closing board that stood out round a cushion.
 
 ## Done
 
-`python remaster.py finish NAME` runs every check once more. Only when all pass does it delete what the build left behind: bake measurements, logs and pictures older than the model. `--keep` only lists them.
+`python remaster.py finish NAME` runs every check once more. Only when all pass does it delete what the build left behind: bake measurements, logs and pictures older than the model. `--keep` only lists them. Other models that ship in the same folder, such as a second version of a screen or a loose plug, are named in `model.json` as `variants` and `parts`, or they count as leftovers.
+
+Then the model is handed in, if `rules.json` names a `hand_in` script: build scripts, pictures and triangle counts go to the project you work for.
 
 ## Part by part
 

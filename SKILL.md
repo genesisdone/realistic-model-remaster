@@ -38,6 +38,7 @@ One prop at a time. Do not start the next before this one is finished and shown.
 7. **Look.** Open every picture in `proof/`, look at all four levels side by side, and `python remaster.py compare NAME` for old beside new. Say in one line which looks cheaper, your model or the photo, and why. If the answer is your model, keep working. Passing checks does not mean it looks good.
 8. **Show** the user the comparison, the triangle counts and anything you could not verify. Do not call it approved: that is their word to say.
 9. **Finish.** When the user is happy: `python remaster.py finish NAME`. It runs every check once more and only then deletes the build's leftovers, often several hundred MB. Sources, game files, textures and the original stay. A later change needs `build` again.
+10. **Hand it in.** A model counts as finished only together with the scripts that build it (`shape.py`, `paint.py`, `model.json`, `fit.json`, `plan.json`), or nobody can repair it later. When you work for a shared project, write its script into `rules.json` once, such as `"hand_in": "../sr2-remodelling/tools/hand_in.py"`: `finish` then collects scripts, pictures and triangle counts there by itself. Options for it, such as `["--wall"]`, go into `hand_in` in `model.json`. Look at its pictures, then send it as that project describes.
 
 ## Rules that decide whether it looks real
 

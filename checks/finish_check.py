@@ -3,7 +3,8 @@ The last step of a model. Runs every check on the files as they are now and writ
 Only when every one passes are the old files of that model removed (with --keep they are only listed):
   art/*.npy, art/clay*.npz, art/raster_*.npz, art/texels.npz, art/log_*   measurements of the bake; bake.py makes them again
   proof/*.png, *.jpg older than the delivered model, unless a page, note or review in the folder shows them
-  game/*_LOD*.glb with another model's or an old name, __pycache__
+  game/*_LOD*.glb with another model's or an old name, __pycache__. Versions ("variants") and extra pieces ("parts") named in model.json stay,
+  and so does every file whose name has its own game/NAME.json
 Never touched: shape.py, paint.py, every .json, game, maps, Clean, checks, references, the original, the first version, anything outside the folder.
 What was removed is written to art/cleaned.json."""
 import sys,json,time,tempfile
@@ -12,7 +13,9 @@ MUST=('shape.py','paint.py','model.json','fit.json','art/islands.json')
 def old(d,n):
  "Files that are safe to lose. Links are never followed."
  t=min((d/f'game/{n}_LOD{l}.glb').stat().st_mtime for l in range(4));told=' '.join(p.read_text(encoding='utf8',errors='ignore') for q in('*.html','*.json','*.md') for p in d.glob(q));L=[*d.glob('art/*.npy'),*d.glob('art/raster_*.npz'),*d.glob('art/texels.npz'),*d.glob('art/clay*.npz'),*d.glob('art/log_*')]
- L+=[p for q in('png','jpg') for p in d.glob(f'proof/*.{q}') if p.stat().st_mtime<t and p.name not in told];L+=[p for p in d.glob('game/*_LOD*.glb') if p.name not in{f'{n}{v}_LOD{l}.glb' for l in range(4) for v in('',*('_'+q for q in json.loads((d/'model.json').read_text(encoding='utf8')).get('variants',[])))}] # other versions of the same shape, such as a screen that is off;L+=[*d.glob('__pycache__/*.pyc')]
+ L+=[p for q in('png','jpg') for p in d.glob(f'proof/*.{q}') if p.stat().st_mtime<t and p.name not in told]
+ j=json.loads((d/'model.json').read_text(encoding='utf8'));mine={n,*(f'{n}_{q}' for q in j.get('variants',[])),*j.get('parts',[]),*(p.stem for p in d.glob('game/*.json'))} # other versions of the same shape, and the pieces it ships with, such as a plug and its lead
+ L+=[p for p in d.glob('game/*_LOD*.glb') if p.stem.rsplit('_LOD',1)[0] not in mine]+[*d.glob('__pycache__/*.pyc')]
  return [p for p in L if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(d)]
 def finish(d,delete,run):
  d=Path(d).resolve();j=json.loads((d/'model.json').read_text(encoding='utf8'));n=j['name'];gone=[f for f in(*MUST,*(f'game/{n}_LOD{l}.glb' for l in range(4))) if not (d/f).is_file()]
@@ -34,8 +37,8 @@ def test():
  import os
  with tempfile.TemporaryDirectory() as t:
   d=Path(t)/'Lamp/R1'
-  for f in(*MUST,*(f'game/Lamp_LOD{l}.glb' for l in range(4)),'game/OldLamp_LOD0.glb','art/Body_on.npy','art/clay0.npz','art/log_Body.txt','proof/old.png','proof/shown.png','proof/new.png','maps/Body_BaseColor.png','Clean/maps/Body.png'):(d/f).parent.mkdir(parents=True,exist_ok=True);(d/f).write_text('x')
-  (d/'model.json').write_text('{"name":"Lamp"}');(d/'review.json').write_text('{"a":"proof/shown.png"}');out=Path(t)/'other.npy';out.write_text('x')
+  for f in(*MUST,*(f'game/Lamp_LOD{l}.glb' for l in range(4)),'game/OldLamp_LOD0.glb','game/Lamp_Off_LOD0.glb','game/Plug_LOD0.glb','game/Lead_LOD0.glb','game/Lead.json','art/Body_on.npy','art/clay0.npz','art/log_Body.txt','proof/old.png','proof/shown.png','proof/new.png','maps/Body_BaseColor.png','Clean/maps/Body.png'):(d/f).parent.mkdir(parents=True,exist_ok=True);(d/f).write_text('x')
+  (d/'model.json').write_text('{"name":"Lamp","variants":["Off"],"parts":["Plug"]}');(d/'review.json').write_text('{"a":"proof/shown.png"}');out=Path(t)/'other.npy';out.write_text('x')
   for f in('old','shown'):os.utime(d/f'proof/{f}.png',(1,1))
   all_=lambda:{p.relative_to(d).as_posix() for p in d.rglob('*') if p.is_file()};a=all_()
   assert not finish(d,True,lambda *q:['fit']) and all_()==a,'a failed check must stop it'

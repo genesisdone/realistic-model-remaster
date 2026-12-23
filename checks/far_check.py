@@ -13,6 +13,7 @@ SIDE=['right','left','back','front','top','back... left','front left','back righ
 FINE=420                      # pixels across the model
 REACH={1:.005,2:.008,3:.012}  # share of the model's size a colour may move at each level
 OFF={1:44,2:48,3:52}          # how far a colour may differ (of 255) before it is another colour
+TINT=6;TINTED={1:.001,2:.001,3:.0022}            # a faint but wide change of hue: a brown board where black vinyl was. Share of the picture it must cover
 PATCH={1:.00035,2:.0005,3:.0007} # share of the model's picture a wrong patch must cover to be seen
 def paint(path,G):
  "Base colour pictures of a GLB, small enough that one pixel is about one pixel of the view."
@@ -78,8 +79,9 @@ def compare(G,tex,far,S={}):
     at=np.median(X[z],0)
     if excused(at,S.get('far',[])) or any(np.linalg.norm(at-q[0])<size/12 and q[3][:4]=='tube' for q in found):continue
     found.append((at,a_*step**2*1e6,e,f'tube, hose or post is off its line or too thin ({100*e:.0f}% of its half width left on one side)',side))
-   for D,Z,what in((odd(a,an,c,on,r),Y,'shows a colour LOD0 does not have there'),(odd(c,on,a,an,r),X,'has lost something LOD0 shows there')):
-    m=cv.morphologyEx((D>OFF[l]).astype(np.uint8),cv.MORPH_OPEN,np.ones((2,2),np.uint8));n,lab,st,_=cv.connectedComponentsWithStats(m,connectivity=8)
+   hue=lambda q,o:(lambda v:60*(v/(v.mean(2,keepdims=True)+20)-(v/(v.mean(2,keepdims=True)+20)).mean(2,keepdims=True)))(cv.GaussianBlur(q*o[...,None],(0,0),2.)/np.maximum(cv.GaussianBlur(o.astype(np.float32),(0,0),2.),1e-3)[...,None]);T=[(odd(hue(a,an),an,hue(c,on),on,r),Y,'has another tint than LOD0 there',TINT,max(least,TINTED[l]*on.sum()))]+([(odd(hue(c,on),on,hue(a,an),an,r),X,'has lost a tint LOD0 shows there',TINT,max(least,TINTED[l]*on.sum()))] if l<3 else [])
+   for D,Z,what,off,least in[(odd(a,an,c,on,r),Y,'shows a colour LOD0 does not have there',OFF[l],least),(odd(c,on,a,an,r),X,'has lost something LOD0 shows there',OFF[l],least)]+T:
+    m=cv.morphologyEx((D>off).astype(np.uint8),cv.MORPH_OPEN,np.ones((2,2) if off>TINT else (3,3),np.uint8));n,lab,st,_=cv.connectedComponentsWithStats(m,connectivity=8)
     for i in range(1,n):
      if st[i,4]<least:continue
      z=lab==i;at=np.median(Z[z],0)
@@ -109,6 +111,7 @@ def test():
  assert any('off its line' in q for q in run(good,model(bottle,pipe([arc[0],arc[4],arc[12]],.012,3,1),grip(8,.02),band(.0225,8)))),'the hose cuts its bend and has three sides'
  assert any('lost' in q for q in run(good,model(bottle,pipe(arc[::2],.0125,8,1),grip(8,.02)))),'the band is gone'
  behind=model(bottle,slab((-.05,.08,.1),(.05,.09,.4),1));assert run(behind,model(bottle)) and not compare(behind,tex,{3:lambda:(model(bottle),tex)},{'away':[{'side':'back','why':'fixed to the wall'}]}),'a plate that only the wall can see'
+ cloth=[np.full((4,4,3),c,np.float32) for c in((48,48,48),(30,43,62))];seat=lambda *A:model(slab((-.2,-.2,0),(.2,.2,.1),0),*A);board=slab((-.2,-.2,.1),(.2,-.14,.101),1);assert not compare(seat(),cloth,{2:lambda:(seat(),cloth)}) and any('tint' in q for q in compare(seat(),cloth,{2:lambda:(seat(board),cloth)})),'a brown board beside a black cushion'
  pad=slab((-.25,-.9,0),(.25,.9,.08),0);belt=lambda z:slab((-.24,-.025,z),(.24,.025,z+.002),1)
  for l in range(4):assert not sunk(model(pad,belt(.08))['T'],l) and sunk(model(pad,belt(.06))['T'],l),f'a belt under the mattress, level {l}'
  bar=lambda x:slab((x,-.02,.2),(x+.3,.02,.24),1);f=lambda x:floating(model(bottle,bar(x))['T'],span=.0024);assert not f(.08) and f(.09),'a handle that nothing holds'

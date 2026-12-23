@@ -11,6 +11,7 @@ python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, expo
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
 python remaster.py check NAME          every check on the finished files
 python remaster.py finish NAME [--keep]   the last step: every check once more, then the leftovers of the build are deleted (--keep only lists them)
+                                         and, if rules.json names a "hand_in" script, the finished model is handed in there with its build scripts and pictures
 python remaster.py compare NAME [--earlier FILE]   original beside new, same camera and light
 python remaster.py review NAME [build|status|verify]   part by part beside the real photos (guide/checks.md)
 python remaster.py selftest            the checkers must still catch their wrong examples
@@ -95,6 +96,7 @@ def check(f):
  if list(f.glob('art/*_on.npy')):J.append(('unpainted','unpainted_check.py',[f],'no level shows bare texture'))
  if (f/'art/pieces.json').is_file():J.append(('pieces','pieces_check.py',[f],'far levels keep every piece'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
+ if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
  J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
  if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p],'words can be read'))
  say('Checks ...');good=True
@@ -105,7 +107,14 @@ def check(f):
  return good
 def finish(f,keep):
  import finish_check
- return finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check'])
+ return finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check']) and (keep or hand_in(f))
+def hand_in(f):
+ "A shared project can take finished models by script: its path stands in rules.json as hand_in. It gets the prop folder and whatever that model needs, from model.json."
+ h=json.loads((ROOT/'rules.json').read_text(encoding='utf8')).get('hand_in') if (ROOT/'rules.json').is_file() else None
+ if not h:return True
+ h=(ROOT/h).resolve()
+ if not h.is_file():say(f'rules.json names {h} to hand the model in, but it is not there');return False
+ say('Handing in ...');return subprocess.run([*PY,str(h),str(f),*map(str,config(f).get('hand_in',[]))],cwd=h.parent).returncode==0
 def compare(f,earlier=None):
  N=config(f)['name'];M={};o=f/'original/original.glb'
  if o.is_file():M['original']=o
@@ -139,7 +148,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','far_check.py --test','surface_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok

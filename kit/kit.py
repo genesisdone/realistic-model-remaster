@@ -227,14 +227,15 @@ def corners(L,least=40.):
   i=max(j,i+1)
  return o
 def tray(name,L,fr,z0,z1,kind='pan',floor=None,lip=2.,r=6.,holes=(),deep=None,rimgrain='u'):
- """Pressed tray, open on the c = z1 side: folded lip, wall, rounded lower edge and a flat floor at z0. deep is the inner bottom."""
- deep=z0+max(1.5,r-np.sqrt(max(0,r*r-(r-lip)**2))+.8) if deep is None else deep;t=np.linspace(0,pi/2,7);q=[(lip,deep),(lip,z1-lip*.5)]+[(lip/2+lip/2*cos(a),z1-lip*.5+lip*.5*sin(a)) for a in np.linspace(0,pi,7)[1:]]+[(r-r*cos(a),z0+r-r*sin(a)) for a in t]
+ """Pressed tray, open on the c = z1 side: folded lip, wall, rounded lower edge and a flat floor at z0. deep is the inner bottom; give it
+ when something fills the tray to there, and the far levels are closed at that height instead of level with the rim."""
+ filled=deep is not None;deep=z0+max(1.5,r-np.sqrt(max(0,r*r-(r-lip)**2))+.8) if deep is None else deep;t=np.linspace(0,pi/2,7);q=[(lip,deep),(lip,z1-lip*.5)]+[(lip/2+lip/2*cos(a),z1-lip*.5+lip*.5*sin(a)) for a in np.linspace(0,pi,7)[1:]]+[(r-r*cos(a),z0+r-r*sin(a)) for a in t]
  K=[(inset(L,i) if abs(i)>1e-6 else L,z) for i,z in q]
  with part(name):
-  _,c=sheet('wall',kind,np.array([fr(l[:,0],l[:,1],z) for l,z in K]),grain=rimgrain,tol=1.7,least=(3,5),rows=(None,None,(4,7,8,14),(4,8,14))[lod],split=corners(L) if lod<3 else ());l=K[-1][0][c[:-1]];H=[]
+  _,c=sheet('wall',kind,np.array([fr(l[:,0],l[:,1],z) for l,z in K]),grain=rimgrain,tol=1.7,least=(3,5),rows=(None,None,(4,7,8,14),(4,8,14))[lod] if lod<2 or not filled else ((0,4,7,8,14) if lod<3 else (0,4,8,14)),split=corners(L) if lod<3 else ());l=K[-1][0][c[:-1]];H=[]
   for i,h in enumerate(holes if lod<2 else ()):h=np.asarray(h);_,k=sheet(f'h{i}',kind,np.array([fr(h[:,0],h[:,1],z0),fr(h[:,0],h[:,1],z0+1.2)]),tol=1,least=(2,6));H.append((h,k));poly(f'h{i}_end','dark',fr(h[k[:-1],0],h[k[:-1],1],z0+1.2),h[k[:-1]]) # closed dark cup, so nothing behind it is needed
   poly('floor',floor or kind,fr(l[:,0],l[:,1],z0),l,[(fr(h[k[:-1],0],h[k[:-1],1],z0),h[k[:-1]]) for h,k in H]);i=K[0][0][c[:-1]]
-  if lod>1:e=K[4][0][c[:-1]];poly('inside','dark',fr(e[:,0],e[:,1],K[4][1]),i) # a dark lid level with the rim
+  if lod>1 and not filled:e=K[4][0][c[:-1]];poly('inside','dark',fr(e[:,0],e[:,1],K[4][1]),i) # a dark lid level with the rim
   else:poly('inside','dark',fr(i[:,0],i[:,1],deep),i)
 def chords(L,y):
  q=[]

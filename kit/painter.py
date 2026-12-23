@@ -78,6 +78,26 @@ def cracks(p,cx,cy,rad,seed):
  g=np.random.default_rng(seed);m=int(p.shape[0]*p.shape[1]/(p.s*6.)**2);a=np.full(p.shape,255,'uint8');a[g.integers(0,p.shape[0],m),g.integers(0,p.shape[1],m)]=0;_,l=cv.distanceTransformWithLabels(a,cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL)
  yy,xx=np.mgrid[0:p.shape[0],0:p.shape[1]].astype('f');l=cv.remap(l.astype('f'),xx+w*p.s*.9,yy+w2*p.s*.9,cv.INTER_NEAREST);e=((l!=np.roll(l,1,0))|(l!=np.roll(l,1,1))).astype('f');hair=cv.GaussianBlur(e,(0,0),.55)*1.5*step(n(p.S('SurfaceImperfections008',k=14,i=seed+2))+2.2*f,.9,1.9)
  cut=sat(np.maximum(flake,.75*hair*step(f,.18,.5)));lip=sat(cv.GaussianBlur(cut,(0,0),2.)*1.7-cut);return cut,lip
+def knit(maps,near,isles,*L):
+ """Two pieces of one material that meet on a smooth surface take their pattern from different spots of the scan, so color and
+ shine jump there. Both sides are brought to their middle: broad differences over 14 mm, fine ones over 1 mm, so nothing smears."""
+ from scipy.spatial import cKDTree
+ z=np.ones((3,3),np.uint8);Q=[];B=[]
+ for i,t in enumerate(isles):
+  w,h=(t['h'],t['w']) if t['turned'] else (t['w'],t['h']);b=np.s_[max(0,int(t['y'])-1):int(np.ceil(t['y']+h*t['s']))+1,max(0,int(t['x'])-1):int(np.ceil(t['x']+w*t['s']))+1];q=near[b]>.5;B.append((b,q));e=q&(cv.erode(q.astype(np.uint8),z,borderType=cv.BORDER_CONSTANT,borderValue=0)<1);y,x=np.nonzero(e)
+  if len(y):Q.append(np.c_[np.full(len(y),i),y,x,maps['place'][b][y,x],maps['dir'][b][y,x]])
+ if not Q:return
+ Q=np.concatenate(Q).astype('f8');i=Q[:,0].astype(int);yx=Q[:,1:3];P,N=Q[:,3:6],Q[:,6:];kind=np.unique([t['kind'] for t in isles],return_inverse=True)[1][i];s=np.array([t['s'] for t in isles])[i]
+ D,J=cKDTree(P).query(P,k=min(24,len(P)),workers=4);J=np.minimum(J,len(P)-1);ok=(D<1.3/s[:,None]+.15)&(kind[J]==kind[:,None])&((N[J]*N[:,None]).sum(2)>.906)&((i[J]!=i[:,None])|(np.abs(yx[J]-yx[:,None]).max(2)>12));f=ok.argmax(1);got=ok.any(1);j=J[np.arange(len(J)),f]
+ if not got.any():return
+ at=lambda a:np.concatenate([a[B[k][0]][tuple(yx[i==k].astype(int).T)].reshape((i==k).sum(),-1) for k in np.unique(i)]) # Q is sorted by island
+ V=[at(a) for a in L];d=[np.where(got[:,None],(v[j]-v)/2,0) for v in V];d[0][np.abs(d[0]).max(1)>40]=0 # a label that ends here is no seam
+ for k in np.unique(i[got]):
+  b,q=B[k];g=i==k;y,x=yx[g].astype(int).T;S=isles[k]['s'];e=np.zeros(q.shape,'f');e[y,x]=1;l0=np.uint8(e<1);dist,lab=cv.distanceTransformWithLabels(l0,cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL);own=np.zeros(lab.max()+1,'i8');own[lab[y,x]]=np.arange(len(y));near_=own[lab];half=min(isles[k]['w'],isles[k]['h'])/2
+  for a,v in zip(L,d):
+   v=v[g].astype('f');soft=[]
+   for r in(4.,1.):n_=cv.GaussianBlur(e,(0,0),r*S)[y,x]+1e-6;m=np.zeros(q.shape+(v.shape[1],),'f');m[y,x]=v;m=cv.GaussianBlur(m,(0,0),r*S);soft.append(m.reshape(q.shape+(-1,))[y,x]/n_[:,None])
+   add=sum(band[near_]*step(-dist/S,-min(R,half),0.)[...,None] for band,R in((soft[0],14.),(soft[1]-soft[0],4.),(v-soft[1],1.2)));w_=a[b];w_[q]+=add.reshape(w_.shape)[q]
 def carry_on(on,isles,*L):
  """Far levels have fewer corners, so they reach past what the near level shows. Every unpainted point takes the paint of
  the nearest painted one, from its own island first."""
@@ -136,6 +156,7 @@ def sheet(name,wears,own):
    far_marks(p,t,near[p.box],marks,c[p.box],r[p.box],m[p.box],h[p.box],s[p.box],ao[p.box])
    if clear is not None and len(q)>5 and q[5] is not None:clear[p.box]=sat(q[5])
    if glow is not None and len(q)>6:glow[p.box]=np.clip(q[6],0,255)
+  knit(maps,near,[t for t in I.values() if t['mat']==name],c,r,m)
   c,r,m,h,s,ao,clear,glow=carry_on(maps['on'],[t for t in I.values() if t['mat']==name],c,r,m,h,s,ao,clear,glow)
   write_set(D if wear else D/'Clean',name,np.clip(c,0,255),np.clip(r,.16,.97),sat(m),sat(h),ao,7.,slope=s);see_through(D if wear else D/'Clean',name,clear);lit(D if wear else D/'Clean',name,glow);print('painted',name,'worn' if wear else 'clean',flush=True)
 def see_through(root,name,clear):
