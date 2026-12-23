@@ -123,7 +123,7 @@ def pieces(T):
  return connected_components(coo_matrix((np.ones(len(r),np.int8),(r,c)),(n,n)),False)[1][V[:,0]]
 def gap(P,T):
  """Distance from each point to its own triangle, row by row."""
- a,b,c=T[:,0],T[:,1],T[:,2];ab,ac,ap=b-a,c-a,P-a;n=np.cross(ab,ac);nn=np.maximum((n*n).sum(1),1e-30);v=(np.cross(ap,ac)*n).sum(1)/nn;w=(np.cross(ab,ap)*n).sum(1)/nn;inside=(v>=0)&(w>=0)&(v+w<=1);d=abs((ap*n).sum(1))/np.sqrt(nn)
+ a,b,c=T[:,0],T[:,1],T[:,2];ab,ac,ap=b-a,c-a,P-a;n=np.cross(ab,ac);nn=np.maximum((n*n).sum(1),1e-30);v=(np.cross(ap,ac)*n).sum(1)/nn;w=(np.cross(ab,ap)*n).sum(1)/nn;inside=((n*n).sum(1)>1e-26)&(v>=0)&(w>=0)&(v+w<=1);d=abs((ap*n).sum(1))/np.sqrt(nn)
  def seg(p,q):e=q-p;t=np.clip(((P-p)*e).sum(1)/np.maximum((e*e).sum(1),1e-30),0,1);return np.linalg.norm(P-p-t[:,None]*e,axis=1)
  return np.where(inside,d,np.minimum(np.minimum(seg(a,b),seg(b,c)),seg(c,a)))
 CLEAR=.15      # mm a moving part must keep from its casing when fit.json gives no gap of its own
