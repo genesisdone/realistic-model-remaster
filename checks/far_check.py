@@ -2,6 +2,7 @@
 python far_check.py game/NAME_LOD0.glb [fit.json]
 Catches: a part poking through the band round it, paint of one part on another, a belt or cable that sank out of sight, dark gaps, a part that is gone, a hose or post that
 no longer runs in the middle of where it should.
+Clear glass and plastic is looked through. A side nobody can ever see, such as a back that is fixed to a wall, goes in fit.json as "away": [{"side": "back", "why": "..."}].
 A real exception goes in fit.json as "far": [{"at": [x,y,z] metres, "within": metres, "why": "..."}]."""
 import json,struct,sys
 from pathlib import Path
@@ -46,20 +47,32 @@ def lean(on,far,l):
   z=(lab==i)&(bad>0);w=D[z].mean()
   if np.hypot(*st[i,2:4])>=max(2.2*w,8):out.append((z.sum(),z,E[z].mean()/w))
  return out
+def solid(path,G):
+ "The same model without its clear parts."
+ with open(path,'rb') as f:h=f.read(20);doc=json.loads(f.read(struct.unpack_from('<I',h,12)[0]))
+ c=np.array([m.get('alphaMode')=='BLEND' for m in doc.get('materials',[])]+[False]*len(G['names']));k=~c[G['mat']];return {**G,**{n:G[n][k] for n in('T','uv','mat')}}
+AWAY=dict(right=(1,0,0),left=(-1,0,0),back=(0,1,0),front=(0,-1,0),top=(0,0,1),bottom=(0,0,-1))
+def seen(S):
+ "The views from which somebody can really stand."
+ u=[]
+ for q in S.get('away',[]):
+  assert q.get('side') in AWAY and len(q.get('why',''))>9,'"away" needs a side (right, left, back, front, top, bottom) and a reason';u.append(AWAY[q['side']])
+ return [(d,s) for d,s in zip(VIEWS,SIDE) if not any(np.dot(d,a)>.05 for a in u)]
 def faults(glb,spec=None,levels=(1,2,3)):
- glb=Path(glb);S=json.loads(Path(spec).read_text(encoding='utf8')) if spec and Path(spec).is_file() else {};G=load(glb);far={}
+ glb=Path(glb);S=json.loads(Path(spec).read_text(encoding='utf8')) if spec and Path(spec).is_file() else {};G=solid(glb,load(glb));far={}
  for l in levels:
   f=glb.with_name(glb.name.replace('LOD0',f'LOD{l}'))
-  if f.is_file():far[l]=(lambda f=f:(lambda L:(L,paint(f,L)))(load(f)))
+  if f.is_file():far[l]=(lambda f=f:(lambda L:(L,paint(f,L)))(solid(f,load(f))))
  return compare(G,paint(glb,G),far,S)
 def compare(G,tex,far,S={}):
  P=G['T'].reshape(-1,3);size=np.ptp(P,axis=0).max();step=size/FINE;out=[];near=[]
  blur=lambda c,on:cv.GaussianBlur(c*on[...,None],(0,0),1.)/np.maximum(cv.GaussianBlur(on.astype(np.float32),(0,0),1.),1e-3)[...,None]
- for d in VIEWS:
+ views=seen(S)
+ for d,_ in views:
   u,w,n=axes(d);q=np.stack([P@u,P@w],-1)/step;lo=np.floor(q.min(0))-8;shape=tuple((np.ceil(q.max(0))-lo+9).astype(int)[::-1]);c,on,X=picture(G,tex,d,step,lo,shape);near.append((lo,shape,blur(c,on),on,X))
  for l,get in far.items():
   L,tl=get();r=max(2,round(REACH[l]*FINE));found=[]
-  for d,side,(lo,shape,c,on,X) in zip(VIEWS,SIDE,near):
+  for d,side,(lo,shape,c,on,X) in ((d,s,q) for (d,s),q in zip(views,near)):
    a,an,Y=picture(L,tl,d,step,lo,shape);a=blur(a,an);least=max(8,PATCH[l]*on.sum())
    for a_,z,e in lean(on,an,l):
     at=np.median(X[z],0)
@@ -76,7 +89,7 @@ def compare(G,tex,far,S={}):
  return out
 def test():
  "Each fault found on a real model, made again on purpose. A new kind of fault gets its own case here."
- from fit_check import sunk,floating
+ from fit_check import sunk,floating,crumbs
  def pipe(path,rad,n,m,turn=0.):
   P=np.array(path,float);R=[];t=np.linspace(0,2*np.pi,n,endpoint=False)+turn
   for i in range(len(P)):d=P[min(i+1,len(P)-1)]-P[max(i-1,0)];d/=np.linalg.norm(d);x=np.cross(d,(0,1.,0));x/=np.linalg.norm(x);y=np.cross(d,x);R.append(P[i]+rad*(np.cos(t)[:,None]*x+np.sin(t)[:,None]*y))
@@ -95,9 +108,11 @@ def test():
  assert any('colour' in q for q in run(good,model(bottle,pipe(arc[::2],.0125,8,1),grip(8,.024),band(.0225,8)))),'the grip pokes through its red band'
  assert any('off its line' in q for q in run(good,model(bottle,pipe([arc[0],arc[4],arc[12]],.012,3,1),grip(8,.02),band(.0225,8)))),'the hose cuts its bend and has three sides'
  assert any('lost' in q for q in run(good,model(bottle,pipe(arc[::2],.0125,8,1),grip(8,.02)))),'the band is gone'
+ behind=model(bottle,slab((-.05,.08,.1),(.05,.09,.4),1));assert run(behind,model(bottle)) and not compare(behind,tex,{3:lambda:(model(bottle),tex)},{'away':[{'side':'back','why':'fixed to the wall'}]}),'a plate that only the wall can see'
  pad=slab((-.25,-.9,0),(.25,.9,.08),0);belt=lambda z:slab((-.24,-.025,z),(.24,.025,z+.002),1)
  for l in range(4):assert not sunk(model(pad,belt(.08))['T'],l) and sunk(model(pad,belt(.06))['T'],l),f'a belt under the mattress, level {l}'
  bar=lambda x:slab((x,-.02,.2),(x+.3,.02,.24),1);f=lambda x:floating(model(bottle,bar(x))['T'],span=.0024);assert not f(.08) and f(.09),'a handle that nothing holds'
+ z=good['T'].copy();assert not crumbs(z)[1];z[4,2]=z[4,1];assert crumbs(z)[1]==1,'a triangle without any size'
  print('self test ok')
 if __name__=='__main__':
  if sys.argv[1:]==['--test']:test();sys.exit()

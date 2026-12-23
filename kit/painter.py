@@ -117,8 +117,17 @@ def far_marks(p,t,near,marks,c,r,m,h,s,ao):
   c[k]=v[k]
   if mine:continue
   r[k]=.42;m[k]=.6 if q['kind'] in FAST and q['kind'] not in('black','dark') else 0;ao[k]=1
+def uncover(a,on):
+ "Paint under a part that lies flat on it bakes to black. Far levels have smaller or fewer parts there, so that paint gets the shade of the open paint beside it: soft at the edge, clean further in. Closed insides, which have no open paint, stay as they are."
+ z=np.ones((3,3),np.uint8);k=cv.morphologyEx(((a<.008)&(on>0)).astype(np.uint8),cv.MORPH_OPEN,z)
+ if not k.any():return
+ k=cv.dilate(k,z,iterations=2);ok=(k<1)&(on>0)
+ if ok.sum()<.05*(on>0).sum():return
+ d,l=cv.distanceTransformWithLabels((~ok).astype(np.uint8),cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL);v=np.zeros(l.max()+1,'f');v[l[ok]]=a[ok];g=(k>0)&(on>0);a[g]=np.maximum(v[l[g]],.72*np.clip(d[g]/8.,0,1))
 def sheet(name,wears,own):
  maps={k:np.load(D/f'art/{name}_{k}.npy') for k in('place','dir','ao','on')};near=np.load(D/f'art/{name}_near.npy') if (D/f'art/{name}_near.npy').exists() else maps['on'];marks=json.loads((D/'art/stamps.json').read_text()) if (D/'art/stamps.json').exists() else [];N=maps['ao'].shape[0]
+ for key,t in I.items():
+  if t['mat']==name:p=Piece(key,t,maps);uncover(maps['ao'][p.box],near[p.box])
  for wear in wears:
   clear=np.ones((N,N),'f') if name in CFG.get('clear',()) else None;glow=np.zeros((N,N,3),'f') if name in CFG.get('glow',{}) else None;c=np.full((N,N,3),70,'f');r=np.full((N,N),.6,'f');m=np.zeros((N,N),'f');h=np.full((N,N),.5,'f');s=np.zeros((N,N,2),'f');ao=np.ones((N,N),'f')
   for key,t in I.items():

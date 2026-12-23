@@ -42,6 +42,12 @@ Everything is an array with one value per texel, so you paint with real position
 - Change roughness more than color. Finger marks and polish should show up when the light moves.
 - Rust, chips and cracks have a dark core, a ragged edge and a stain around them.
 
+## Covered paint
+
+Paint under a screw, a foot or a plate is never seen at LOD0, but a far level that leaves the screw out shows it. The painter fills such covered spots from the paint around them (`uncover`), so do not paint a dark disc there yourself. A painted stand-in for a hole or a vent belongs in the tone the real one shows from a few metres away, which is a soft gray and not black.
+
+Change the shape and you must bake and paint again before export: a sheet painted on an older shape puts its details beside the parts they belong to. The export refuses to run in that case.
+
 ## Print and labels
 
 A label that goes round a curve lies on many strips. Its texture must run on from strip to strip with no gap or overlap, or letters double at every seam. No check sees that. Render the label close up and read every word.

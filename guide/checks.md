@@ -5,13 +5,13 @@
 | check | fails when | extra list |
 |---|---|---|
 | surface | a material reads as one flat color, has too little relief or no change in roughness, or a lit screen picture stops short of its frame | `finish` in `model.json`, `screen_border` in `fit.json` |
-| fit | a piece floats, at any level, a belt or strap sinks into what it lies on, a surface is missing or inside out, two faces flicker, a texture is stretched, a far level changes the outline | `fit.json` |
+| fit | a piece floats, at any level, a belt or strap sinks into what it lies on, a surface is missing or inside out, two faces flicker, a texture is stretched, a triangle has no size, a far level changes the outline | `fit.json` |
 | triangles | over the class ceiling, triangles wasted on flat areas, fans | `class` in `model.json` |
 | curves | flat strips stand in for a curve | `facets` in `fit.json` |
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
-| far levels | a far level shows a color the closest one does not have there, or lost one it had; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}` |
+| far levels | a far level shows a color the closest one does not have there, or lost one it had; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}`; `away`: `{"side": "back", "why"}` for a side fixed to a wall or floor, where nobody can stand |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |
 | sockets | a port has the wrong outline or is too shallow | `sockets.json` |
 | print | a legend cannot be read | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |

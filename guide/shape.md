@@ -74,6 +74,11 @@ All four levels wear the texture painted for LOD0. A far face that is named, siz
 - **Whatever holds a part stays as long as the part does.** If a grip, rail or tube is drawn at a level, so are the joints that carry it, or the tube is made long enough to reach the frame.
 - **A hose or tube has at least four sides, the same count and turn as its sleeve,** and enough points on its bend to stay on its line. Three sides sit off center and stick out of the sleeve.
 - **A band round a part has its corners where that part has its corners at that level,** a little further out. Fewer corners cut inside it and the part shows through.
+- Two pieces that meet at a rounded corner must round it the same way at every level. If one keeps the curve and the other squares it off, a slit opens between them.
+- When far corners square off and reach further out, pass the paint places of the full shape (`flat=`), or all paint between them slides a few mm.
+- Never end a level branch with `return`: every part written below it silently disappears at that level.
+- Merge corners that fall on each other. A triangle without any size costs memory and shades wrongly.
+- Whatever holds a part stays as long as the part does: no knob without its shaft, no strap end without its hook, no guide without its sleeve.
 - Screw heads that are only a flat face far away lie on the surface, not at the height of the full head.
 - A soft top that is thinned on its own no longer meets its side. Build the top first and end the side on the border the top really has at that level (`rim` in the gurney example).
 - Keys and buttons that stand over a well: bring the floor of the well up under them far away, or they float.

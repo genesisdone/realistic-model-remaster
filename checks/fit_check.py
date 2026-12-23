@@ -5,6 +5,7 @@ Always checked, no list needed:
  open       places where you see the inside of a face, so the surface is missing or turned round
  flicker    two faces lying in the same plane, which fight in the game
  stretch    visible texture pulled long one way, or far coarser or finer than the rest of its material
+ crumbs     triangles without any size, left over from rounding an edge that has no room for it
  lods       lower detail files whose outline or size has moved (MODEL_LOD1.glb and on, beside MODEL_LOD0.glb)
 fit.json adds what the file alone cannot tell:
  loose   [{at:[x,y,z], within: metres, why}]           pieces that really do hang free
@@ -352,10 +353,14 @@ def room(most):
   class M(ctypes.Structure):_fields_=[('l',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(k,ctypes.c_ulonglong) for k in 'abcdefg']
   m=M();m.l=ctypes.sizeof(M);ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m));return int(max(1,min(most,min(m.b,m.d)/2**30//3.5)))
  except Exception:return min(2,most)
+def crumbs(T):
+ "Middle and number of the triangles that cover nothing (under a thousandth of a square millimetre)."
+ k=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)<2e-9;return (T[k].mean((0,1)) if k.any() else None),int(k.sum())
 def section(job):
  """One independent part of the check, so several can run at once."""
  glb,spec,what,arg=job;glb=Path(glb);root=Path(spec).parent if spec else glb.parent;S=json.loads(Path(spec).read_text(encoding='utf8')) if spec else {};hollow=S.get('hollow',[]);G=load(glb);out=[]
  if what=='main':
+  c,n=crumbs(G['T']);out+=[f'{n} triangles without any size, round {place(c)}: merge their corners'] if n else []
   bad,seen=looks(G);bad['open']=[b for b in bad['open'] if not excused(b[0],hollow)]
   out+=[f'Strap at {place(c)} is up to {d*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d,g in sunk(G['T'],0,S.get('tucked',[]))]
   for c,s,g,m in floating(G['T'],G['mat'],G['names'],S.get('loose',[]),seen=seen):out.append(f"Floating piece at {place(c)}, {' x '.join(f'{x*1000:.1f}' for x in s)} mm, {m}, "+(f'{g*1000:.2f} mm from the nearest part' if g is not None else 'nothing within 6 mm'))
@@ -363,6 +368,7 @@ def section(job):
   out+=[f'{m}: {why}, worst at {place(c)}' for m,why,c in stretch(G,seen)]
  elif what=='lod':
   L=load(glb.with_name(glb.name.replace('LOD0',f'LOD{arg}')));e,d=drift(G['T'],L['T']);most=LOD_DRIFT[arg];size=np.ptp(L['T'].reshape(-1,3),axis=0).max();bad_,seen_=looks(L)
+  c,n=crumbs(L['T']);out+=[f'LOD{arg}: {n} triangles without any size, round {place(c)}: merge their corners'] if n else []
   out+=[f'LOD{arg}: strap at {place(c)} is up to {d_*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d_,g in sunk(L['T'],arg,S.get('tucked',[]))]
   out+=[f"LOD{arg}: floating piece at {place(c)}, {' x '.join(f'{x*1000:.0f}' for x in s)} mm, {m}: what held it is gone at this level" for c,s,g,m in floating(L['T'],L['mat'],L['names'],S.get('loose',[]),seen=seen_,span=max(TOUCH,size*(0,.001,.002,.004)[arg]))]
   out+=[f'LOD{arg} open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in bad_['open'] if not excused(c,hollow)]
