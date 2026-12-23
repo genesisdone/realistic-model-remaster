@@ -8,6 +8,9 @@
 | fit | a piece floats, a surface is missing or inside out, two faces flicker, a texture is stretched, a far level changes the outline | `fit.json` |
 | triangles | over the class ceiling, triangles wasted on flat areas, fans | `class` in `model.json` |
 | curves | flat strips stand in for a curve | `facets` in `fit.json` |
+| cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
+| unpainted | a level shows texture that was never painted | |
+| pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |
 | sockets | a port has the wrong outline or is too shallow | `sockets.json` |
 | print | a legend cannot be read | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |
@@ -23,6 +26,14 @@ The header of each script in `checks/` explains its list in full.
 - `lit`: everything that glows
 - `joints`: plugs in their sockets
 - `facets`: real flats, such as a hex nut, with the photo that shows them
+- `plugged`: every cable end, `{"name", "mouth": [x, y, z], "out": [x, y, z], "radius", "deep"}`. `out` is the way the cable leaves
+- `prints`: every label and word, `{"name", "at", "normal", "up", "size": [width, height], "why"}`. `why` names the photo or the real reason
+
+Both lists have to be there. A prop without cables or print says so with an empty list.
+
+## Done
+
+`python remaster.py finish NAME` runs every check once more. Only when all pass does it delete what the build left behind: bake measurements, logs and pictures older than the model. `--keep` only lists them.
 
 ## Part by part
 

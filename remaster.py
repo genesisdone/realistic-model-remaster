@@ -10,6 +10,7 @@ python remaster.py shape NAME [VIEWS]  build the plain grey shape of all four le
 python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, export four levels, check, take pictures
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
 python remaster.py check NAME          every check on the finished files
+python remaster.py finish NAME [--keep]   the last step: every check once more, then the leftovers of the build are deleted (--keep only lists them)
 python remaster.py compare NAME [--earlier FILE]   original beside new, same camera and light
 python remaster.py review NAME [build|status|verify]   part by part beside the real photos (guide/checks.md)
 python remaster.py selftest            the checkers must still catch their wrong examples
@@ -36,7 +37,7 @@ def blender(script,*args,cwd=ROOT,makes=None,env=None,quiet=False):
   if r.returncode==0 and (not makes or (Path(cwd)/makes).is_file() and (Path(cwd)/makes).stat().st_mtime>=t0-2):
    if not quiet:
     for l in text:
-     if l.startswith(('LOD','SHEET','MODEL','ORIGINAL','  box','PULLED','KEYS','DEVICE')):say('  ',l[:200])
+     if l.startswith(('LOD','SHEET','MODEL','ORIGINAL','  box','  BORROWED','  OTHER','PULLED','KEYS','DEVICE')):say('  ',l[:200])
    return text
   if any(w in l for l in text for w in ('SyntaxError','NameError','AssertionError','KeyError','TypeError','ValueError','IndexError','AttributeError')):break # a mistake in the model, a second try will not help
  say('\n'.join(text[-25:]));raise SystemExit(f'{script} failed')
@@ -90,7 +91,9 @@ def build(f,draft,views):
 def check(f):
  C=config(f);N=C['name'];g=[f/f'game/{N}_LOD{l}.glb' for l in range(4)];c=f/'checks';c.mkdir(exist_ok=True)
  if not g[0].is_file():raise SystemExit('Nothing to check yet. Run: python remaster.py build '+f.name)
- J=[('surface','surface_check.py',[g[0],f/'model.json'],'no flat color'),('fit','fit_check.py',[g[0],f/'fit.json'],'pieces fit, nothing floats or flickers'),('triangles','topology_check.py',g+(['--class',C['class']] if C.get('class') else []),'triangle use'),('curves','facet_check.py',[g[0],f/'fit.json'],'curves are curves')]
+ J=[('surface','surface_check.py',[g[0],f/'model.json'],'no flat color'),('fit','fit_check.py',[g[0],f/'fit.json'],'pieces fit, nothing floats or flickers'),('triangles','topology_check.py',g+(['--class',C['class']] if C.get('class') else []),'triangle use'),('curves','facet_check.py',[g[0],f/'fit.json'],'curves are curves'),('cables and print','connect_check.py',[g[0],f/'fit.json'],'cables sit in their sockets, print has a reason and stays clear of hardware')]
+ if list(f.glob('art/*_on.npy')):J.append(('unpainted','unpainted_check.py',[f],'no level shows bare texture'))
+ if (f/'art/pieces.json').is_file():J.append(('pieces','pieces_check.py',[f],'far levels keep every piece'))
  J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
  if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p],'words can be read'))
  say('Checks ...');good=True
@@ -99,6 +102,9 @@ def check(f):
   (c/(n.replace(' ','_')+'.txt')).write_text(t,encoding='utf8');good&=not code;say(f"   {'ok  ' if not code else 'FAIL'} {n}: {what}")
   if code:say('\n'.join('        '+l[:220] for l in t.splitlines()[-12:]))
  return good
+def finish(f,keep):
+ import finish_check
+ return finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check'])
 def compare(f,earlier=None):
  N=config(f)['name'];M={};o=f/'original/original.glb'
  if o.is_file():M['original']=o
@@ -132,7 +138,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
@@ -165,7 +171,7 @@ def main():
  for x in (q,r):x.add_argument('--scale',type=float,default=1.);x.add_argument('--turn',type=float,default=0.)
  s.add_parser('plan').add_argument('name');q=s.add_parser('shape');q.add_argument('name');q.add_argument('views',nargs='*')
  for n in ('build','paint'):q=s.add_parser(n);q.add_argument('name');q.add_argument('--draft',action='store_true');q.add_argument('--views',nargs='*',default=[])
- s.add_parser('check').add_argument('name');q=s.add_parser('compare');q.add_argument('name');q.add_argument('--earlier')
+ s.add_parser('check').add_argument('name');q=s.add_parser('finish');q.add_argument('name');q.add_argument('--keep',action='store_true');q=s.add_parser('compare');q.add_argument('name');q.add_argument('--earlier')
  q=s.add_parser('review');q.add_argument('name');q.add_argument('do',nargs='?',default='build',choices=['build','status','verify','suggest']);s.add_parser('selftest');a=p.parse_args()
  if a.c=='setup':ok=setup(a)
  elif a.c=='new':ok=new(a) is None
@@ -178,6 +184,7 @@ def main():
   elif a.c=='build':ok=build(f,a.draft,a.views)
   elif a.c=='paint':ok=paint(f,a.draft,a.views)
   elif a.c=='check':ok=check(f)
+  elif a.c=='finish':sys.path.insert(0,str(CHECKS));ok=finish(f,a.keep)
   elif a.c=='compare':compare(f,a.earlier)
   elif a.c=='review':
    if not (f/'shown.json').is_file() and not (f/'review.json').is_file():start_review(f);sys.exit(1)

@@ -84,7 +84,7 @@ footer{margin-top:96px;padding:30px 0 54px;border-top:1px solid var(--line);colo
  <li><h3>Plan</h3><p>Parts, screws, labels, materials and wear are written down until the plan check finds no gap.</p></li>
  <li><h3>Shape</h3><p>One short Python file builds all four levels in seconds, in real millimetres.</p></li>
  <li><h3>Paint</h3><p>Scanned surfaces are laid on with wear where hands, floors and water cause it.</p></li>
- <li><h3>Check</h3><p>Scripts look for flat color, floating parts, flicker, stretched texture, faceted curves and wasted triangles.</p></li>
+ <li><h3>Check</h3><p>Scripts look for flat color, floating parts, flicker, stretched texture, faceted curves, wasted triangles, cables that miss their socket, print under hardware and pieces missing on far levels.</p></li>
  <li><h3>Compare</h3><p>Old and new are rendered under one camera and light, beside the real photos.</p></li>
  <li><h3>You decide</h3><p>The AI shows the result. Only you call it finished.</p></li></ol>
 </section>
@@ -116,19 +116,19 @@ Do one prop at a time and show me old and new side by side before you call it do
 </section>
 <section>
  <h2>Triangle ceilings</h2>
- <p>Each prop gets a class by what it is. These are the most it may use, and less is better.</p>
+ <p>Each prop gets a class by what it is. These are the most it may use, and less is better. Far levels keep every piece and only draw it more simply.</p>
  <div class="scroll"><table><thead><tr><th>Kind of prop</th><th class="n">Closest</th><th class="n">Next</th><th class="n">Far</th><th class="n">Farthest</th></tr></thead><tbody>
  <tr><td>One flat thing: mouse pad, sign, tray</td><td class="n">500</td><td class="n">160</td><td class="n">50</td><td class="n">12</td></tr>
- <tr><td>A few parts: switch, bin, box</td><td class="n">2,500</td><td class="n">800</td><td class="n">250</td><td class="n">80</td></tr>
- <tr><td>Furniture: cabinet, chair, cart</td><td class="n">15,000</td><td class="n">5,000</td><td class="n">1,400</td><td class="n">400</td></tr>
- <tr><td>Device with many controls or moving parts</td><td class="n">30,000</td><td class="n">10,000</td><td class="n">2,600</td><td class="n">800</td></tr>
- <tr><td>Several devices in one</td><td class="n">60,000</td><td class="n">24,000</td><td class="n">7,500</td><td class="n">2,200</td></tr></tbody></table></div>
+ <tr><td>A few parts: switch, bin, box</td><td class="n">1,500</td><td class="n">800</td><td class="n">350</td><td class="n">120</td></tr>
+ <tr><td>Furniture: cabinet, chair, cart</td><td class="n">8,000</td><td class="n">4,000</td><td class="n">1,600</td><td class="n">500</td></tr>
+ <tr><td>Device with many controls or moving parts</td><td class="n">12,000</td><td class="n">5,000</td><td class="n">2,200</td><td class="n">700</td></tr>
+ <tr><td>Several devices in one</td><td class="n">35,000</td><td class="n">15,000</td><td class="n">6,000</td><td class="n">2,000</td></tr></tbody></table></div>
 </section>
 <section>
  <h2>Good to know</h2>
  <div class="two"><div>
  <h3>The examples are not perfect</h3>
- <p>They were made while the tools were still growing. The centrifuge passes every check. The chair and wheelchair use about twice the triangles now allowed, and four of the five have curves that are slightly too coarse. The extinguisher's small print doubles at the seams. <a href="https://github.com/genesisdone/realistic-model-remaster#examples">The full list is on GitHub.</a></p>
+ <p>They were made while the tools were still growing. They are being rebuilt one after another to the newest rules. Until then most use more triangles than now allowed, leave small parts out on far levels, and have curves that are slightly too coarse. The extinguisher's small print doubles at the seams. <a href="https://github.com/genesisdone/realistic-model-remaster#examples">The full list is on GitHub.</a></p>
  </div><div>
  <h3>Checks cannot see beauty</h3>
  <p>They find faults that can be measured. Whether it looks good, and whether the photos show the right product, still needs eyes. The guide makes the AI open its own pictures, and you should too.</p>

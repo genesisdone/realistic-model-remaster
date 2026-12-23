@@ -77,7 +77,7 @@ def study(p,tol):
   r=max(L[i] for i in at[v]);pole+=r>.05*size
  rows={k:dict(tris=int(n[i]),wasted=int(min(n[i],owner[i])),slivers=int(sl[M==i].sum())) for i,k in enumerate(names)}
  return dict(file=str(p),tris=int(len(F)),wasted=int(min(len(F),free.sum())),slivers=int(sl.sum()),poles=int(pole),parts=rows)
-BUDGET=dict(sheet=(500,160,50,12),simple=(2500,800,250,80),furniture=(15000,5000,1400,400),device=(30000,10000,2600,800),complex=(60000,24000,7500,2200))
+BUDGET=dict(sheet=(500,160,50,12),simple=(1500,800,350,120),furniture=(8000,4000,1600,500),device=(12000,5000,2200,700),complex=(35000,15000,6000,2000))
 def config(path):
  for d in list(Path(path).resolve().parents)[:3]:
   if (d/'model.json').is_file():
@@ -94,8 +94,8 @@ def klass(path,given=None):
  s=np.sort(np.ptp(load(path)[0],0));return ('sheet' if s[0]<.06*s[1] else None),''
 def over(k,i,t):return f'{t} triangles, {BUDGET[k][min(i,3)]} is the ceiling for a {k} at this level' if k and t>BUDGET[k][min(i,3)] else ''
 def test():
- for k,i,t,bad in(('sheet',0,7000,1),('sheet',0,777,1),('sheet',0,376,0),('sheet',3,28,1),('simple',0,1103,0),('device',0,29529,0),('furniture',0,40088,1),(None,0,9999,0)):assert bool(over(k,i,t))==bool(bad),(k,i,t)
- print('class ceilings: 4 good counts pass, 4 heavy ones fail')
+ for k,i,t,bad in(('sheet',0,7000,1),('sheet',0,777,1),('sheet',0,376,0),('sheet',3,28,1),('simple',0,1103,0),('device',0,29529,1),('device',0,5536,0),('furniture',0,40088,1),(None,0,9999,0)):assert bool(over(k,i,t))==bool(bad),(k,i,t)
+ print('class ceilings: 4 good counts pass, 5 heavy ones fail')
 if __name__=='__main__':
  A=sys.argv[1:];out=None;tol=2e-5;given=None
  if A==['--test']:test();sys.exit()

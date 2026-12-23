@@ -59,6 +59,7 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | `python remaster.py build chair --draft` | the whole model at half texture size |
 | `python remaster.py build chair` | the finished model, checks and pictures |
 | `python remaster.py compare chair` | old beside new, same camera and light |
+| `python remaster.py finish chair` | every check once more, then the build's leftovers are deleted |
 
 `python remaster.py` lists the rest. The finished files are in `props/chair/game/`: `Chair_LOD0.glb` to `Chair_LOD3.glb`, with color, normal, roughness, metal and shade textures inside. The original may be glb, gltf, obj, fbx, stl, ply or blend.
 
@@ -74,13 +75,12 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 
 Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes, the centrifuge 7.5, the gurney 8, the wheelchair 9 and the office chair 11. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
 
-These five were made while the tools were growing, before the triangle ceilings and the curve check existed. They are published as they are, so `build` ends with some FAIL lines:
+These five were made while the tools were growing, before today's triangle ceilings, the curve check and the rule that far levels keep every piece. They are being rebuilt one after another. Until then `build` ends with FAIL lines for triangles, for missing `plugged` and `prints` lists, and for these:
 
 | example | what the checks still find |
 |---|---|
-| Centrifuge | nothing, all pass |
-| Office chair | about twice the triangle ceiling on all levels; eleven curves up to 1.0 mm off round |
-| Wheelchair | about one and a half to two and a half times the ceiling; eleven curves up to 0.9 mm off round |
+| Office chair | about four times the triangle ceiling up close; eleven curves up to 1.0 mm off round |
+| Wheelchair | over three times the ceiling up close; eleven curves up to 0.9 mm off round |
 | Gurney | frame a little too even in roughness; pad open underneath on the farthest level; eleven curves just over the limit |
 | Fire extinguisher | seal tag 2 mm loose; label so close to the bottle that it can flicker; horn open inside; five curves up to 1.9 mm off round; far outlines change too much. Its small print also doubles at the seams, which no check found: only looking did |
 
@@ -95,7 +95,7 @@ A new prop should end with every check passing.
 | [SKILL.md](SKILL.md) | the work order and the rules for the AI |
 | [guide/](guide) | how to write a [plan](guide/plan.md), a [shape](guide/shape.md) and a [finish](guide/paint.md), and what the [checks](guide/checks.md) mean |
 | `kit/` | shape builders, bake, painter, export, studio pictures |
-| `checks/` | plan, surface, fit, triangle, curve, print, socket and part-by-part checks |
+| `checks/` | plan, surface, fit, triangle, curve, cable, print, socket, far level and part-by-part checks, and the cleanup |
 | `library/` | search and download for scanned materials, your own reference photos |
 | `rules.json` | the year your game is set, and names that may not appear on a model |
 

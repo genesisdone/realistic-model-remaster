@@ -8,8 +8,8 @@ One file builds all four levels. You describe the real object once, in millimetr
 
 - Origin on the floor under the middle, x right, y away from the viewer, z up. Millimetres.
 - Define `model()`, which calls one function per group of parts.
-- `lod` is the current level, 0 to 3. Use it to drop or simplify parts.
-- Each closed piece goes in `with part('name', upto):`. `upto` is the last level that keeps it (0 to 3, default 3). Number repeated parts: `foot0`, `foot1`.
+- `lod` is the current level, 0 to 3. Use it to simplify parts, not to drop them.
+- Each closed piece goes in `with part('name', upto):`. `upto` is the last level that keeps it (default 3). Whatever you give, every piece stays until level 2. Number repeated parts: `foot0`, `foot1`.
 - The second argument of a builder is the finish. It must have a function of the same name in `paint.py`.
 
 ## Placing things
@@ -27,7 +27,7 @@ One file builds all four levels. You describe the real object once, in millimetr
 | `poly(name, finish, points, flat_places, holes)` | a flat face with holes |
 | `tray(name, loop, frame, z0, z1)` | a pressed tray with rim, wall and floor |
 | `cushion(name, loop, frame, z0, rise, roll, shape)` | padding: rolls up from the edge, then `shape(x, y, gap)` adds crown, hollows and creases |
-| `screw(name, frame, r, h)` | pan head with a real cross recess |
+| `screw(name, frame, r, h)` | pan head, its cross recess painted with depth |
 | `bolt(name, frame, across_flats, h)`, `rivet(name, frame, r, h)` | hex bolt with washer, rivet |
 
 Loops: `rr(w, h, r)` and `ring(w, h, r)` are rounded rectangles, `circle(r, x, y, n)`, `rounded(points, radii)` rounds any polygon, `inset(loop, d)` moves one inward.
@@ -56,4 +56,5 @@ Read `kit/kit.py` for all arguments. It is short.
 - Let parts touch or overlap by about half a millimetre. Two faces must never share a plane, they flicker.
 - Give every visible edge a radius. Light catches it, and it is what makes metal look like metal.
 - Put weave, grain, tread and stitching in the relief of `paint.py`, not in triangles.
-- Look at level 3 as well. It should keep the outline and nothing else.
+- Look at every level. Levels 1 and 2 show every piece, level 3 every shape you can still make out.
+- A far level borrows the paint of the near one, so a face keeps its name and its corners on every level. Round a loop with fewer points instead of swapping it for a plain box. `shape` prints two warnings: `BORROWED PLACE` lists far faces that the near level does not have, `OTHER CUTS` lists strips cut in other places. Both can end up wearing the wrong side's paint, so look at those parts.

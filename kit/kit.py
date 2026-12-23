@@ -7,17 +7,18 @@ from pathlib import Path
 from mathutils.geometry import tessellate_polygon
 D=Path('.').resolve();CFG=json.loads((D/'model.json').read_text(encoding='utf8'));SCALE=float(os.environ.get('REMASTER_SCALE',1));SHEETS={k:int(v*SCALE) for k,v in CFG['sheets'].items()};M0=next(iter(SHEETS));TOL=tuple(CFG.get('tolerance',(.3,1.1,3.2,8.)))
 A=lambda *q:np.array(q,float);unit=lambda a:a/max(1e-9,np.linalg.norm(a))
-LATER=set() # parts that reuse the texture place of an earlier one
+STAMPS=[] # small fasteners: painted flat on what they sit on, for the farthest level that no longer builds them
+LATER={} # parts that reuse the texture place of an earlier one
 def start(l):
  global lod,V,F,U,S,isl,parts,cur
- LATER.clear()
+ LATER.clear();STAMPS.clear()
  lod=l;V=[];F=[];U=[];S=[];isl={};parts=[];cur=None
 @contextmanager
 def part(name,upto=3,orient=True,share=None,face=None):
- """One closed piece. Its corners are joined and its faces turned outward when it ends (flat pieces turn toward `face`). upto is the last level that keeps it."""
+ """One closed piece. Its corners are joined and its faces turned outward when it ends (flat pieces turn toward `face`). upto is the last level that keeps it, but every piece stays at least until the second far level: only simpler, never gone."""
  global cur
  if share is None and CFG.get('share'):share=next((q for q in CFG['share'] if name.startswith(q)),None)
- cur=dict(name=name,on=lod<=upto,v=[],f=[],share=share or name,face=face);yield
+ cur=dict(name=name,on=lod<=max(upto,CFG.get('keep',2)),v=[],f=[],share=share or name,face=face);yield
  if cur['on'] and cur['f']:close_part(orient)
  cur=None
 def close_part(orient):
@@ -54,7 +55,7 @@ def close_part(orient):
 def island(name,w,h,kind,grain,dens,mat):
  key=cur['share']+'/'+name
  if key in isl:
-  assert cur['share']!=cur['name'] and isl[key]['part']!=cur['name'],key;LATER.add(cur['name']);return key
+  assert cur['share']!=cur['name'] and isl[key]['part']!=cur['name'],key;LATER[cur['name']]=cur['share'];return key
  dens*={'dark':.62,**CFG.get('density',{})}.get(kind,1)
  isl[key]=dict(w=float(w),h=float(h),kind=kind,grain=grain,dens=dens,mat=mat,part=cur['name']);return key
 def add(P,faces,uv,key):
@@ -100,6 +101,7 @@ def poly(name,kind,P,uv,holes=(),mat=M0,grain='u',dens=1.):
  """A flat face with holes. P is a loop of points (already thinned), uv their flat places in millimetres."""
  L=[np.asarray(P,float)]+[np.asarray(h,float) for h,_ in holes];T=[np.asarray(uv,float)]+[np.asarray(t,float) for _,t in holes];lo=T[0].min(0);hi=T[0].max(0)
  key=island(name,*(hi-lo),kind,grain,dens,mat);from mathutils import Vector
+ if len(T)>1 and 'holes' not in isl[key]:isl[key]['holes']=[(t-lo).round(3).tolist() for t in T[1:]] # far levels close them: the painter shows them as dark openings
  tri=tessellate_polygon([[Vector((*t,0)) for t in q] for q in T]);W_=np.concatenate(T);cr=lambda t:(W_[t[1]]-W_[t[0]])[0]*(W_[t[2]]-W_[t[0]])[1]-(W_[t[1]]-W_[t[0]])[1]*(W_[t[2]]-W_[t[0]])[0];tri=[t if cr(t)>=0 else t[::-1] for t in map(tuple,tri)];add(np.concatenate(L),tri,np.concatenate(T)-lo,key)
 def ring(w,h,r,n=8):
  """Rounded rectangle, closed (last point repeats the first), starting at its first corner."""
@@ -162,13 +164,19 @@ def plate(name,kind,L,t,fr,b=.6,holes=(),grain='u',tol=1.,dens=1.,mat=M0,under=N
   h=np.asarray(h,float);_,k=sheet(f'{name}_h{i}',kind,np.array([fr(h[:,0],h[:,1],0),fr(h[:,0],h[:,1],t)]),mat,tol,'u',dens,(2,5));H.append((h,k))
  for m,z in(('low',0),('top',t)):poly(f'{name}_{m}',under if under and m=='low' else kind,fr(I[c[:-1],0],I[c[:-1],1],z),I[c[:-1]],[(fr(h[k[:-1],0],h[k[:-1],1],z),h[k[:-1]]) for h,k in H],mat,grain,dens)
 def circle(r,x=0,y=0,n=24):t=np.linspace(0,2*pi,n+1);return np.stack([x+r*np.cos(t),y+r*np.sin(t)],1)
+def stamp_(name,fr,r,kind,cross=False):
+ if not lod:STAMPS.append(dict(name=name,o=fr(0,0,0).tolist(),z=unit(fr(0,0,1)-fr(0,0,0)).tolist(),x=unit(fr(1,0,0)-fr(0,0,0)).tolist(),r=float(r),kind=kind,cross=cross))
 def screw(name,fr,r,h,kind='zinc'):
- """Pan head with a real cross recess."""
- with part(name,0):
-  n=12;t=np.linspace(0,2*pi,n+1);q=[(r,-.3),(r,h*.45),(r*.74,h)];P=np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in q]);sheet('head',kind,P,grain='u',tol=.4)
-  c,s=t[:-1],None;a,b=r*.13,r*.52;x=np.array([(b,-a),(b,a),(a,a),(a,b),(-a,b),(-a,a),(-b,a),(-b,-a),(-a,-a),(-a,-b),(a,-b),(a,-a)]);d=h*.62;o=np.stack([r*.74*np.cos(c),r*.74*np.sin(c)],1)
-  keep=thin(P.transpose(1,0,2),TOL[lod]*.4)[:-1];o=o[keep];poly('top',kind,fr(o[:,0],o[:,1],h),o,[(fr(x[:,0],x[:,1],h),x)]);y=np.vstack([x,x[:1]]);z=y*.72;sheet('cross','dark',np.array([fr(y[:,0],y[:,1],h),fr(z[:,0],z[:,1],h-d)]),tol=.01);poly('pit','dark',fr(x[:,0]*.72,x[:,1]*.72,h-d),x*.72)
+ """Pan head, twelve sides near by, six and four farther away. The cross recess is painted with depth: at this size it costs more triangles than the whole head."""
+ stamp_(name,fr,r,kind,True)
+ if lod>1:
+  with part(name,2,face=fr.z):o=circle(r*.95,n=6)[:-1];poly('top',kind,fr(o[:,0],o[:,1],h*.8),o*.84,dens=1.5)
+  return
+ with part(name,2):
+  t=np.linspace(0,2*pi,13);k=(1,2,3)[min(lod,2)];P=np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in((r,-.3),(r*.8,h))]);sheet('head',kind,P[:,::k],grain='u',tol=.001,least=(2,13//k+(k<2)*0),even=True)
+  o=np.stack([r*.8*np.cos(t[:-1:k]),r*.8*np.sin(t[:-1:k])],1);poly('top',kind,fr(o[:,0],o[:,1],h),o,dens=1.5)
 def bolt(name,fr,af=13.,h=5.5,washer=True,kind='zinc',upto=1):
+ stamp_(name,fr,af/2,kind)
  with part(name,upto):
   R=af/2/cos(pi/6);w=1.6 if washer else 0
   if washer:turn('w',kind,[(0,-.4),(af*.72,-.4),(af*.72,w-.3),(af*.68,w),(0,w)],fr,24)
@@ -176,7 +184,11 @@ def bolt(name,fr,af=13.,h=5.5,washer=True,kind='zinc',upto=1):
   t=np.linspace(0,2*pi,7);q=[(R,w-.2),(R,w+h*.82)];sheet('side',kind,np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in q]),grain='u',tol=.01);t=np.linspace(0,2*pi,13);i=lambda a:np.minimum(a,af/2/np.maximum(.5,np.cos((t+pi/6)%(pi/3)-pi/6)))
   rr=[R/np.maximum(1,1)*cos(pi/6)/np.cos((t)%(pi/3)-pi/6),np.full(13,af*.46)];sheet('cham',kind,np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in zip(rr,(w+h*.82,w+h))]),grain='u',tol=.01,even=True);sheet('crown',kind,np.array([fr(a*np.cos(t),a*np.sin(t),w+h+z) for a,z in((af*.46,0),(0,.0))]),grain='round',tol=.01,flat=np.array([np.stack([a*np.cos(t),a*np.sin(t)],1) for a in(af*.46,0)]))
 def rivet(name,fr,r,h,kind='enamel',upto=0):
- with part(name,upto):t=np.linspace(0,pi/2,6);turn('r',kind,[(r,-.3)]+[(r*cos(a),h*sin(a)) for a in t],fr,16,tol=1)
+ stamp_(name,fr,r,kind)
+ if lod>1:
+  with part(name,upto,face=fr.z):q=circle(r,n=4)[:-1];poly('r_flat',kind,fr(q[:,0],q[:,1],h*.8),q)
+  return
+ with part(name,upto):t=np.linspace(0,pi/2,(4,3)[lod]);turn('r',kind,[(r,-.3)]+[(r*cos(a),h*sin(a)) for a in t],fr,16,tol=1)
 def corners(L,least=40.):
  "Columns in the middle of every real corner of a closed loop: where a strip around it is best cut."
  q=np.asarray(L)[:-1];a=q-np.roll(q,1,0);b=np.roll(q,-1,0)-q;t=np.degrees(np.arctan2(a[:,0]*b[:,1]-a[:,1]*b[:,0],(a*b).sum(1)));w=np.linalg.norm(b,axis=1);o=[];i=0
@@ -243,7 +255,7 @@ def pack(size=SHEETS,gap=7):
    else:hi=m
   for k,x,y,t in good:out[k]=dict(isl[k],x=x,y=y,turned=bool(t),s=lo*isl[k]['dens'],N=N)
   print('SHEET',mat,'%.2f pixels per mm'%lo,len(good),'islands')
- (D/'art/islands.json').write_text(json.dumps(out,indent=0));return out
+ (D/'art/islands.json').write_text(json.dumps(out,indent=0));(D/'art/stamps.json').write_text(json.dumps(STAMPS));return out
 def stand_in(k,table):
  "A piece only the far levels have wears a patch of its own part in its own finish, else the shape's named stand-in, else the largest piece of that finish."
  me=isl.get(k,{});ok=[(q,v) for q,v in table.items() if v['mat']==me.get('mat',v['mat'])];size=lambda e:min(e[1]['w'],e[1]['h']);one=lambda l:max(l,key=size)[1]
@@ -256,6 +268,7 @@ def places(table):
  for uv,k in zip(U,S):
   t=table.get(k)
   if t is None:t=stand_in(k,table);uv=[(t['w']*.1+min(a,t['w']*.8),t['h']*.1+min(b,t['h']*.8)) for a,b in uv]
+  elif lod and (isl[k]['w']>t['w'] or isl[k]['h']>t['h']):fx,fy=min(1.,t['w']/isl[k]['w']),min(1.,t['h']/isl[k]['h']);uv=[(a*fx,b*fy) for a,b in uv] # a far piece larger than the near one is fitted into its place, never onto the neighbour's
   for a,b in uv:
    if t['turned']:a,b=b,a
    o.append(((t['x']+a*t['s'])/t['N'],1-(t['y']+b*t['s'])/t['N']))

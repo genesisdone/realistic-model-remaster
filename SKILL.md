@@ -35,8 +35,9 @@ One prop at a time. Do not start the next before this one is finished and shown.
 4. **Shape.** Write `shape.py` following [guide/shape.md](guide/shape.md). `python remaster.py shape NAME` takes seconds. Open the grey picture, compare it with the photos, fix, repeat. Do not paint a shape that is still wrong.
 5. **Finish.** Write `paint.py` following [guide/paint.md](guide/paint.md). `python remaster.py build NAME --draft` while trying things, without `--draft` for the real one.
 6. **Check.** `build` runs the checks. Fix every FAIL in the model. Never loosen a limit or list an exception without a reason taken from a photo. See [guide/checks.md](guide/checks.md).
-7. **Look.** Open every picture in `proof/`, and `python remaster.py compare NAME` for old beside new. Say in one line which looks cheaper, your model or the photo, and why. If the answer is your model, keep working. Passing checks does not mean it looks good.
+7. **Look.** Open every picture in `proof/`, look at all four levels side by side, and `python remaster.py compare NAME` for old beside new. Say in one line which looks cheaper, your model or the photo, and why. If the answer is your model, keep working. Passing checks does not mean it looks good.
 8. **Show** the user the comparison, the triangle counts and anything you could not verify. Do not call it approved: that is their word to say.
+9. **Finish.** When the user is happy: `python remaster.py finish NAME`. It runs every check once more and only then deletes the build's leftovers, often several hundred MB. Sources, game files, textures and the original stay. A later change needs `build` again.
 
 ## Rules that decide whether it looks real
 
@@ -47,19 +48,22 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - **Round things are round**, soft things are soft. A cushion rises, sags and creases.
 - **Words, numbers and symbols can be read.** Take symbols from published artwork or a photo. Never invent or generate one.
 - **Stickers and print lie flat.** Raised marks stand clear of the surface all round.
-- **Sockets are real holes** with the real outline and depth. Plugs go in. Moving parts clear their casing.
+- **Sockets are real holes** with the real outline and depth. Moving parts clear their casing.
+- **Cables really plug in.** They reach into the socket, come out straight before they bend, and leave no dark ring round the mouth.
+- **Print has a reason.** Every word, number and label is there because the real thing has it in that spot. It never lies under a screw, lamp or handle unless a photo shows exactly that.
 - **What was lit stays lit.** Animate a light only as the real one behaves in that state.
-- **A prop used in several places stays neutral:** no room name, person's name or damage you would recognise twice.
+- **A prop used in several places stays neutral:** no room name, person's name, sticker or damage you would recognise twice.
 - **The back and underside are modeled.**
+- **Every piece at every level.** LOD0 is what a player stands next to: complete up close, and still cheap enough for a game. LOD1 and LOD2 keep every piece LOD0 has, screws, feet, lamps and clips included, only simpler. LOD3 keeps every shape you can still make out. Save triangles by simplifying, never by leaving something out. Details under about 3 mm are painted with depth from the start.
 - **Triangles follow what the object is.** These are ceilings, not targets:
 
 | class | what | LOD0 | LOD1 | LOD2 | LOD3 |
 |---|---|---|---|---|---|
 | `sheet` | one flat thing: pad, paper, sign, tray | 500 | 160 | 50 | 12 |
-| `simple` | a few parts, nothing working inside: switch, bin, box | 2,500 | 800 | 250 | 80 |
-| `furniture` | cabinet, chair, cart, fitting | 15,000 | 5,000 | 1,400 | 400 |
-| `device` | many controls, ports or moving parts | 30,000 | 10,000 | 2,600 | 800 |
-| `complex` | several devices in one, needs `budget_why` | 60,000 | 24,000 | 7,500 | 2,200 |
+| `simple` | a few parts, nothing working inside: switch, bin, box | 1,500 | 800 | 350 | 120 |
+| `furniture` | cabinet, chair, cart, fitting | 8,000 | 4,000 | 1,600 | 500 |
+| `device` | many controls, ports or moving parts | 12,000 | 5,000 | 2,200 | 700 |
+| `complex` | several devices in one, needs `budget_why` | 35,000 | 15,000 | 6,000 | 2,000 |
 
 - **A new version never loses to an earlier one.** Put them side by side and list what the older one does better before you start.
 

@@ -78,15 +78,56 @@ def cracks(p,cx,cy,rad,seed):
  g=np.random.default_rng(seed);m=int(p.shape[0]*p.shape[1]/(p.s*6.)**2);a=np.full(p.shape,255,'uint8');a[g.integers(0,p.shape[0],m),g.integers(0,p.shape[1],m)]=0;_,l=cv.distanceTransformWithLabels(a,cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL)
  yy,xx=np.mgrid[0:p.shape[0],0:p.shape[1]].astype('f');l=cv.remap(l.astype('f'),xx+w*p.s*.9,yy+w2*p.s*.9,cv.INTER_NEAREST);e=((l!=np.roll(l,1,0))|(l!=np.roll(l,1,1))).astype('f');hair=cv.GaussianBlur(e,(0,0),.55)*1.5*step(n(p.S('SurfaceImperfections008',k=14,i=seed+2))+2.2*f,.9,1.9)
  cut=sat(np.maximum(flake,.75*hair*step(f,.18,.5)));lip=sat(cv.GaussianBlur(cut,(0,0),2.)*1.7-cut);return cut,lip
+def carry_on(on,isles,*L):
+ """Far levels have fewer corners, so they reach past what the near level shows. Every unpainted point takes the paint of
+ the nearest painted one, from its own island first."""
+ on=np.asarray(on)>.5
+ if not on.any():return L
+ L=[None if a is None else a.copy() for a in L];have=on.copy()
+ def fill(b,src,to):
+  _,l=cv.distanceTransformWithLabels(np.uint8(~src),cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL);w=np.zeros(l.max()+1,'i8');w[l[src]]=np.flatnonzero(src);k=w[l[to]]
+  for a in L:
+   if a is not None:v=a[b];v[to]=v.reshape((-1,)+v.shape[2:])[k]
+ for t in isles:
+  w,h=(t['h'],t['w']) if t['turned'] else (t['w'],t['h']);b=np.s_[max(0,int(t['y'])):int(np.ceil(t['y']+h*t['s'])),max(0,int(t['x'])):int(np.ceil(t['x']+w*t['s']))];q=on[b]
+  if q.any() and not q.all():fill(b,q,~q);have[b]=1
+ if not have.all():fill(np.s_[:,:],have.copy(),~have)
+ return L
+FAST={'zinc':(150,148,140),'steel':(150,149,144),'nickel':(158,155,147),'chrome':(170,170,168),'black':(52,52,50),'dark':(52,52,50),'brass':(150,124,78)}
+key_top=lambda p:p.key.endswith('/top')
+def far_marks(p,t,near,marks,c,r,m,h,s,ao):
+ """What only far levels show: closed openings stay dark openings, fasteners that are no longer built stay visible as flat heads."""
+ far=p.on&~near
+ if t.get('holes') and far.any():
+  k=np.zeros(p.shape,'u1');o=np.array([t['x'],t['y']],float)
+  for q in t['holes']:
+   a=np.array(q,float)*t['s'];a=a[:,::-1] if t['turned'] else a;cv.fillPoly(k,[np.int32(np.round((a+o-np.array([p.x0,p.y0]))*16))],1,shift=4)
+  k=(k>0)&far;c[k]=(20,19,18);r[k]=.85;m[k]=0;h[k]=.34;s[k]=0;ao[k]=1
+ if not p.on.any():return
+ lo,hi=p.P[p.on].min(0)-1,p.P[p.on].max(0)+1
+ for q in marks:
+  o=np.array(q['o'],'f')
+  mine=t['part']==q['name']
+  if mine and not(q['cross'] and key_top(p)) or (o<lo-q['r']).any() or (o>hi+q['r']).any():continue
+  d=p.P-o;z,x=np.array(q['z'],'f'),np.array(q['x'],'f');e=d@z;R=np.linalg.norm(d-e[...,None]*z,axis=2)/q['r'];k=p.on&(mine|(np.abs(e)<.7))&(R<1)&(p.N@z>.7)
+  if not k.any():continue
+  b=np.array(FAST.get(q['kind']) or c[k].mean(0)*.9,'f');v=c.copy()
+  if not mine:v[k]=b*(1.08-.5*step(R,.70,1.))[k][:,None]
+  if q['cross']:u=np.abs(d@x)/q['r'];w=np.abs(d@np.cross(z,x))/q['r'];g=k&(np.minimum(u,w)<.13)&(np.maximum(u,w)<.52);v[g]=(24,23,21);h[g]=.22
+  c[k]=v[k]
+  if mine:continue
+  r[k]=.42;m[k]=.6 if q['kind'] in FAST and q['kind'] not in('black','dark') else 0;ao[k]=1
 def sheet(name,wears,own):
- maps={k:np.load(D/f'art/{name}_{k}.npy') for k in('place','dir','ao','on')};N=maps['ao'].shape[0]
+ maps={k:np.load(D/f'art/{name}_{k}.npy') for k in('place','dir','ao','on')};near=np.load(D/f'art/{name}_near.npy') if (D/f'art/{name}_near.npy').exists() else maps['on'];marks=json.loads((D/'art/stamps.json').read_text()) if (D/'art/stamps.json').exists() else [];N=maps['ao'].shape[0]
  for wear in wears:
   clear=np.ones((N,N),'f') if name in CFG.get('clear',()) else None;glow=np.zeros((N,N,3),'f') if name in CFG.get('glow',{}) else None;c=np.full((N,N,3),70,'f');r=np.full((N,N),.6,'f');m=np.zeros((N,N),'f');h=np.full((N,N),.5,'f');s=np.zeros((N,N,2),'f');ao=np.ones((N,N),'f')
   for key,t in I.items():
    if t['mat']!=name:continue
    p=Piece(key,t,maps);q=own[t['kind']](p,wear);deep=.45+.55*sat(p.ao*1.25);c[p.box]=q[0]*deep[...,None];r[p.box],m[p.box],h[p.box],s[p.box]=q[1],q[2],q[3],q[4];ao[p.box]=sat(p.ao)
+   far_marks(p,t,near[p.box],marks,c[p.box],r[p.box],m[p.box],h[p.box],s[p.box],ao[p.box])
    if clear is not None and len(q)>5 and q[5] is not None:clear[p.box]=sat(q[5])
    if glow is not None and len(q)>6:glow[p.box]=np.clip(q[6],0,255)
+  c,r,m,h,s,ao,clear,glow=carry_on(maps['on'],[t for t in I.values() if t['mat']==name],c,r,m,h,s,ao,clear,glow)
   write_set(D if wear else D/'Clean',name,np.clip(c,0,255),np.clip(r,.16,.97),sat(m),sat(h),ao,7.,slope=s);see_through(D if wear else D/'Clean',name,clear);lit(D if wear else D/'Clean',name,glow);print('painted',name,'worn' if wear else 'clean',flush=True)
 def see_through(root,name,clear):
  "Clear plastic, glass and water: how solid each point is goes into the fourth channel of the color picture."
