@@ -34,7 +34,7 @@ One prop at a time. Do not start the next before this one is finished and shown.
 3. **Plan.** Fill in `plan.json` following [guide/plan.md](guide/plan.md). `python remaster.py plan NAME` must say FULL. The check sees gaps, not lies: what you write has to be true.
 4. **Shape.** Write `shape.py` following [guide/shape.md](guide/shape.md). `python remaster.py shape NAME` takes seconds. Open the grey picture, compare it with the photos, fix, repeat. Do not paint a shape that is still wrong.
 5. **Finish.** Write `paint.py` following [guide/paint.md](guide/paint.md). `python remaster.py build NAME --draft` while trying things, without `--draft` for the real one.
-6. **Check.** `build` runs the checks. Fix every FAIL in the model. Never loosen a limit or list an exception without a reason taken from a photo. See [guide/checks.md](guide/checks.md).
+6. **Check.** `build` runs the checks. Fix every FAIL in the model, and every `WRONG` line `shape` prints. Never loosen a limit or list an exception without a reason taken from a photo. See [guide/checks.md](guide/checks.md).
 7. **Look.** Open every picture in `proof/`, look at all four levels side by side, and `python remaster.py compare NAME` for old beside new. Say in one line which looks cheaper, your model or the photo, and why. If the answer is your model, keep working. Passing checks does not mean it looks good.
 8. **Show** the user the comparison, the triangle counts and anything you could not verify. Do not call it approved: that is their word to say.
 9. **Finish.** When the user is happy: `python remaster.py finish NAME`. It runs every check once more and only then deletes the build's leftovers, often several hundred MB. Sources, game files, textures and the original stay. A later change needs `build` again.
@@ -46,15 +46,15 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - **Nothing looks new** unless the user asks for it. At least three kinds of wear per material, each where use causes it: fingers on handles, rust where water stands, scuffs near the floor, dust in seams. Dirt has a cause and an edge. An even layer over everything is wrong.
 - **Wear never hides the object.** At normal distance you see the material first and its age second.
 - **Round things are round**, soft things are soft. A cushion rises, sags and creases.
-- **Words, numbers and symbols can be read.** Take symbols from published artwork or a photo. Never invent or generate one.
+- **Words, numbers and symbols can be read**, worn ones too, and agree with each other: no second decimal on a scale that counts whole grams. Take symbols from published artwork or a photo. Never invent or generate one.
 - **Stickers and print lie flat.** Raised marks stand clear of the surface all round.
 - **Sockets are real holes** with the real outline and depth. Moving parts clear their casing.
 - **Cables really plug in.** They reach into the socket, come out straight before they bend, and leave no dark ring round the mouth.
 - **Print has a reason.** Every word, number and label is there because the real thing has it in that spot. It never lies under a screw, lamp or handle unless a photo shows exactly that.
 - **What was lit stays lit.** Animate a light only as the real one behaves in that state.
 - **A prop used in several places stays neutral:** no room name, person's name, sticker or damage you would recognise twice.
-- **The back and underside are modeled.**
-- **Every piece at every level.** LOD0 is what a player stands next to: complete up close, and still cheap enough for a game. LOD1 and LOD2 keep every piece LOD0 has, screws, feet, lamps and clips included, only simpler. LOD3 keeps every shape you can still make out. Save triangles by simplifying, never by leaving something out. Details under about 3 mm are painted with depth from the start.
+- **The back and underside are modeled.** The real front faces the front camera.
+- **Every piece at every level.** LOD0 is what a player stands next to: complete up close, and still cheap enough for a game. LOD1 and LOD2 keep every piece LOD0 has, screws, feet, lamps and clips included, only simpler. LOD3 keeps every shape you can still make out. Save triangles by simplifying, never by leaving something out. Details under about 3 mm are painted with depth from the start. Every level is built from the same outline and only thinned, otherwise the far ones wear the wrong paint ([guide/shape.md](guide/shape.md), Far levels).
 - **Triangles follow what the object is.** These are ceilings, not targets:
 
 | class | what | LOD0 | LOD1 | LOD2 | LOD3 |

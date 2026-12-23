@@ -1,1 +1,64 @@
-{}
+{
+ "plugged": [
+  {
+   "name": "hose in the crimp above the valve",
+   "mouth": [-0.038, 0.0, 0.5676],
+   "out": [0, 0, 1],
+   "radius": 0.0095,
+   "deep": 0.013
+  },
+  {
+   "name": "hose in the crimp above the horn",
+   "mouth": [-0.1674, 0.0, 0.447],
+   "out": [0, 0, 1],
+   "radius": 0.0095,
+   "deep": 0.016
+  }
+ ],
+ "prints": [
+  {
+   "name": "instructions",
+   "at": [0.0, -0.11, 0.225],
+   "normal": [0, -1, 0],
+   "up": [0, 0, 1],
+   "size": [0.012, 0.17],
+   "why": "operating steps every extinguisher must carry, ext-front; the old model's own label"
+  },
+  {
+   "name": "maker's mark",
+   "at": [0.0, -0.11, 0.064],
+   "normal": [0, -1, 0],
+   "up": [0, 0, 1],
+   "size": [0.012, 0.04],
+   "why": "diamond maker's sticker on ext-front"
+  },
+  {
+   "name": "disc rating",
+   "at": [0.0, -0.0207, 0.516],
+   "normal": [0, -1, 0],
+   "up": [0, 0, 1],
+   "size": [0.011, 0.011],
+   "why": "AX 3000 PSI stamped in the burst disc nut on ext-front"
+  }
+ ],
+ "facets": [
+  {
+   "at": [-0.038, 0.529, 0.0],
+   "within": 0.017,
+   "photo": "ext-front",
+   "why": "hex swivel nut"
+  },
+  {
+   "at": [-0.133, 0.348, 0.016],
+   "within": 0.012,
+   "photo": "ext-used",
+   "why": "hex bolt through the clip"
+  },
+  {
+   "at": [-0.133, 0.348, -0.016],
+   "within": 0.012,
+   "photo": "ext-used",
+   "why": "hex nut on the clip bolt"
+  }
+ ]
+}

@@ -1,92 +1,89 @@
-"""Carbon dioxide extinguisher. Millimetres, foot at z 0, bottle on the z axis, label toward -y, levers to +x, horn at -x, as on the old model.
-Valve, levers, ring pin, hose, clip and label follow the photographed Amerex 330; the stout bottle, broad collar and flat fanned horn are the old model's."""
+"""Carbon dioxide extinguisher. Millimetres, foot at z 0, bottle on the z axis, label toward -y, levers to +x, horn at -x, as on the original.
+Bottle with dome and neck, chromed valve, blackened lever, ring pin, crimped hose, steel clip and label follow the photographed Amerex 330 (ext-front, ext-used); the flared horn on its left side is the old model's."""
 exec(compile((K/'steel_file.py').read_text(encoding='utf8'),'steel_file.py','exec'))
-M0='Body';PIECE=1200;CH='chrome';RB='hose';HN='horn';RC=110.
+M0='Body';PIECE=1200;CH='chrome';RC=110.
 nn=lambda *v:v[min(lod,len(v)-1)]
-def flat(name,kind,fr,L,z=0,dens=1.,holes=()):q=np.asarray(L,float);poly(name,kind,fr(q[:,0],q[:,1],z),q,[(fr(np.asarray(h)[:,0],np.asarray(h)[:,1],z),np.asarray(h)) for h in holes],mat=M0,dens=dens)
-def tubesec(*a):q=ring(*a);return np.vstack([q[1:-1],q[1:2]])
-def disc(r,n):t=np.linspace(0,2*pi,n+1)+pi/n;return np.stack([r*np.cos(t),r*np.sin(t)],1)
-def bez(P,n):
+def rev(name,kind,prof,n,steps,fr=W,tol=1.,cols=None,dens=1.,start=0.,oval=None,must=()):
+ """Turned part with a fixed number of sides. Every level keeps every steps[lod]-th of them, so print and seams stay where they are. cols limits it to some of the sides."""
+ q0=np.array(prof,float);k=steps[lod];a,b=cols or (0,n);keep=np.arange(a,b+1,k);th=np.arange(a,b+1)*2*pi/n+start;d=np.diff(q0,axis=0);disc=np.abs(d[:,0])>np.abs(d[:,1])*1.2;i=0;m=0
+ while i<len(d):
+  j=i
+  while j<len(d) and disc[j]==disc[i]:j+=1
+  q=q0[i:j+1];s=np.array([oval(z) if oval else (1.,1.,0.) for _,z in q]);x=q[:,:1]*np.cos(th)*s[:,:1]+s[:,2:];y=q[:,:1]*np.sin(th)*s[:,1:2];P=fr(x,y,q[:,1:2]);r=thin(P,TOL[lod]*tol);r=np.unique(np.r_[r,[v-i for v in must if i<=v<=j]]).astype(int)
+  if disc[i]:X,Y=x-x.min(),y-y.min()
+  else:X=np.repeat(((th-th[0])*(q[:,0]*s[:,:2].mean(1)).mean())[None],len(q),0);Y=np.repeat(np.concatenate([[0],np.hypot(*np.diff(q,axis=0).T).cumsum()])[:,None],len(th),1)
+  key=island(f'{name}{m}',X.max(),Y.max(),kind,'round' if disc[i] else 'u',dens,M0);g=np.ix_(r,keep-a);T=np.stack([X[g],Y[g]],-1).reshape(-1,2);w=len(keep)
+  add(P[g].reshape(-1,3),[(u*w+v,u*w+v+1,u*w+w+v+1,u*w+w+v) for u in range(len(r)-1) for v in range(w-1)],T,key);i=j;m+=1
+ return th[keep-a]
+def lid_(name,kind,r,z,n,steps,fr=W,start=0.,dens=1.,oval=None):
+ "Flat end of a turned part."
+ t=(np.arange(0,n,steps[lod])*2*pi/n+start);s=oval(z) if oval else (1.,1.,0.);x,y=r*np.cos(t)*s[0]+s[2],r*np.sin(t)*s[1];poly(name,kind,fr(x,y,z),np.stack([x,y],1),dens=dens)
+def tube(name,kind,r,path,right,n,steps,caps=True,tol=1.,dens=1.):
+ "Round section along a path that is thinned for the level."
+ P=np.asarray(path,float);P=P[thin(P[:,None],TOL[lod]*tol)] if len(P)>2 else P;t=np.arange(0,n+1,steps[lod])*2*pi/n;s=np.stack([r*np.cos(t),r*np.sin(t)],1);along(name,kind,s,P,right,caps=caps,tol=.001,least=(len(P),len(s)),dens=dens)
+def smooth(P,n):
  P=np.array(P,float);out=[]
  for i in range(len(P)-1):
   a,b,c,d=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
   for t in np.linspace(0,1,n+1)[:-1]:out.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3))
  return np.array(out+[P[-1]])
-SHO=[(RC-(RC-34)*(1-cos(a)**.8),398+76*sin(a)**.9) for a in np.linspace(0,pi/2,10)] # broad shoulder
-def bottle():
- sh=SHO if lod<1 else [SHO[i] for i in ((0,2,4,6,9) if lod<2 else (0,4,9))]
- foot=[(0,12),(58,10),(74,1.6),(79,0),(86,1.2),(100,9),(107.5,18),(RC,30)] if lod<1 else [(0,10),(74,0),(86,1),(104,12),(RC,30)] if lod<2 else [(0,0),(96,0),(RC,24)]
- with part('bottle'):turn('c','red',foot+sh,W,nn(48,24,14,8),tol=.4,start=pi/nn(48,24,14,8) if lod>1 else 0.)
- with part('collar'):turn('k',CH,[(39,470),(39,472.6),(40,473.6),(40,488),(38.6,490),(27,491.6),(24,492.6),(21.4,492.6)] if lod<1 else [(40,466),(40,489),(21,492.6)] if lod<2 else [(40,464),(40,490),(0,491)],W,nn(32,20,10,6),tol=.5)
- with part('band',2):turn('b','redband',[(RC-.2,373),(RC+1.5,373),(RC+1.5,397),(RC-.2,397)],W,nn(48,24,14),tol=.4,start=pi/14 if lod>1 else 0.)
- z=385.;C=A(-168,0,z);r=18.2;a=np.radians(np.linspace(-48,-312,nn(16,7)+1)) if lod<2 else None
- if lod<2:
-  y0=r*sin(np.radians(48));x0=-168+r*cos(np.radians(48));P=[(-108.,-y0,z),(x0+3,-y0,z)]+[tuple(C+A(r*cos(t),r*sin(t),0)) for t in a]+[(x0+3,y0,z),(-108.,y0,z)]
-  with part('clip',1,orient=False):along('c','redband',box(1.5,24),P,(0,1,0) if 0 else [np.cross((0,0,1),unit(np.array(P[min(i+1,len(P)-1)])-np.array(P[max(i-1,0)]))) for i in range(len(P))],caps=False,tol=.3,least=(5,5))
-  if lod<1:bolt('clip_bolt',Fr((-133,-y0-.7,z),(1,0,0),(0,0,1)),11.1,4.2,True,'zinc',0);bolt('clip_nut',Fr((-133,y0+.7,z),(-1,0,0),(0,0,1)),11.1,5.2,False,'zinc',0)
-def valve():
- H=Fr((0,0,0),(1,0,0),(0,0,1)) # c toward the viewer
- if lod<3:
-  with part('valve',2):turn('v',CH,[(22,489),(22,500),(20.4,502),(16.6,503.4),(16.6,517)] if lod<1 else [(22,489),(22,501),(16.6,504),(16.6,517)] if lod<2 else [(20,488),(20,517)],W,nn(6 if 0 else 24,12,7),tol=.6)
- L=rounded([(-19,514),(20,514),(27,522),(27,545),(-15,547.5),(-21,540)],[3,3,3,2,3,3],nn(3,1,0)) if lod<2 else np.array([(-19,512 if lod<3 else 487),(24,512 if lod<3 else 487),(27,547),(-20,547),(-19,512 if lod<3 else 487)],float)
- with part('head',3):plate('h',CH,L,28,H.at(0,0,-14),1. if lod<2 else 0,tol=.5)
- if lod<2:
-  with part('disc',1):turn('d',CH,[(9.8,13),(9.8,20.),(8.8,21.4),(6.,21.4),(5.4,20.6),(0,20.6)] if lod<1 else [(9.8,13),(9.8,21.4),(0,21.4)],Fr((3,0,509),(1,0,0),(0,0,1)),16 if lod<1 else 8,tol=.5,dens=1.6)
-  P=arcs_([(-14,0,508),(-35,0,508),(-35,0,527)],10,nn(5,2))
-  with part('elbow',1):along('e',CH,disc(8.4,nn(14,8)),P,(0,1,0),caps=False,tol=.4,least=(3,nn(12,7)))
- # handle above, lever below, both folded from sheet
- ch=lambda w,h,t:np.array([(-w/2,0),(w/2,0),(w/2,-h),(w/2-t,-h),(w/2-t,-t),(-w/2+t,-t),(-w/2+t,-h),(-w/2,-h),(-w/2,0)],float)
- top=[(-19,0,549.4),(27,0,547.6),(96,0,549.6),(124,0,552.6),(133,0,556.6)];low=[(16,0,520.),(44,0,519.),(92,0,512.5),(106,0,508.),(112,0,502.5)]
- w=lambda i,q:q*np.array([(1.42,1.,.92,.86,.7)[i],1.])
- for nme,P,h in(('handle',top,8.),('lever',low,6.5)):
-  s=ch(20,h,1.7) if lod<2 else box(18,3.2,0,-1.6)
-  if lod>2:P=[P[0],P[-1]]
-  sc_=w if lod<3 else None
-  with part(nme):along('l',CH,s,P,(0,-1,0),caps=True,scale=sc_,tol=.2,least=(len(P),len(s)))
- if lod<1:
-  for s in(-1,1):rivet(f'pivot{s}',Fr((12,s*14.0,534),(1,0,0),(0,0,-s)),4.6,2.8,CH)
-  t=np.linspace(0,2*pi,25);c=A(38,-21.,524)
-  with part('pin_ring',0,orient=False):along('r','wire',disc(1.35,6),[c+A(14*cos(q+.5),1.2*sin(q),14*sin(q+.5)-10) for q in t],[A(0,1,0)]*25,caps=False,tol=.25,least=(18,7))
-  with part('pin',0):turn('p','wire',[(0,-22.5),(1.6,-22.),(2,-21),(2,17),(1.,19),(0,19)],Fr((38,0,527.5),(1,0,0),(0,0,1)),8,tol=.5)
-  q=[(44,-11.4,541),(44,-11.4,551.4),(44,11.4,551.4),(44,11.4,539.4),(46,2,515),(45,-14,512),(44,-17.,520),(44,-11.4,541)]
-  with part('seal',0,orient=False):along('s','seal',box(.7,2.2),bez(q,2),(1,0,0),caps=False,tol=.3,least=(10,5))
-  with part('flag',0):plate('f','sealflag',rr(9,15,1,2),1.,Fr((52.,-15.5,508),(1,-.25,0),(.1,0,1)),.2,dens=1.8)
-def arcs_(P,r,m):
+def bend(P,r,m):
  a,c,b=(np.array(p,float) for p in P);u,v=unit(a-c),unit(b-c);o=c+(u+v)*r;return np.array([a]+[o-v*r*cos(t)-u*r*sin(t) for t in np.linspace(0,pi/2,m+1)]+[b])
+S48=(1,2,3,6);S16=(1,2,2,4);S12=(1,2,2,3) # sides left out per level
+TOP=362.;DOME=[(RC*cos(a),TOP+104*sin(a)) for a in np.linspace(0,radians(73),13)]
+def bottle():
+ with part('bottle'):
+  F_=[(62,12),(74,2),(82,0)]+[(82+28*sin(a),28-28*cos(a)) for a in np.linspace(0,pi/2,6)[1:]]+[(RC,32)];lid_('under','red',62,12,48,S48,dens=.5);rev('foot','red',F_,48,S48,tol=1.2,dens=.8,must=(2,) if lod<3 else ())
+  rev('front','red',[(RC,32),(RC,TOP)],48,S48,cols=(30,42),dens=1.5);rev('wall','red',[(RC,32),(RC,TOP)],48,S48,cols=(42,78)) # label and maker's mark are stuck on 'front'
+  D_=DOME+[(28.6,464),(27,468),(27,487)];rev('dome','red',D_,48,S48,tol=nn(1.2,1.2,1.2,1.25))
+ with part('band'):
+  B_=[(RC-.3,336),(RC+1.4,336),(RC+1.4,360),(RC-.3,360)]
+  for i,q in enumerate((B_[:2],B_[1:3],B_[2:])):rev(f'b{i}','redband',q,48,S48,tol=.1) if lod<3 or i==1 else None
+ z=348.;r=18.2;y0=r*sin(radians(48));x0=-168+r*cos(radians(48));a=np.radians(np.linspace(-48,-312,17));C=[(-107.5,-y0),(x0+3,-y0)]+[(-168+r*cos(t),r*sin(t)) for t in a]+[(x0+3,y0),(-107.5,y0)];C=np.array(C);C=C[thin(C[:,None],TOL[lod]*nn(.7,.9,.9,1.1))]
+ n=len(C);R_=np.array([unit(np.append(C[min(i+1,n-1)]-C[max(i-1,0)],0)) for i in range(n)]);P=np.c_[C,np.full(n,z)]
+ with part('clip',orient=True):along('c','redband',np.array([(-.75,-12),(.75,-12),(.75,12),(-.75,12),(-.75,-12)]),P,np.cross(R_,(0,0,1)),tol=.001,least=(n,5))
+ bolt('clip_bolt',Fr((-133,-y0-.7,z),(1,0,0),(0,0,1)),11.1,4.2,False);bolt('clip_nut',Fr((-133,y0+.7,z),(-1,0,0),(0,0,1)),11.1,5.2,False)
+def chan(w,h,t):a=[(-w/2,-h),(-w/2,0),(w/2,0),(w/2,-h)];return np.array(a+([(w/2-t,-h),(w/2-t,-t),(-w/2+t,-t),(-w/2+t,-h)] if lod<2 else [])+a[:1],float) # outer faces first, so far levels without the hollow wear the same paint
+def pressed_lever(name,kind,Q,t):
+ "Folded steel lever: Q holds x, z of the top, width and depth of the sides at each place."
+ Q=np.array(Q,float);P=np.c_[Q[:,0],0*Q[:,0],Q[:,1]]
+ with part(name):along('l',kind,chan(1,1,.1),P,(0,1,0),scale=lambda i,s:chan(Q[i,2],Q[i,3],t),tol=nn(.5,.8,.9,1.5),least=(nn(4,4,4,3),9 if lod<2 else 5))
+def valve():
+ with part('valve'):rev('v',CH,[(27.6,486.4),(27.6,493),(26,495),(17.4,497.4),(17.4,510)],24,(1,2,3,4),tol=nn(.6,.7,.8,1.),start=radians(7.5));lid_('low',CH,27.6,486.4,24,(1,2,3,4),start=radians(7.5),dens=.8) if lod<3 else None;lid_('high',CH,17.4,510,24,(1,2,3,4),start=radians(7.5),dens=.3)
+ with part('block'):plate('h',CH,rounded([(-18,508.8),(18,508.8),(18,543),(-18,543)],[4]*4,nn(3,1,1,1)),26,Fr((0,13,0),(1,0,0),(0,0,1)),nn(1.,.8,0,0),tol=.4)
+ with part('disc'):F_=Fr((0,0,516),(1,0,0),(0,0,1));rev('d',CH,[(9.8,12.5),(9.8,19.4),(8.8,20.6)],16,S16,F_,tol=.7,start=pi/4);lid_('face',CH,8.8,20.6,16,S16,F_,start=pi/4,dens=1.8)
+ with part('elbow'):tube('e',CH,8.4,bend([(-15,0,514),(-38,0,514),(-38,0,526)],10,5),(0,1,0),12,S12,tol=.7)
+ pressed_lever('handle',CH,[(-22.5,543.5,26,7),(-20.5,548.8,29.6,14),(-15,551,29.8,19),(20,551.6,29.8,19),(42,553,28,15.5),(70,556,25,11.5),(104,560.4,22,9.),(126,563.6,18.6,6.5),(133,564.8,13,3.)],1.6)
+ pressed_lever('lever','oxide',[(12,537.5,21,17),(34,533.4,21,17),(48,529.8,21,15.4),(58,526.6,20.6,14.),(67,523.4,20.2,14.6),(76,519.8,19.8,12.2),(85,515.8,19.4,12.8),(94,511.4,19,10.2),(104,505.6,18,9.6),(115,497.8,15,6.),(121,492.4,11,2.6)],2.)
+ for s in(-1,1):
+  for i,x in enumerate((-13,11)):rivet(f'rivet{i}{s}',Fr((x,s*14.7,538),(1,0,0),(0,0,-s)),3.9,2.4,CH)
+ with part('pin',2):F_=Fr((31,0,541.5),(1,0,0),(0,0,1));rev('p','wire',[(2.1,-17),(2.1,19.5)],8,(1,2,2,2),F_);[lid_(f'e{i}','wire',2.1,z,8,(1,2,2,2),F_) for i,z in enumerate((-17,19.5))]
+ t=np.linspace(0,2*pi,25)[::nn(1,2,3,4)];c=A(31,-18.6,527.4)
+ with part('pin_ring',orient=True):
+  q=np.linspace(0,2*pi,(6,5,4,3)[lod]);P=np.array([[c+A((14.2+1.4*cos(b))*sin(a),1.4*sin(b)-1.2*cos(a)*0,(14.2+1.4*cos(b))*cos(a)) for a in t] for b in q]);sheet('r','wire',P,tol=.001,least=(len(q),len(t)),grain='u')
+ # pull seal: a yellow strap round handle and lever, its flag in front
+ L=[(48,-15.2,554.8),(48,15.2,554.8),(50,12,513.4),(50,-12,513.4)];P=np.array(L+L[:1]);Rm=lambda k:np.array([P[i%4]+k*A(0,np.sign(P[i%4][1])*.7,.7 if i%4<2 else -.7) for i in range(5)])
+ with part('seal',2,orient=True):sheet('s','seal',np.array([Rm(k)+A(d,0,0) for k,d in((0,-1.4),(1,-1.4),(1,1.4),(0,1.4),(0,-1.4))]),tol=.001,least=(5,5),grain='u',dens=1.2)
+ with part('flag',2):plate('f','seal',rr(9,15,1.4,nn(2,1,1,1)),1.,Fr((50.,-12.2,507.),(1,0,0),(0,0,1)),.2,dens=1.8)
+HOSE=smooth([(-38,0,552),(-38,0,575),(-44,0,594),(-58,0,607),(-80,0,611.4),(-108,0,602),(-132,0,574),(-150,0,528),(-162,0,480),(-166.6,0,452),(-167.4,0,428)],6)
 def hose():
- P=[(-35,0,556) if lod<2 else (-17,0,532),(-36,0,584),(-52,0,605),(-82,0,611.4),(-112,0,600),(-136,0,570),(-152,0,522),(-162,0,472),(-167,0,436),(-168,0,410)];Q=bez(P,3) if lod<1 else bez(P,1) if lod<2 else np.array([P[i] for i in ((0,1,3,5,7,9) if lod<3 else (0,3,6,9))],float)
- with part('hose',orient=True):along('h',RB,disc(9.5,nn(12,8,5,4)),Q,(0,1,0),caps=lod>1,tol=.45,least=(5 if lod<2 else len(Q),nn(11,7,5,4)))
- if lod<2:
-  E_=Fr((-35,0,0),(1,0,0),(0,1,0))
-  if lod<1:
-   t=np.linspace(0,2*pi,7);o=np.stack([13.9*np.cos(t),13.9*np.sin(t)],1)
-   with part('nut',0):loops('n',CH,[(o*.62,522.),(o*.93,522.),(o,523.6),(o,536.4),(o*.93,538.),(o*.62,538.)],E_,tol=.1,corners=True,dens=1.4)
-  with part('crimp_a',1):turn('f','steel',[(8.6,535),(10.8,537.5),(11.8,539),(11.8,566),(10.8,567.6),(9.3,567.6)] if lod<1 else [(12.6,522),(12,566),(9,567.6)],E_,nn(18,8),tol=.5)
-  with part('crimp_b',1):turn('f','steel',[(9.3,446),(11.8,446.6),(12.2,448),(12.2,413.),(12.2,409)][::-1] if lod<1 else [(12.2,409),(12.2,447),(9,447)],Fr((-167.4,0,0),(1,0,0),(0,1,0)),nn(18,8),tol=.5)
+ with part('hose'):HP=np.vstack([(-38,0,nn(552,552,552,530)),(-38,0,571.5),HOSE[8:-8],(-167.4,0,452),(-167.4,0,428)]);tube('h','hose',9.5,HP if lod<3 else [(-38,0,530),(-38,0,576),(-58,0,606),(-92,0,608),(-134,0,568),(-162,0,480),(-167.4,0,428)],(0,1,0),12,(1,2,2,4),tol=nn(1.,1.,1.,.9))
+ E_=Fr((-38,0,0),(1,0,0),(0,1,0));t=np.linspace(0,2*pi,7);R=[(8.2,521.),(12.9,521),(13.9,522.6),(13.9,535),(12.9,536.6),(9.6,536.6)];R=[R,[R[0],(13.9,521),(13.9,536.6),R[-1]],[R[0],(13.9,521),(13.9,536.6),R[-1]],[(13.9,521),(13.9,536.6)]][lod]
+ with part('nut'):sheet('n',CH,np.array([E_(a*np.cos(t),a*np.sin(t),z) for a,z in R]),tol=.001,least=(len(R),7),grain='u',dens=1.3)
+ with part('crimp_a'):rev('f','steel',[(10.,534.6),(11.9,536.8),(11.9,566),(11.2,567.6),(9.2,567.6)],16,S16,E_,tol=.6);lid_('low','steel',10.,534.6,16,S16,E_,dens=.3)
+ with part('crimp_b'):F_=Fr((-167.4,0,0),(1,0,0),(0,1,0));rev('f','steel',[(12.2,404),(12.2,445.6),(11.4,447),(9.2,447)],16,S16,F_,tol=.6);lid_('low','steel',12.2,404,16,S16,F_,dens=.3)
 def horn():
- n=nn(36,16,8,6);t=np.linspace(0,2*pi,n+1)+(pi/n if lod>1 else 0);S=lambda z,a,b,x=-168.:np.stack([x+a*np.cos(t),b*np.sin(t),0*t+z],1)
- if lod<1:R=[S(413,11.5,11.5),S(414,15,15),S(412.6,16.8,16.8),S(410,17.2,17.2),S(320,17.2,17.2),S(318.6,20.4,20.4),S(317,21,21),S(311,21,21),S(309.6,20,20.4),S(303,18.6,19.6),S(270,21,25.4),S(150,29,42.,-168.6),S(39,36.2,57.8,-169),S(37,38.,59.8,-169),S(32,38.4,60.2,-169),S(29,37.6,59.4,-169),S(28,35.8,57.6,-169),S(29.4,34,55.8,-169),S(100,29.6,46,-168.8)]
- elif lod<2:R=[S(414,9,9),S(413,17.2,17.2),S(320,17.2,17.2),S(316,21,21),S(309,20,20.4),S(270,21,25.4),S(39,36.2,57.8,-169),S(35,38.2,60,-169),S(28,37,58.6,-169),S(30,34,55.8,-169),S(100,29.6,46,-168.8)]
- elif lod<3:R=[S(413,17.2,17.2),S(300,18.6,19.6),S(28,38,60,-169)]
- else:R=[S(413,17,17),S(28,38,60,-169)]
- with part('horn',orient=lod>1):
-  P=np.array(R)[:,::-1];sheet('h',HN,P,tol=.4,least=(3 if lod>1 else 6,n+1 if lod>1 else 7),even=True)
-  if lod<2:q=P[-1];q=q[thin(P.transpose(1,0,2),TOL[lod]*.4)][:-1];poly('deep','horn_in',q[::-1],q[::-1][:,:2]);
-  else:
-   for q,s in((R[0],1),(R[-1],-1)):q=q[:-1][::s];poly('e'+str(s),HN,q,q[:,:2]*[1,1])
+ "Grip, collar and flared horn in one moulding; the mouth is oval as on the original."
+ k=lambda z:float(np.clip((305-z)/266,0,1));ov=lambda z:(1-.0*k(z),1.+.58*k(z)**.8,-168-1.*k(z)) # r is the half width in x
+ O=[(14.6,411),(17.2,409),(17.2,321),(21,318),(21,310.5),(18.8,304),(21.6,250),(27,170),(38.2,37),(38.6,32),(37.4,28)];I_=[(34.6,28.6),(33.4,42),(23.6,170),(15,262)]
+ with part('horn'):
+  s=(1,2,4,4);lid_('top','horn',14.6,411,32,s,oval=ov,dens=.6);rev('o','horn',O,32,s,oval=ov,tol=nn(1.,.9,.9,1.3));rev('lip','horn',[O[-1],I_[0]],32,s,oval=ov) if lod<3 else None;rev('in','horn_in',I_ if lod<3 else [O[-1]]+I_[1:],32,s,oval=ov,tol=1.2);lid_('deep','horn_in',15,262,32,s,oval=ov)
+TAG=[(42,468.4),(58,463),(80,447),(100,419),(110,389),(112.5,358)]
 def tag():
- "Inspection card on a wire: lies over the shoulder at the right front."
- if lod>1:return
- az=np.radians(-38);d=A(cos(az),sin(az),0);s=A(-sin(az),cos(az),0);prof=[(44,484),(62,478.5),(86,463),(103,437),(111.8,404),(113.,383)]
- P=[d*r+A(0,0,z+1.2) for r,z in prof]
- with part('tag',1,orient=False):along('card_top','tag',box(67,.6),P,s,caps=False,tol=.2,least=(len(P),5),dens=1.1)
- if lod<1:
-  t=np.linspace(0,2*pi,19);L=[A(25.4*cos(q),25.4*sin(q),495.5) for q in t]
-  with part('tie',0,orient=False):along('w','wire',disc(.8,5),L,(0,0,1),caps=False,tol=.3,least=(12,6))
-  with part('tie_link',0,orient=False):along('w','wire',disc(.8,5),bez([d*25+A(0,0,495.5),d*36+A(0,0,495),d*50+A(0,0,485.6),d*53+A(0,0,480)],2),s,caps=True,tol=.3,least=(5,6))
-def label():
- "Instruction label, laid on the straight wall as on the original: 173 x 176 mm."
- if lod>1:return
- t=np.radians(np.linspace(-135,-45,nn(13,7)))
- with part('label',1,orient=False):sheet('l_top','label',np.array([np.stack([(RC+.14)*np.cos(t),(RC+.14)*np.sin(t),0*t+z],1)[::-1] for z in(313.,137.)]),dens=1.7,tol=.1,least=(2,nn(13,7)),even=True)
-def model():label();bottle();valve();hose();horn();tag()
+ "Inspection card on a wire: lies over the shoulder at the right front, its foot on the band."
+ az=radians(-38);d=A(cos(az),sin(az),0);s=A(-sin(az),cos(az),0);P=smooth([d*r+A(0,0,z) for r,z in TAG],3);P=P[thin(P[:,None],TOL[lod]*nn(1.6,1.2,1.,.8))]
+ with part('tag'):along('card','tag',np.array([(-33.5,0),(33.5,0),(33.5,.6),(-33.5,.6),(-33.5,0)]),P,s,tol=.001,least=(len(P),5),dens=1.2)
+ t=np.linspace(0,2*pi,17)[::nn(1,2,2,4)];q=np.linspace(0,2*pi,4)
+ with part('tie',2):kt=nn(28.,29.6,29.6);P_=np.array([[A((kt+.8*cos(b))*cos(a),(kt+.8*cos(b))*sin(a),477+.8*sin(b)) for a in t] for b in q]);sheet('w','wire',P_,tol=.001,least=(4,len(t)),grain='u')
+ with part('tie_link',2):tube('l','wire',.8,[d*nn(28.,29.4,29.4)+A(0,0,477),d*40+A(0,0,474.6),d*49+A(0,0,469.),d*50.2+A(0,0,464.6)],s,3,(1,1,1,1),tol=.6)
+def model():bottle();valve();hose();horn();tag()

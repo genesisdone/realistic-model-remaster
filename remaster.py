@@ -37,7 +37,7 @@ def blender(script,*args,cwd=ROOT,makes=None,env=None,quiet=False):
   if r.returncode==0 and (not makes or (Path(cwd)/makes).is_file() and (Path(cwd)/makes).stat().st_mtime>=t0-2):
    if not quiet:
     for l in text:
-     if l.startswith(('LOD','SHEET','MODEL','ORIGINAL','  box','  BORROWED','  OTHER','PULLED','KEYS','DEVICE')):say('  ',l[:200])
+     if l.startswith(('LOD','SHEET','MODEL','ORIGINAL','  box','  BORROWED','  OTHER','  WRONG','PULLED','KEYS','DEVICE')):say('  ',l[:200])
    return text
   if any(w in l for l in text for w in ('SyntaxError','NameError','AssertionError','KeyError','TypeError','ValueError','IndexError','AttributeError')):break # a mistake in the model, a second try will not help
  say('\n'.join(text[-25:]));raise SystemExit(f'{script} failed')
@@ -134,7 +134,7 @@ def start_review(f):
  if not P:raise SystemExit('The review follows the plan, and plan.json has no parts yet')
  w=[dict(what=q['what'],where=q['where']) for m in M for q in m['wear']]
  S=dict(asset=C['name'],exports=[f"game/{C['name']}_LOD0.glb"],original=d['original']['pictures'],proof='proof/{}_soft_wear0.png',views={i:[] for i in P},
-  materials={s:dict(finish=C.get('finish',{}).get(s,'textured'),scan=list(dict.fromkeys(q for m in M for q in m['scan'])),wear=dict(clean=f'Clean/maps/{s}_BaseColor.png',marks=w),parts=[q['id'] for q in d['parts']]) for s in C['sheets']},modeled={},checks={},add={},coverage={})
+  materials={s:dict(**(lambda q:q if isinstance(q,dict) else dict(finish=q))(C.get('finish',{}).get(s,'textured')),scan=list(dict.fromkeys(q for m in M for q in m['scan'])),wear=dict(clean=f'Clean/maps/{s}_BaseColor.png',marks=w),parts=[q['id'] for q in d['parts']]) for s in C['sheets']},modeled={},checks={},add={},coverage={})
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():

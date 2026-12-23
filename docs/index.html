@@ -38,6 +38,11 @@ section{padding:84px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px}
 table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:var(--head);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
+.levels{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:40px;align-items:start}
+.view{position:relative;height:min(70vh,620px);background:#232424;border-radius:6px;overflow:hidden}.view img{display:block;width:100%;height:100%;object-fit:contain}
+.set{margin:0 0 22px;padding:0;border:0}.set legend{padding:0;color:var(--soft);font-size:.97rem;margin-bottom:8px}.set div{display:flex;flex-wrap:wrap;gap:8px}.set .four{display:grid;grid-template-columns:1fr 1fr}
+.set button{font:600 1rem/1.2 var(--head);color:var(--text);background:none;border:1px solid var(--line);border-radius:4px;padding:11px 14px;cursor:pointer;text-align:left}.set button:hover{border-color:var(--soft)}.set button[aria-pressed=true]{background:var(--text);color:var(--ground);border-color:var(--text)}
+.set small{display:block;font:400 .88rem/1.4 var(--body);font-variant-numeric:tabular-nums;opacity:.85}.set .wire{width:100%;text-align:center}
 ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 32px}
 ol.steps li{counter-increment:s;border-top:2px solid var(--line);padding-top:14px}ol.steps li::before{content:counter(s);font:600 1.1rem/1 var(--head);color:var(--enamel)}ol.steps h3{margin-top:8px}ol.steps p{font-size:1rem;color:var(--soft);margin:0}
 .code{position:relative;background:var(--raised);border:1px solid var(--line);border-radius:5px;margin:0 0 18px}
@@ -45,7 +50,7 @@ ol.steps li{counter-increment:s;border-top:2px solid var(--line);padding-top:14p
 .code button{position:absolute;top:10px;right:10px;font:600 .88rem/1 var(--head);color:var(--text);background:#343736;border:1px solid var(--line);border-radius:3px;padding:9px 12px;cursor:pointer}.code button:hover{border-color:var(--soft)}
 ul{padding-left:1.15em;margin:0 0 1em}li{margin:.35em 0}
 footer{margin-top:96px;padding:30px 0 54px;border-top:1px solid var(--line);color:var(--soft);font-size:.97rem}
-@media(max-width:900px){.lead,.two{grid-template-columns:minmax(0,1fr)}.lead{gap:30px}ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-top:32px}section{padding-top:62px}.stage{height:auto;min-height:0}.pair{height:auto;width:min(100%,calc(72vh*var(--n,.8)))}}
+@media(max-width:900px){.lead,.two,.levels{grid-template-columns:minmax(0,1fr)}.levels{gap:22px}.view{height:auto;aspect-ratio:1}.lead{gap:30px}ol.steps{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-top:32px}section{padding-top:62px}.stage{height:auto;min-height:0}.pair{height:auto;width:min(100%,calc(72vh*var(--n,.8)))}}
 @media(max-width:520px){.wrap{padding:0 18px}ol.steps{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -66,6 +71,20 @@ footer{margin-top:96px;padding:30px 0 54px;border-top:1px solid var(--line);colo
  </div>
 </header>
 <main class="wrap">
+<section id="lods">
+ <h2>Four detail levels</h2>
+ <p>LOD0 is what a player stands next to. A game swaps in the lighter levels as the prop gets farther away. They keep the parts and the paint, drawn with fewer triangles. Only the farthest one leaves out what you can no longer make out, such as a pin or a tag string.</p>
+ <div class="levels">
+  <div class="view"><img id="lpic" alt=""></div>
+  <div>
+   <fieldset class="set"><legend>Prop</legend><div id="lprop"></div></fieldset>
+   <fieldset class="set"><legend>Detail</legend><div class="four" id="llod"></div></fieldset>
+   <fieldset class="set"><legend>Side</legend><div id="lside"></div></fieldset>
+   <div class="set"><button class="wire" id="lwire" aria-pressed="false">Show triangles</button></div>
+   <p class="count" id="lnote" aria-live="polite"></p>
+  </div>
+ </div>
+</section>
 <section>
  <h2>The original says what it is, not how well it was made</h2>
  <p>Old props were limited by the console and by the schedule. A copy with more polygons keeps those limits. So the original and the real object each decide different things.</p>
@@ -128,7 +147,7 @@ Do one prop at a time and show me old and new side by side before you call it do
  <h2>Good to know</h2>
  <div class="two"><div>
  <h3>The examples are not perfect</h3>
- <p>They were made while the tools were still growing. They are being rebuilt one after another to the newest rules. Until then most use more triangles than now allowed, leave small parts out on far levels, and have curves that are slightly too coarse. The extinguisher's small print doubles at the seams. <a href="https://github.com/genesisdone/realistic-model-remaster#examples">The full list is on GitHub.</a></p>
+ <p>The gurney, the extinguisher and the centrifuge follow the newest rules and pass every check. The office chair and the wheelchair are older: they use more triangles than now allowed, leave small parts out on far levels and have curves that are slightly too coarse. They are next. <a href="https://github.com/genesisdone/realistic-model-remaster#examples">The full list is on GitHub.</a></p>
  </div><div>
  <h3>Checks cannot see beauty</h3>
  <p>They find faults that can be measured. Whether it looks good, and whether the photos show the right product, still needs eyes. The guide makes the AI open its own pictures, and you should too.</p>
@@ -143,7 +162,7 @@ Do one prop at a time and show me old and new side by side before you call it do
  <p>Scanned materials come from <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com">Poly Haven</a> (CC0) and are downloaded from there. The code is under the MIT license.</p>
 </div></footer>
 <script>
-const P={chair:["Office chair","436","31,273, 9,395, 2,438, 743"],gurney:["Gurney","1,550","56,564, 22,648, 7,391, 2,175"],extinguisher:["Extinguisher","378","7,920, 2,754, 744, 264"],wheelchair:["Wheelchair","2,242","43,208, 14,600, 4,810, 2,008"],centrifuge:["Centrifuge","85","9,224, 846, 272, 106"]};
+const P={chair:["Office chair","436","31,273, 9,395, 2,438, 743"],gurney:["Gurney","1,550","34,717, 14,325, 5,818, 1,985"],extinguisher:["Extinguisher","378","6,464, 2,676, 1,368, 496"],wheelchair:["Wheelchair","2,242","43,208, 14,600, 4,810, 2,008"],centrifuge:["Centrifuge","85","7,616, 3,492, 1,186, 299"]};
 const $=i=>document.getElementById(i);let prop="chair",side="front";
 function show(){const[n,a,b]=P[prop];$("new").src=`img/${prop}_after_${side}.webp`;$("old").src=`img/${prop}_before_${side}.webp`;$("new").alt=`${n}, remaster, ${side}`;$("old").alt=`${n}, original, ${side}`;$("count").textContent=`${n}: ${a} triangles in the original. Remaster, near to far: ${b}.`;
 document.querySelectorAll("#props button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.p==prop));document.querySelectorAll("#sides button").forEach(q=>q.setAttribute("aria-pressed",q.dataset.s==side))}
@@ -154,6 +173,18 @@ $("cut").oninput=e=>cut(+e.target.value);$("pair").addEventListener("pointermove
 document.querySelectorAll(".code button").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent="Copied"}catch{getSelection().selectAllChildren(b.nextElementSibling);b.textContent="Selected"}setTimeout(()=>b.textContent="Copy",1600)});
 $("new").onload=e=>{const{naturalWidth:w,naturalHeight:h}=e.target;$("pair").style.setProperty("--ar",`${w}/${h}`);$("pair").style.setProperty("--n",w/h);$("pair").classList.toggle("wide",w/h>1)};
 show();
+// detail levels: one picture, switched
+const L={gurney:"Gurney",extinguisher:"Extinguisher",centrifuge:"Centrifuge"},lv={p:"gurney",l:0,s:"front",w:false};
+const pick=(box,list,key)=>{for(const[v,h]of list){const b=document.createElement("button");b.innerHTML=h;b.dataset.v=v;b.onclick=()=>{lv[key]=key=="l"?+v:v;level()};$(box).append(b)}};
+pick("lprop",Object.entries(L),"p");pick("llod",[0,1,2,3].map(l=>[l,`LOD${l}<small></small>`]),"l");pick("lside",[["front","Front"],["back","Back"]],"s");
+$("lwire").onclick=()=>{lv.w=!lv.w;level()};
+const lpic=(p,l,s,w)=>w?`img/${p}_wire${l}_${s}.webp`:l?`img/${p}_lod${l}_${s}.webp`:`img/${p}_after_${s}.webp`;
+function level(){const n=P[lv.p][2].split(", ");$("lpic").src=lpic(lv.p,lv.l,lv.s,lv.w);$("lpic").alt=`${L[lv.p]}, LOD${lv.l}, ${lv.s}${lv.w?", triangles shown":""}`;
+$("lnote").textContent=lv.l?`${n[lv.l]} triangles, ${Math.round(100*n[lv.l].replace(",","")/n[0].replace(",",""))} % of LOD0.`:`${n[0]} triangles. The old game model had ${P[lv.p][1]}.`;
+for(const[box,v]of[["lprop",lv.p],["llod",lv.l],["lside",lv.s]])document.querySelectorAll(`#${box} button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==v));
+document.querySelectorAll("#llod small").forEach((q,i)=>q.textContent=n[i]+" triangles");$("lwire").setAttribute("aria-pressed",lv.w);
+for(const l of[0,1,2,3])new Image().src=lpic(lv.p,l,lv.s,lv.w)}
+level();
 </script>
 </body>
 </html>

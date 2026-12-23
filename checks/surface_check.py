@@ -64,8 +64,8 @@ def failure(name,row,note):
  low=[f'{k} {row[k]:.3g} under {v:g}' for k,v in zip(('relief','rough','broad','tone'),FINISH[note['finish']]) if row[k]<v]
  return name+': reads as flat color ('+', '.join(low)+')' if low else ''
 if __name__=='__main__':
- bad=0;note=json.loads(Path(sys.argv[2]).read_text(encoding='utf8')).get('finish',{}) if len(sys.argv)>2 else {} # model.json: "finish": {material: textured | smooth | metal}
+ bad=0;note=json.loads(Path(sys.argv[2]).read_text(encoding='utf8')).get('finish',{}) if len(sys.argv)>2 else {} # model.json: "finish": {material: textured | smooth | metal | {"plain": "why"}}
  for k,v in sorted(materials(sys.argv[1]).items()):
-  why=failure(k,v,{'finish':note.get(k,'textured'),'scan':['?']});bad+=bool(why)
+  q=note.get(k,'textured');why=failure(k,v,{'plain':q.get('plain','')} if isinstance(q,dict) else {'finish':q,'scan':['?']});bad+=bool(why)
   print(f'{k:10}',v and ' '.join(f'{a} {b:.3f}' for a,b in v.items()),'|',why or 'ok')
  sys.exit(bool(bad))

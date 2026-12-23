@@ -3,6 +3,7 @@ import bpy,sys,json
 from pathlib import Path
 D=Path('.').resolve();a=sys.argv[sys.argv.index('--')+1:];OUT=D/'Clean' if 'clean' in a else D
 K=Path(__file__).resolve().parent if '__file__' in globals() else Path(sys.argv[sys.argv.index('--python')+1]).resolve().parent
+import hashlib;LAID=hashlib.sha1(b''.join(f.read_bytes() for f in(K/'kit.py',K/'steel_file.py',D/'shape.py'))).hexdigest() # what laid the paint out
 for f in('kit','shape','mesh'):exec(compile(((K if f!='shape' else D)/f'{f}.py').read_text(encoding='utf8'),f+'.py','exec'))
 def material(name):
  mat=bpy.data.materials.new(name+f'_LOD{lod}');mat.use_nodes=True
@@ -35,6 +36,8 @@ def finish(q):
  if q in CFG.get('glow',{}):
   n=m.node_tree;t=n.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(str(OUT/'game/textures'/f'{q}_LOD{lod}_Glow.png'),check_existing=True);b=n.nodes['Principled BSDF'];n.links.new(t.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=CFG['glow'][q]
  return m
+_f=D/'art/laid.txt'
+if _f.exists() and _f.read_text()!=LAID:sys.exit('ERROR not made: kit.py or shape.py changed after the paint was laid out, so it would land in the wrong places. Run build again.')
 info={};NAME=CFG['name']
 for l in [int(q) for q in a if q.isdigit()] or range(4):
  bpy.ops.wm.read_factory_settings(use_empty=True);lod=l;TABLE=json.loads((D/'art/islands.json').read_text());o=build(l,f'{NAME}_LOD{l}',[finish(q) for q in SHEETS])

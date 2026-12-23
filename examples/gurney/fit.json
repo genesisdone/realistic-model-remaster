@@ -1,1 +1,240 @@
-{}
+{
+ "prints": [
+  {
+   "name": "maker and model strip left",
+   "at": [-0.34845, 0.32, 0.8765],
+   "normal": [-1, 0, 0],
+   "up": [0, 0, 1],
+   "size": [0.33, 0.021],
+   "why": "maker and model name on the side pod, where the photographed cot carries its own"
+  },
+  {
+   "name": "pinch warning left",
+   "at": [-0.36325, -0.15, 0.947],
+   "normal": [-1, 0, 0],
+   "up": [0, 0, 1],
+   "size": [0.024, 0.024],
+   "why": "pinch point sign beside the folding side rail, as on the real cot"
+  },
+  {
+   "name": "maker and model strip right",
+   "at": [0.34845, 0.32, 0.8765],
+   "normal": [1, 0, 0],
+   "up": [0, 0, 1],
+   "size": [0.33, 0.021],
+   "why": "maker and model name on the side pod, where the photographed cot carries its own"
+  },
+  {
+   "name": "pinch warning right",
+   "at": [0.36325, -0.15, 0.947],
+   "normal": [1, 0, 0],
+   "up": [0, 0, 1],
+   "size": [0.024, 0.024],
+   "why": "pinch point sign beside the folding side rail, as on the real cot"
+  },
+  {
+   "name": "serial plate, middle line (the plate is bent round the tube)",
+   "at": [0, -0.30999, 0.87606],
+   "normal": [0, -0.9128, -0.4085],
+   "up": [0, -0.4085, 0.9128],
+   "size": [0.076, 0.011],
+   "why": "model, serial number and safe working load, required on patient lifting equipment"
+  },
+  {
+   "name": "read the manual sign 340 -414 -1",
+   "at": [0.36401, -0.44489, 0.118],
+   "normal": [0.88295, -0.46947, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign 340 -414 1",
+   "at": [0.30097, -0.41137, 0.118],
+   "normal": [-0.88295, 0.46947, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign -340 -414 -1",
+   "at": [-0.30127, -0.41954, 0.118],
+   "normal": [0.96126, 0.27564, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign -340 -414 1",
+   "at": [-0.36991, -0.43922, 0.118],
+   "normal": [-0.96126, -0.27564, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign 340 462 -1",
+   "at": [0.30923, 0.48616, 0.118],
+   "normal": [-0.9703, 0.24192, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign 340 462 1",
+   "at": [0.37851, 0.46889, 0.118],
+   "normal": [0.9703, -0.24192, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign -340 462 -1",
+   "at": [-0.37798, 0.45263, 0.118],
+   "normal": [-0.78801, -0.61566, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  },
+  {
+   "name": "read the manual sign -340 462 1",
+   "at": [-0.32172, 0.49659, 0.118],
+   "normal": [0.78801, 0.61566, 0],
+   "up": [0, 0, 1],
+   "size": [0.028, 0.028],
+   "why": "read the manual sign on the caster fork, as on the photographed cot"
+  }
+ ],
+ "plugged": [
+  {
+   "name": "control cable",
+   "mouth": [0.062, 1.1466, 0.908],
+   "out": [0, -1, 0],
+   "radius": 0.0045,
+   "deep": 0.012
+  }
+ ],
+ "facets": [
+  {
+   "at": [0.0, 0.2255, -0.4252],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.2625, 0.5894, -0.028],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.058, 0.606, -0.1122],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.022, 0.65, -0.1122],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.2625, 0.5894, -0.028],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.3866, 0.079, -0.4854],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.3595, 0.079, 0.4629],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.3092, 0.079, -0.5047],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.2891, 0.079, 0.4255],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.292, 0.079, 0.4356],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.3298, 0.079, -0.5131],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.3686, 0.079, 0.4576],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.3926, 0.079, -0.4641],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.3454, 0.987, 0.26],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.3454, 0.987, -0.38],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [0.2614, 0.5581, -0.062],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.2614, 0.5581, -0.062],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.3454, 0.987, 0.26],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  },
+  {
+   "at": [-0.3454, 0.987, -0.38],
+   "within": 0.004,
+   "photo": "gurney-drawing-caster",
+   "why": "six real flats of a hexagon bolt head"
+  }
+ ],
+ "cushions": [
+  {
+   "name": "pad_top",
+   "at": [0, 0, 1.012],
+   "normal": [0, 0, 1]
+  }
+ ]
+}

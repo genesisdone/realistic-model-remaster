@@ -146,7 +146,7 @@ def enamel(p,w):
  if k0.startswith('sleeve_b'):
   sx=float(np.sign(x.mean()));a,b=np.array([0,462.,186.]),np.array([0,-290.,885.]);T=np.linalg.norm(b-a);d=(b-a)/T;e=-d if sx>0 else d;up=np.cross((sx,0,0),e);ce=a+d*(T-196);W_,H_=196.,36.
   u=(y-ce[1])*e[1]+(z-ce[2])*e[2]+W_/2;v=(y-ce[1])*up[1]+(z-ce[2])*up[2]+H_/2;im=wordmark((255,255,255),W_,H_,(0,0,0),.98).convert('L');on=(p.N[...,0]*sx>.35)*(u>0)*(u<W_)*(v>0)*(v<H_);t=stamp(p,im,W_,H_,np.clip(u,0,W_),np.clip(v,0,H_))/255*on
-  if w:q=soil(p);t=t*(1-.95*step(spots(p,17,5.,.30)+.9*step(u,120,196)-.35,0,.35));gh=on*step(np.minimum(np.minimum(u,W_-u),np.minimum(v,H_-v)),0,1.5);c=mix(c,.10*gh,(176,164,92))
+  if w:q=soil(p);t=t*(1-.35*step(spots(p,17,5.,.30)+.5*step(u,120,196)-.35,0,.35));gh=on*step(np.minimum(np.minimum(u,W_-u),np.minimum(v,H_-v)),0,1.5);c=mix(c,.10*gh,(176,164,92))
   c=mix(c,.92*t,(28,28,26));r=r-.05*t
  if w:
   q=soil(p);f=cl(p,1.1,90);out=np.abs(p.N[...,0])

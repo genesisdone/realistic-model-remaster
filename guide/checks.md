@@ -31,6 +31,10 @@ The header of each script in `checks/` explains its list in full.
 
 Both lists have to be there. A prop without cables or print says so with an empty list.
 
+Print goes on a flat area. If a label lies across an edge, a screw or a curve, the check says so. Plug ends sit within .1 to .5 mm of the hole's edge.
+
+**What the file checks do not see** is far paint in the wrong place. `python remaster.py shape NAME` prints it as `WRONG PAINT`, see [shape.md](shape.md).
+
 ## Done
 
 `python remaster.py finish NAME` runs every check once more. Only when all pass does it delete what the build left behind: bake measurements, logs and pictures older than the model. `--keep` only lists them.

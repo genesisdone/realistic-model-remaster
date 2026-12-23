@@ -6,7 +6,7 @@ One file builds all four levels. You describe the real object once, in millimetr
 
 ## Layout
 
-- Origin on the floor under the middle, x right, y away from the viewer, z up. Millimetres.
+- Origin on the floor under the middle, x right, y away from the viewer, z up. Millimetres. The real front, where the controls are, faces the viewer (-y).
 - Define `model()`, which calls one function per group of parts.
 - `lod` is the current level, 0 to 3. Use it to simplify parts, not to drop them.
 - Each closed piece goes in `with part('name', upto):`. `upto` is the last level that keeps it (default 3). Whatever you give, every piece stays until level 2. Number repeated parts: `foot0`, `foot1`.
@@ -27,7 +27,7 @@ One file builds all four levels. You describe the real object once, in millimetr
 | `poly(name, finish, points, flat_places, holes)` | a flat face with holes |
 | `tray(name, loop, frame, z0, z1)` | a pressed tray with rim, wall and floor |
 | `cushion(name, loop, frame, z0, rise, roll, shape)` | padding: rolls up from the edge, then `shape(x, y, gap)` adds crown, hollows and creases |
-| `screw(name, frame, r, h)` | pan head, its cross recess painted with depth |
+| `screw(name, frame, r, h)` | pan head, its cross recess painted with depth. `drive='hex'` paints the socket of an Allen screw |
 | `bolt(name, frame, across_flats, h)`, `rivet(name, frame, r, h)` | hex bolt with washer, rivet |
 
 Loops: `rr(w, h, r)` and `ring(w, h, r)` are rounded rectangles, `circle(r, x, y, n)`, `rounded(points, radii)` rounds any polygon, `inset(loop, d)` moves one inward.
@@ -42,7 +42,7 @@ Read `kit/kit.py` for all arguments. It is short.
 |---|---|
 | `name`, `class` | name of the files, and the triangle class |
 | `sheets` | texture sheets and their size: `{"Body": 4096}`. The first is the default. Pass `mat='Other'` to a builder for another |
-| `finish` | per sheet `textured`, `smooth` or `metal`, which sets how much relief the check expects |
+| `finish` | per sheet `textured`, `smooth` or `metal`, which sets how much relief the check expects. A clear lens, a lit panel or a clean display is `{"plain": "why"}` |
 | `tolerance` | how far, in mm, each level may leave the true surface |
 | `density` | texture sharpness per finish: 1 is normal, less for what nobody looks at |
 | `share` | name beginnings of parts that wear one texture: four casters need one |
@@ -54,7 +54,37 @@ Read `kit/kit.py` for all arguments. It is short.
 
 - Build from the photo's real construction: a folded cabinet is a folded sheet with returns, not a box.
 - Let parts touch or overlap by about half a millimetre. Two faces must never share a plane, they flicker.
-- Give every visible edge a radius. Light catches it, and it is what makes metal look like metal.
+- Folded sheet steel has soft bends of 4 to 5 mm, not a hairline bevel. Give every visible edge a radius. Light catches it, and it is what makes metal look like metal.
 - Put weave, grain, tread and stitching in the relief of `paint.py`, not in triangles.
 - Look at every level. Levels 1 and 2 show every piece, level 3 every shape you can still make out.
-- A far level borrows the paint of the near one, so a face keeps its name and its corners on every level. Round a loop with fewer points instead of swapping it for a plain box. `shape` prints two warnings: `BORROWED PLACE` lists far faces that the near level does not have, `OTHER CUTS` lists strips cut in other places. Both can end up wearing the wrong side's paint, so look at those parts.
+
+## Far levels
+
+All four levels wear the texture painted for LOD0. A far face that is named, sized or placed differently from the near one shows the wrong piece of that texture: a dark halo beside a plate, a lever without its ON, a red dot as wide as half a plate. So:
+
+- **Give every level the same full outline and the same profile, and let the kit thin it.** Do not write a second, simpler list for far levels, and do not swap a rounded shape for a plain box. Every builder takes `tol`, a factor on the model's `tolerance`. Give one per level: `tol=(.3, 1, 1, 1)[lod]` keeps LOD0 finer, a larger number thins more. For small corner radii use a small factor at LOD3 too, or the four corners come out uneven.
+- When a level needs certain rows of a profile, name them with `rows=` (or `cols=` in `sheet`), counted in the full list. Do not hand over a shorter list.
+- A cap or a hole edge must use the corners its wall kept: `c = loops(...)` returns them, then `outline[c[:-1]]`.
+- Take corners away where nobody can see it: a full circle can be thinned evenly with `[::(1, 2, 3, 4)[lod]]`.
+- Real screw wells, slots and small holes in a flat face belong to LOD0. From LOD1 on leave the face closed: the dark hole is already in the paint.
+- A panel that is a frame with an inner sheet at LOD0 and one plain face far away must wear the inner sheet's name and size. The frame has a hole there, and the far face turns black.
+- Parts that share one texture (`share`) have to face the same way in their own frame. A mirrored left and right part cannot share when it carries print or one-sided wear.
+- Paint ink, labels and scales as `part(..., face=normal)`, one flat face without a back.
+- Aim for every level at no more than 55 % of the one before.
+
+`shape` prints four warnings. Look at every part they name, at every level:
+
+| warning | means |
+|---|---|
+| `BORROWED PLACE` | a far face has a name the near level does not have |
+| `OTHER CUTS` | a far strip is cut into pieces at other places |
+| `WRONG SIZE` | a far face is much larger or smaller than the near one of that name |
+| `WRONG PAINT` | a far face shows paint from another spot, with the distance in mm. A few mm on a plain, even surface does no harm |
+
+The paint is laid out from `kit.py` and your `shape.py`. When either changes after baking, `build` stops at the assembly step and tells you to build again. Do that: an old layout puts every mark in the wrong place.
+
+Your own eyes come last: put the four levels under each other in one picture. The checks can all pass while a far level looks wrong.
+
+## Curves
+
+The curve check fails flat strips that stand in for a bend when they leave the true curve by more than half a millimetre. Take more steps where it bends tightly, fewer where it is nearly straight, and roll soft edges in steps of about 20 degrees. Real flats, such as a hexagon head or the bevelled well of a mains inlet, go in `facets` in `fit.json` with their photo.

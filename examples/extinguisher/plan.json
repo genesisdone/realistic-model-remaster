@@ -694,20 +694,20 @@
  },
  "lods": [
   {
-   "triangles": 7920,
+   "triangles": 6464,
    "keeps": "every part"
   },
   {
-   "triangles": 2754,
-   "keeps": "fewer sides, ribs in the relief"
+   "triangles": 2676,
+   "keeps": "every part, fewer sides"
   },
   {
-   "triangles": 744,
-   "keeps": "bottle, hose, horn, levers and collar"
+   "triangles": 1368,
+   "keeps": "every part, ribs in the relief"
   },
   {
-   "triangles": 264,
-   "keeps": "the outline"
+   "triangles": 496,
+   "keeps": "every shape you can still make out: bottle, valve, levers, pull ring, hose, horn, clip and tag"
   }
  ],
  "steps": [

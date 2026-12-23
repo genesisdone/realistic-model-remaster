@@ -113,7 +113,7 @@ def far_marks(p,t,near,marks,c,r,m,h,s,ao):
   if not k.any():continue
   b=np.array(FAST.get(q['kind']) or c[k].mean(0)*.9,'f');v=c.copy()
   if not mine:v[k]=b*(1.08-.5*step(R,.70,1.))[k][:,None]
-  if q['cross']:u=np.abs(d@x)/q['r'];w=np.abs(d@np.cross(z,x))/q['r'];g=k&(np.minimum(u,w)<.13)&(np.maximum(u,w)<.52);v[g]=(24,23,21);h[g]=.22
+  if q['cross']:u=np.abs(d@x)/q['r'];w=np.abs(d@np.cross(z,x))/q['r'];g=k&(np.maximum(u,.5*u+.866*w)<.44) if q['cross']=='hex' else k&(np.minimum(u,w)<.13)&(np.maximum(u,w)<.52);v[g]=(24,23,21);h[g]=.22
   c[k]=v[k]
   if mine:continue
   r[k]=.42;m[k]=.6 if q['kind'] in FAST and q['kind'] not in('black','dark') else 0;ao[k]=1

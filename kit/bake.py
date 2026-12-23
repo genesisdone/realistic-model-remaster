@@ -4,6 +4,7 @@ from pathlib import Path
 D=Path('.').resolve();bpy.ops.wm.read_factory_settings(use_empty=True)
 K=Path(__file__).resolve().parent if '__file__' in globals() else Path(sys.argv[sys.argv.index('--python')+1]).resolve().parent
 sys.path.insert(0,str(K));from device import gpu
+import hashlib;LAID=hashlib.sha1(b''.join(f.read_bytes() for f in(K/'kit.py',K/'steel_file.py',D/'shape.py'))).hexdigest() # what laid the paint out
 for f in('kit','shape','mesh'):exec(compile(((K if f!='shape' else D)/f'{f}.py').read_text(encoding='utf8'),f+'.py','exec'))
 sc=bpy.context.scene;gpu(sc)
 start(0);model();pack();rep=lambda n:any(n.startswith(q) for q in CFG.get('repeats',[]));later=dict(LATER) if CFG.get('share') else {}
@@ -50,3 +51,4 @@ for _l in(1,2,3):
   a[0][_new]=_far[0][j][...,:3][_new]*1000;a[1][_new]=_far[1][j][...,:3][_new];a[2][_new]=_far[2][j][...,0][_new];a[3]|=_new
  print('FAR',_l,flush=True);_o.hide_render=True
 for m,(a,b,c,d) in zip(SHEETS,_all):np.save(D/f'art/{m}_place.npy',a.astype('f'));np.save(D/f'art/{m}_dir.npy',b.astype('f2'));np.save(D/f'art/{m}_ao.npy',c.astype('f2'));np.save(D/f'art/{m}_on.npy',d)
+(D/'art/laid.txt').write_text(LAID)

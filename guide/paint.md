@@ -26,6 +26,7 @@ Everything is an array with one value per texel, so you paint with real position
 - `p.S('PaintedMetal014', 'Roughness', 6, 61)`: a map of a scan at 6 pixels per mm. The last number moves it, so two uses do not line up.
 - `p.slope('Leather032', 13, 15, 101)`: its relief, at 13 pixels per mm and up to 15 degrees steep.
 - `n(a)` centres a scan around zero, so `color*(1+.05*n(a))` changes it a little without shifting the tone.
+- Each piece starts its scans at another place. When one real surface is built from several `poly` pieces, that shows as patches of another tone. Give them one start at LOD0 in shape.py: `isl['case/front1'].update(root='case/front', at=(u, v), span=(w, h))`, where `at` is the piece's lowest corner on the whole surface in mm. `sheet` does this by itself where it cuts a long strip.
 - Every scan you name is downloaded when it is first needed. `python remaster.py find rubber black` searches 2,949 sets from ambientCG and Poly Haven.
 
 ## Wear
@@ -46,6 +47,14 @@ Everything is an array with one value per texel, so you paint with real position
 A label that goes round a curve lies on many strips. Its texture must run on from strip to strip with no gap or overlap, or letters double at every seam. No check sees that. Render the label close up and read every word.
 
 Draw text with Pillow and `font('arialbd.ttf', size)`; a computer without that font gets a similar one. The examples show how to lay a picture on a flat place in mm. Keep the contrast at 7 to 1, or 4.5 to 1 where it is worn. Copy the layout of a real label from the photo, and use symbols from published artwork.
+
+Wear never takes a word away. Let it thin a letter by a third at most, and leave numbers, switch marks and ratings whole. Words, numbers and units have to agree with each other: a scale that reads in steps of 1 g shows `0`, not `0.0`.
+
+A word touches nothing: not the number beside it, not a screw, not a seam. If it does not fit, use two lines or a smaller size, as the real one does.
+
+## Things that give light
+
+Displays, lamps and lit panels need the light value (the seventh return) on every piece of them, on the same sheet. If a film or a pane is cut into several pieces, check that all of them glow. Keep dirt on glass thin: a smoked window with blotches looks broken, not old.
 
 ## Old plastic
 

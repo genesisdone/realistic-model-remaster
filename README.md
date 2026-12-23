@@ -68,21 +68,21 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | prop | original | LOD0 | LOD1 | LOD2 | LOD3 | shows |
 |---|---|---|---|---|---|---|
 | [Office chair](examples/chair) | 436 | 31,273 | 9,395 | 2,438 | 743 | cushions, cast base, casters |
-| [Gurney](examples/gurney) | 1,550 | 56,564 | 22,648 | 7,391 | 2,175 | a folding frame with many parts |
-| [Fire extinguisher](examples/extinguisher) | 378 | 7,920 | 2,754 | 744 | 264 | the shortest one, with a full plan |
+| [Gurney](examples/gurney) | 1,550 | 34,717 | 14,325 | 5,818 | 1,985 | a folding frame with many parts |
+| [Fire extinguisher](examples/extinguisher) | 378 | 6,464 | 2,676 | 1,368 | 496 | the shortest one, with a full plan |
 | [Wheelchair](examples/wheelchair) | 2,242 | 43,208 | 14,600 | 4,810 | 2,008 | tubes, spoked wheels, cloth |
-| [Centrifuge](examples/centrifuge) | 85 | 9,224 | 846 | 272 | 106 | a small device with a dial, lamp and labels |
+| [Centrifuge](examples/centrifuge) | 85 | 7,616 | 3,492 | 1,186 | 299 | a small device with a dial, lamp and labels |
 
 Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes, the centrifuge 7.5, the gurney 8, the wheelchair 9 and the office chair 11. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
 
-These five were made while the tools were growing, before today's triangle ceilings, the curve check and the rule that far levels keep every piece. They are being rebuilt one after another. Until then `build` ends with FAIL lines for triangles, for missing `plugged` and `prints` lists, and for these:
+The gurney, the extinguisher and the centrifuge follow today's rules: every piece at every level, inside the triangle ceilings, every check passes. [Switch through their four levels here](https://genesisdone.github.io/realistic-model-remaster/#lods).
+
+The other two are older and still to be rebuilt. `build` ends with FAIL lines for them, and `shape` with `WRONG` lines:
 
 | example | what the checks still find |
 |---|---|
-| Office chair | about four times the triangle ceiling up close; eleven curves up to 1.0 mm off round |
-| Wheelchair | over three times the ceiling up close; eleven curves up to 0.9 mm off round |
-| Gurney | frame a little too even in roughness; pad open underneath on the farthest level; eleven curves just over the limit |
-| Fire extinguisher | seal tag 2 mm loose; label so close to the bottle that it can flicker; horn open inside; five curves up to 1.9 mm off round; far outlines change too much. Its small print also doubles at the seams, which no check found: only looking did |
+| Office chair | about four times the triangle ceiling up close; eleven curves up to 1.0 mm off round; far levels leave parts out |
+| Wheelchair | over three times the ceiling up close; eleven curves up to 0.9 mm off round; far levels leave parts out |
 
 A new prop should end with every check passing.
 
@@ -102,6 +102,12 @@ A new prop should end with every check passing.
 ## Used for
 
 [SR2 remodelling](https://genesisdone.github.io/sr2-remodelling/) remakes every model of Saints Row 2 with this. You can claim one and join.
+
+## Changes
+
+**23 December 2026.** Far levels keep the outline, corners and paint of the near one: the kit no longer blunts turned ends or moves paint when a level uses fewer rows, thins turned parts and bolts better, and warns with `WRONG SIZE` and `WRONG PAINT`. New: Allen screws, a `plain` finish for lit and clear surfaces, and [rules for far levels, curves, print and light](guide/shape.md#far-levels). The build now stops when the kit or a shape changed after baking, because every mark would land in the wrong place. The gurney, extinguisher and centrifuge examples are rebuilt.
+
+**22 December 2026.** Every piece at every level, lower triangle ceilings, checks for cables, print, far levels and unpainted spots, and the `finish` command.
 
 ## Limits
 

@@ -70,7 +70,7 @@ def thin(P,tol):
   a,b=P[i],P[j];d=b-a;l=(d*d).sum(-1);q=P[i+1:j]-a;t=np.clip((q*d).sum(-1)/np.maximum(l,1e-9),0,1);e=np.linalg.norm(q-t[...,None]*d,axis=-1).max(1);k=int(e.argmax())
   if e[k]>tol:keep.add(i+1+k);stack+=[(i,i+1+k),(i+1+k,j)]
  return np.array(sorted(keep))
-def sheet(name,kind,P,mat=M0,tol=1.,grain='v',dens=1.,least=(2,2),flat=None,rows=None,split=(),even=False):
+def sheet(name,kind,P,mat=M0,tol=1.,grain='v',dens=1.,least=(2,2),flat=None,rows=None,cols=None,split=(),even=False):
  """P is (rows, columns, 3). Texture follows real lengths. flat gives planar texture places instead.
  even gives every row the same places along it, so soft corners do not lean the texture over."""
  P=np.asarray(P,float);du=np.linalg.norm(np.diff(P,axis=1),axis=2);cu=np.concatenate([np.zeros((len(P),1)),du.cumsum(1)],1);full=cu[:,-1].max();x=cu-cu[:,-1:]/2+full/2
@@ -79,6 +79,7 @@ def sheet(name,kind,P,mat=M0,tol=1.,grain='v',dens=1.,least=(2,2),flat=None,rows
  if flat is not None:x,y=flat[...,0]-flat[...,0].min(),flat[...,1]-flat[...,1].min()
  key=cur['share']+'/'+name;old=key in isl;r=thin(P,TOL[lod]*tol);c=thin(P.transpose(1,0,2),TOL[lod]*tol)
  if rows is not None:r=np.array(rows)
+ if cols is not None:c=np.array(cols)
  for n,k in((least[0],'r'),(least[1],'c')):
   q=r if k=='r' else c;m=len(P) if k=='r' else P.shape[1]
   if len(q)<n:q=np.unique(np.rint(np.linspace(0,m-1,n)).astype(int))
@@ -89,11 +90,11 @@ def sheet(name,kind,P,mat=M0,tol=1.,grain='v',dens=1.,least=(2,2),flat=None,rows
  def cuts(k,at,Q,split=()):
   m=max(1,int(np.ceil(at[-1]*dens/globals().get('PIECE',430)))) # a shape may set PIECE (mm): longer pieces, fewer rings on long straight tubes
   if (m<2 and not len(split)) or flat is not None:return k,[(0,len(k)-1)]
-  far=thin(Q,TOL[3]*tol);far=far if len(far)>2*m else np.arange(len(at));e=sorted({int(far[np.abs(at[far]-at[-1]*i/m).argmin()]) for i in range(1,m)}|{int(i) for i in split}-{0,len(at)-1});k=np.unique(np.concatenate([k,np.array(e,int)]));q=[0]+[int(np.searchsorted(k,v)) for v in e]+[len(k)-1];return k,list(zip(q,q[1:]))
+  far=thin(Q,TOL[3]);far=far if len(far)>2*m else np.arange(len(at));e=sorted({int(far[np.abs(at[far]-at[-1]*i/m).argmin()]) for i in range(1,m)});e=[v for i,v in enumerate(e) if at[v]-at[e[i-1] if i else 0]>.1*at[-1]/m];e=sorted({*e,*map(int,split)}-{0,len(at)-1});z=len(at)-1;k=np.unique([v for v in map(int,k) if v in(0,z) or lod<1 or all(abs(at[v]-at[u])>2.2*TOL[lod] for u in[0,*e,z])]+[0,z]+list(e)).astype(int);q=[0]+[int(np.searchsorted(k,v)) for v in e]+[len(k)-1];return k,list(zip(q,q[1:]))
  r,cr=cuts(r,y[:,0],P);c,cc=cuts(c,x[np.ptp(x,1).argmax()]-x[np.ptp(x,1).argmax()].min(),P.transpose(1,0,2),split)
  for a,(r0,r1) in enumerate(cr):
   for b,(c0,c1) in enumerate(cc):
-   rr,kk=r[r0:r1+1],c[c0:c1+1];w=len(kk);f=np.s_[rr[0]:rr[-1]+1,kk[0]:kk[-1]+1];xb=x[f];xb=xb-(xb[:,:1]+xb[:,-1:])/2 if len(cc)>1 else xb;yb=yc[f]-(yc[f][:1]+yc[f][-1:])/2 if len(cr)>1 and flat is None and np.ptp(yc[f][-1]-yc[f][0])<.15*np.ptp(y[f]) else y[f];X,Y=xb[np.ix_(rr-rr[0],kk-kk[0])],yb[np.ix_(rr-rr[0],kk-kk[0])];o=(xb.min(),yb.min());k2=island(f'{name}.{a}.{b}' if len(cr)+len(cc)>2 else name,np.ptp(xb),np.ptp(yb),kind,grain,dens,mat)
+   rr,kk=r[r0:r1+1],c[c0:c1+1];w=len(kk);f=np.s_[rr[0] if len(cr)>1 else 0:rr[-1]+1 if len(cr)>1 else len(P),kk[0] if len(cc)>1 else 0:kk[-1]+1 if len(cc)>1 else P.shape[1]];xb=x[f];xb=xb-(xb[:,:1]+xb[:,-1:])/2 if len(cc)>1 else xb;yb=yc[f]-(yc[f][:1]+yc[f][-1:])/2 if len(cr)>1 and flat is None and np.ptp(yc[f][-1]-yc[f][0])<.15*np.ptp(y[f]) else y[f];r_=rr-(rr[0] if len(cr)>1 else 0);k_=kk-(kk[0] if len(cc)>1 else 0);X,Y=xb[np.ix_(r_,k_)],yb[np.ix_(r_,k_)];o=(xb.min(),yb.min());k2=island(f'{name}.{a}.{b}' if len(cr)+len(cc)>2 else name,np.ptp(xb),np.ptp(yb),kind,grain,dens,mat)
    if len(cr)+len(cc)>2 and 'root' not in isl[k2]:isl[k2].update(root=key,at=(float(x[f][0,0]),float(yc[f][0,0])),span=(float(np.ptp(x)),float(np.ptp(y)))) # where this piece sits on the whole panel, so its scans carry on across the cut
    add(P[np.ix_(rr,kk)].reshape(-1,3),[(i*w+j,i*w+j+1,i*w+w+j+1,i*w+w+j) for i in range(len(rr)-1) for j in range(w-1)],np.stack([X-o[0],Y-o[1]],-1).reshape(-1,2),k2)
  return r,c
@@ -109,12 +110,13 @@ def ring(w,h,r,n=8):
  for k,(i,j) in enumerate(((1,-1),(1,1),(-1,1),(-1,-1))):p+=[(i*(w/2-r)+r*sin(t),j*(h/2-r)-r*cos(t)) for t in np.linspace(k*pi/2,(k+1)*pi/2,n+1)] if r>.01 else [(i*w/2,j*h/2)]
  return np.array(p[1:]+p[:2])
 def rounded(pts,rad,n=10):
- """Polygon with its corners rounded. Closed, starting at the first corner."""
+ """Polygon with its corners rounded. Closed, starting at the SECOND corner given: a plain box for the far levels starts there too (square(pts))."""
  pts=[A(*p) for p in pts];o=[(pts[0]+pts[1])/2]
  for i in range(1,len(pts)+1):
   p=pts[i%len(pts)];a=unit(pts[i-1]-p);b=unit(pts[(i+1)%len(pts)]-p);r=rad[i%len(pts)];h=np.arccos(np.clip(a@b,-1,1))/2;d=r/np.tan(h);c=p+unit(a+b)*r/sin(h);s=p+a*d-c;e=p+b*d-c;w=np.arccos(np.clip(s@e/(r*r),-1,1))
   o+=[c+(s*sin((1-t)*w)+e*sin(t*w))/sin(w) for t in np.linspace(0,1,n+1)]
  return np.array(o[1:]+o[:2])
+def square(pts):pts=[A(*p) for p in pts];return np.array(pts[1:]+pts[:2]) # the same outline as rounded(), with sharp corners
 def inset(L,d):
  """Closed loop moved inward by d (outward if negative)."""
  q=L[:-1];a=np.roll(q,1,0);b=np.roll(q,-1,0);e=lambda v:v/np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-9);n=lambda v:np.stack([-v[:,1],v[:,0]],1);s=1 if (q[:,0]*b[:,1]-b[:,0]*q[:,1]).sum()>0 else -1
@@ -140,10 +142,33 @@ def turn(name,kind,prof,fr=W,n=48,grain='u',tol=1.,least=8,start=0.,shape=None,d
  if not shape:n=next(k_ for k_ in (12,16,24,32,48,64) if pr[:,0].max()*(1-cos(pi/k_))<=TOL[0]*max(tol,.8) or k_==64) # as few sides as the size needs; every count halves cleanly farther away
  th=np.linspace(0,2*pi,n+1)+start;d=np.diff(pr,axis=0);disc=np.abs(d[:,0])>np.abs(d[:,1])*1.2;i=0;k=0;big=pr[:,0].max()
  # every level keeps an even share of the same sides: as few as its size error allows
- low=(10,8,6,5)[lod]
+ low=(10,8 if big>6 else 6,6 if big>4 else 4,5)[lod] # pins and lamps a few millimetres wide need fewer
  if shape:step=max(k_ for k_ in range(1,(1,2,4,8)[lod]+1) if n%k_==0)
  else:step=max([k_ for k_ in range(1,n//low+1) if n%k_==0 and big*(1-cos(pi*k_/n))<=TOL[lod]*tol] or [1])
  keep=np.arange(0,n+1,step)
+ if lod: # farther away: the whole outline is thinned at once, and what is left wears the paint of the stretch it stands for. Pass the same outline at every level.
+  runs=[]
+  while i<len(d):
+   j=i
+   while j<len(d) and disc[j]==disc[i]:j+=1
+   runs.append((i,j));i=j
+  L=np.concatenate([[0],np.hypot(*d.T).cumsum()]);R=thin(np.dstack([pr[:,:1],pr[:,1:]]),TOL[lod]*tol).tolist();R=sorted(set(R)|{q for q,e_,m_,g in((runs[0][1],0,R[1],0),(runs[-1][0],-1,R[-2],-1)) if disc[runs[g][0]] and pr[e_,0]<1e-6 and pr[q,0]>.3*big and abs(pr[m_,1]-pr[e_,1])>.35*big});seg=[] # a blunt end stays blunt, never a cone
+  for u,v in zip(R,R[1:]):
+   g=max(range(len(runs)),key=lambda q:min(L[v],L[runs[q][1]])-max(L[u],L[runs[q][0]]))
+   if seg and seg[-1][0]==g:seg[-1][1].append(v)
+   else:seg.append((g,[u,v]))
+  for e_,(g,R_) in enumerate(seg):
+   i,j=runs[g];q=pr[i:j+1];f_=lambda r:np.array([r*(shape(t,r) if shape else 1) for t in th[keep]]);a=np.array([f_(pr[u,0]) for u in R_]);T_=th[keep];P=fr(a*np.cos(T_),a*np.sin(T_),pr[R_,1:2]);w=len(keep)
+   if disc[i]:
+    b=np.array([f_(np.clip(pr[u,0],q[:,0].min(),q[:,0].max())) for u in R_]);F_=np.array([r*(shape(t,r) if shape else 1) for r in(q[:,0].max(),) for t in th]);x0,y0=(F_*np.cos(th)).min(),(F_*np.sin(th)).min();W_,H_=np.ptp(F_*np.cos(th)),np.ptp(F_*np.sin(th));T=np.stack([b*np.cos(T_)-x0,b*np.sin(T_)-y0],-1)
+   else:W_,H_=(th[-1]-th[0])*q[:,0].mean(),L[j]-L[i];T=np.stack([np.repeat(((T_-th[0])*q[:,0].mean())[None],len(R_),0),np.repeat(np.clip(L[R_]-L[i],0,H_)[:,None],w,1)],-1)
+   T=T.reshape(-1,2);key=island(f'{name}{g}',W_,H_,kind,'round' if disc[i] else grain,dens,M0);m_=len(R_);U0,U1=0,m_-1;fl=[] # an end that is nearly flat closes with one face instead of a fan round its middle
+   if m_>2 and pr[R_[-1],0]<1e-6 and abs(pr[R_[-1],1]-pr[R_[-2],1])<=1.5*TOL[lod]*max(tol,.8) or m_==2 and e_>0 and pr[R_[-1],0]<1e-6 and abs(pr[R_[-1],1]-pr[R_[-2],1])<=1.5*TOL[lod]*max(tol,.8):U1=m_-2;fl.append(tuple(U1*w+v for v in range(w-1)))
+   add(P.reshape(-1,3),[(u*w+v,u*w+v+1,u*w+w+v+1,u*w+w+v) for u in range(U0,U1) for v in range(w-1)]+fl,T,key)
+   if cap and lod>1:
+    for row,end in((0,e_==0),(len(R_)-1,e_==len(seg)-1)):
+     if end and pr[R_[row],0]>.1:add(P[row,:-1],[tuple(range(w-1))],T.reshape(len(R_),w,2)[row,:-1],key)
+  return
  while i<len(d):
   j=i
   while j<len(d) and disc[j]==disc[i]:j+=1
@@ -166,9 +191,9 @@ def plate(name,kind,L,t,fr,b=.6,holes=(),grain='u',tol=1.,dens=1.,mat=M0,under=N
 def circle(r,x=0,y=0,n=24):t=np.linspace(0,2*pi,n+1);return np.stack([x+r*np.cos(t),y+r*np.sin(t)],1)
 def stamp_(name,fr,r,kind,cross=False):
  if not lod:STAMPS.append(dict(name=name,o=fr(0,0,0).tolist(),z=unit(fr(0,0,1)-fr(0,0,0)).tolist(),x=unit(fr(1,0,0)-fr(0,0,0)).tolist(),r=float(r),kind=kind,cross=cross))
-def screw(name,fr,r,h,kind='zinc'):
+def screw(name,fr,r,h,kind='zinc',drive=True):
  """Pan head, twelve sides near by, six and four farther away. The cross recess is painted with depth: at this size it costs more triangles than the whole head."""
- stamp_(name,fr,r,kind,True)
+ stamp_(name,fr,r,kind,drive) # drive 'hex' paints a socket for a hexagon key
  if lod>1:
   with part(name,2,face=fr.z):o=circle(r*.95,n=6)[:-1];poly('top',kind,fr(o[:,0],o[:,1],h*.8),o*.84,dens=1.5)
   return
@@ -177,12 +202,15 @@ def screw(name,fr,r,h,kind='zinc'):
   o=np.stack([r*.8*np.cos(t[:-1:k]),r*.8*np.sin(t[:-1:k])],1);poly('top',kind,fr(o[:,0],o[:,1],h),o,dens=1.5)
 def bolt(name,fr,af=13.,h=5.5,washer=True,kind='zinc',upto=1):
  stamp_(name,fr,af/2,kind)
- with part(name,upto):
-  R=af/2/cos(pi/6);w=1.6 if washer else 0
-  if washer:turn('w',kind,[(0,-.4),(af*.72,-.4),(af*.72,w-.3),(af*.68,w),(0,w)],fr,24)
+ R=af/2/cos(pi/6);w=1.6 if washer else 0
+ if lod<2: # from the third level on the washer is part of the painted base
+  with part(name,upto):
+   if washer:turn('w',kind,[(af*.72,-.4),(af*.72,w-.3),(af*.68,w),(0,w)],fr,24,tol=1.4)
  with part(name+'_hex',upto):
+  if lod>1: # farther away: six flats and a plain top
+   t=np.linspace(0,2*pi,7);sheet('side',kind,np.array([fr(R*np.cos(t),R*np.sin(t),z) for z in(w-.2,w+h)]),grain='u',tol=.01);t=t[:-1];poly('crown',kind,fr(R*np.cos(t),R*np.sin(t),w+h),af*.46*np.stack([np.cos(t),np.sin(t)],1));return
   t=np.linspace(0,2*pi,7);q=[(R,w-.2),(R,w+h*.82)];sheet('side',kind,np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in q]),grain='u',tol=.01);t=np.linspace(0,2*pi,13);i=lambda a:np.minimum(a,af/2/np.maximum(.5,np.cos((t+pi/6)%(pi/3)-pi/6)))
-  rr=[R/np.maximum(1,1)*cos(pi/6)/np.cos((t)%(pi/3)-pi/6),np.full(13,af*.46)];sheet('cham',kind,np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in zip(rr,(w+h*.82,w+h))]),grain='u',tol=.01,even=True);sheet('crown',kind,np.array([fr(a*np.cos(t),a*np.sin(t),w+h+z) for a,z in((af*.46,0),(0,.0))]),grain='round',tol=.01,flat=np.array([np.stack([a*np.cos(t),a*np.sin(t)],1) for a in(af*.46,0)]))
+  rr=[R/np.maximum(1,1)*cos(pi/6)/np.cos((t)%(pi/3)-pi/6),np.full(13,af*.46)];sheet('cham',kind,np.array([fr(a*np.cos(t),a*np.sin(t),z) for a,z in zip(rr,(w+h*.82,w+h))]),grain='u',tol=.01,even=True);t=t[:-1];poly('crown',kind,fr(af*.46*np.cos(t),af*.46*np.sin(t),w+h),af*.46*np.stack([np.cos(t),np.sin(t)],1))
 def rivet(name,fr,r,h,kind='enamel',upto=0):
  stamp_(name,fr,r,kind)
  if lod>1:

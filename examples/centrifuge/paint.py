@@ -29,8 +29,8 @@ def arcs(p,x,y,seed,n_,W_,H_,L,b,ang=.5):
  for _ in range(n_):
   x0,y0,l,w,an,cu,t=g.uniform(-W_,W_),g.uniform(-H_,H_),g.uniform(*L),g.uniform(*b),g.normal(0,ang),g.normal(0,.0012),g.uniform(.3,1.);u=(x-x0)*np.cos(an)+(y-y0)*np.sin(an);v=-(x-x0)*np.sin(an)+(y-y0)*np.cos(an)-cu*u*u;k=np.maximum(k,t*ga(v,w)*step(np.abs(u),l*.5,l*.3))
  return k*sat(.45+.4*cl(p,2.2,seed))
-def chipped(p,q,c,r,m,h,bias,rust,mm=3.6,prime=(148,147,141)):
- ch=step(bias+.30*spots(p,11,mm,.5)-.90,0,.10);ch=np.maximum(ch,.9*step(spots(p,15,mm,.006)-.6*(1-sat(.2+q.cloud)),0,.35));deep=step(spots(p,12,mm*.6,.5),-.1,.5)*ch;ru=step(spots(p,14,mm*.8,.35)+rust,0,.5)*deep
+def chipped(p,q,c,r,m,h,bias,rust,mm=3.6,prime=(148,147,141),pits=1.):
+ ch=step(bias+.30*spots(p,11,mm,.5)-.90,0,.10);ch=np.maximum(ch,.9*pits*step(spots(p,15,mm,.006)-.6*(1-sat(.2+q.cloud)),0,.35));deep=step(spots(p,12,mm*.6,.5),-.1,.5)*ch;ru=step(spots(p,14,mm*.8,.35)+rust,0,.5)*deep
  t=full(p,prime);t=mix(t,deep,(122,119,113));t=mix(t,ru,(108,64,38));c=c*(1-ch[...,None])+t*ch[...,None];r=r*(1-ch)+.58*ch;m=m+.55*ch*deep*(1-ru);h=h-.09*ch;halo=sat(cv.GaussianBlur(ru,(0,0),2.2*p.s)*1.7-ch);return mix(c,.45*halo,(128,86,54)),r+.1*halo,sat(m),h
 def paintc(p,w,base):
  a=n(p.S('PaintedMetal014','Roughness',6,61));c=full(p,base)*(1+.012*n(p.S('Metal041A','Color',5,62))+.008*a)[...,None];r=.46+.035*a;m=np.zeros(p.shape,'f');h=np.full(p.shape,.5,'f')+.004*a;s=1.*p.slope('Plastic010',4,7.,64);return c,r,m,h,s
@@ -38,15 +38,20 @@ FT=3.6
 def base(p,w,col=(156,165,157)):
  "Hammer-smooth air-dried paint with the original's soft pale and warm clouds."
  a=n(p.S('PaintedMetal014','Roughness',14,61));b1=n(p.S('SurfaceImperfections016',k=3.,i=5));b2=n(p.S('SurfaceImperfections008',k=1.6,i=6));c=full(p,col)*(1+.012*a)[...,None]
- c=c*(1+.030*b1+.03*b2)[...,None];c=c*(1+sat(.5*b2)[...,None]*np.array([.03,.005,-.05],'f'));c=c*(1+sat(-.5*b2)[...,None]*np.array([-.03,.0,.02],'f'));r=.47+.035*a+.05*b1;h=np.full(p.shape,.5,'f')+.006*a;s=1.1*p.slope('Plastic013B',14,8.,64);return c,r,np.zeros(p.shape,'f'),h,s
+ c=c*(1+.018*b1+.016*b2)[...,None];c=c*(1+sat(.5*b2)[...,None]*np.array([.015,.0,-.02],'f'));r=.47+.035*a+.05*b1;h=np.full(p.shape,.5,'f')+.006*a;s=1.1*p.slope('Plastic013B',14,8.,64);return c,r,np.zeros(p.shape,'f'),h,s
+def slits(a,b,c,st,n,rows,hw,hh):
+ "Dark punched slots for the far levels, where the holes are closed: along a from c in steps st, rows at b."
+ i=np.clip(np.rint((a-c)/st),0,n-1);return ((np.abs(a-c-i*st)<hw)&(np.minimum(*[np.abs(b-q) for q in rows])<hh)).astype('f')
 def cover(p,w):
- c,r,m,h,s=base(p,w,(110,137,125));x,y,z=p.x,p.y,p.z-FT;N=p.N
+ c,r,m,h,s=cover_(p,w);y,z=p.y,p.z-FT;k=slits(y,z,17.6,49.8/7,8,(38,56),1.02,6.9)*(np.abs(p.x)>59.9)+slits(y,p.x,17.6,49.8/7,8,(-12.75,9.75),1.02,9.1)*(z>93.9);return mix(c,k,(20,20,19)),r+.2*k,m,h*(1-k)+.2*k,s
+def cover_(p,w):
+ c,r,m,h,s=base(p,w,(114,154,138));r=r-.07;x,y,z=p.x,p.y,p.z-FT;N=p.N
  seam=ga(y-(91.5-7.6),.28)*(np.abs(N[...,1])<.5);h=h-.12*seam;c=mix(c,.55*seam,(70,72,66)) # folded rear flange shows as a line round the box
  if not w:return c,sat(r),m,h,s
  q=soil(p);f=cl(p,3.,81);f2=cl(p,8.,22);c=c*(1-sat(.4+.4*f)[...,None]*np.array([.0,.02,.07],'f'))
  up=step(N[...,2],.6,.9);dn=step(N[...,2],-.6,-.9);sd=(1-up)*(1-dn)
  fr=np.maximum(ga(y+92,1.6),.7*ga(y-91.5,1.6));e=np.minimum(60-np.abs(x),47-np.abs(z-47));bend=ga(np.hypot(np.maximum(np.abs(x)-57,0),np.maximum(np.abs(z-47)-44,0))-3,.9)
- c,r,m,h=chipped(p,q,c,r,m,h,1.0*p.crest*(.5+.45*q.cloud)+.62*fr*sat(.35+.6*f2)+.42*bend*sat(.25+.6*f),-.35,1.3,(128,130,122))
+ c,r,m,h=chipped(p,q,c,r,m,h,1.0*p.crest*(.5+.45*q.cloud)+.62*fr*sat(.35+.6*f2)+.42*bend*sat(.25+.6*f),-.6,1.3,(128,130,122),.1)
  k=arcs(p,x+0*y,y,5,46,70,100,(8,70),(.12,.5),.6)*up;c=mix(c,.55*k,(104,106,98));h=h-.03*k;r=r+.08*k
  k=arcs(p,y,z-47,9,30,95,46,(8,60),(.15,.7),.12)*sd;c=mix(c,.55*k,(66,66,62));r=r+.03*k
  d=np.hypot(x+16,y+38);k=(ga(d-31,.8)+.5*ga(d-29.4,.5))*sat(.45+.5*np.sin(np.arctan2(y+38,x+16)*2+1)+.4*f)*up;c=mix(c,.5*k,(116,92,62)) # cup ring
@@ -57,10 +62,10 @@ def cover(p,w):
  d=np.hypot(x+49,y-80);k=ga(d-5.6,.7)*dn;c=mix(c,.8*k,(104,82,48));k=step(d,5.4,4.9)*dn;c=mix(c,.4*k,(150,132,92)) # glue ring of the lost foot
  k=sat(p.crease)*.8;c=mix(c,.7*k,(56,53,44));r=r+.15*k;return c,sat(r),sat(m),h,s
 def grey(p,w):
- c,r,m,h,s=plastic(p,w,(92,96,92),.48,relief=8.);k0=p.key.split('/')[0];X,Z=p.x-22,p.z-(47+FT-18.2);a=np.radians(14);u=X*np.cos(a)+Z*np.sin(a);v=-X*np.sin(a)+Z*np.cos(a)
- if k0=='pointer':ln=step(np.abs(v),.62,.42)*step(u,-1,-1.4)*(p.N[...,1]<-.5);c=mix(c,(.7 if w else .95)*ln,(196,195,184))
+ c,r,m,h,s=plastic(p,w,(40,41,42),.40,relief=8.);k0=p.key.split('/')[0];X,Z=p.x-22,p.z-(47+FT-18.2);a=np.radians(14);u=X*np.cos(a)+Z*np.sin(a);v=-X*np.sin(a)+Z*np.cos(a)
+ if k0 in('pointer','knob'):ln=step(np.abs(v),.72,.52)*step(u,-1,-1.4)*step(np.hypot(u,v),12.9,12.6)*(p.N[...,1]<-.5);c=mix(c,(.7 if w else .95)*ln,(196,195,184))
  if w:
-  q=soil(p);f=cl(p,5.,21);k=sat(p.crest*(.8+.4*f));r=r-.14*k;c=mix(c,.4*k,(132,136,130));k=sat(p.crease*1.2)*sat(.6+.4*q.film);c=mix(c,.75*k,(58,53,43));r=r+.12*k;k=sat(.2+.4*q.film);c=mix(c,.25*k,(120,113,98));d=np.hypot(X-13.3,Z-7.7);t=step(d+.4*f,2.,1.3);c=mix(c,t,(140,143,137));h=h-.2*t;r=r+.15*t
+  q=soil(p);f=cl(p,5.,21);k=sat(p.crest*(.8+.4*f));r=r-.14*k;c=mix(c,.5*k,(92,92,88));k=sat(p.crease*1.2)*sat(.6+.4*q.film);c=mix(c,.6*k,(84,77,63));r=r+.12*k;k=sat(.2+.4*q.film);c=mix(c,.22*k,(120,113,98))
  return c,sat(r),m,h,s
 def dark(p,w):
  c=full(p,(21,21,20));mesh=(np.sin(p.u*2*pi/1.3)*np.sin(p.v*2*pi/1.3)>.0).astype('f');c=c*(1+.7*mesh)[...,None];r=np.full(p.shape,.75,'f');h=np.full(p.shape,.5,'f')+.05*mesh
@@ -80,6 +85,7 @@ def rubber(p,w):
  c,r,m,h,s=rubberlike(p,w,(42,41,40),1.)
  if w:
   q=soil(p);f=cl(p,1.8,21);k=sat(.35+.45*f);c=mix(c,.38*k,(98,93,83));r=r+.06*k
+  if p.key.startswith('back_foot'):c=mix(c,.6*k,(52,50,47))
   if p.key.startswith('back_foot'):k=step(p.x,-394,-398)*sat(.4+.5*f);c=mix(c,.6*k,(150,146,134))
  return c,sat(r),m,h,s
 def lab(p,c,r,m,h,s,im,W_,H_,X,Y,on,rough,metal_=0.):
@@ -169,7 +175,7 @@ def dial(p,c,r,h,u,v,on):
  for i in range(16):
   a=pi/2-i*2*pi/17;L_=(19.6,22.2) if i in(0,3,5,7,9,12,15) else(19.6,21.2);d.line((cx+L_[0]*k*np.cos(a),cy-L_[0]*k*np.sin(a),cx+L_[1]*k*np.cos(a),cy-L_[1]*k*np.sin(a)),fill=WH,width=9)
   if i in(0,3,5,7,9,12,15):d.text((cx+24.1*k*np.cos(a),cy-24.1*k*np.sin(a)),str(i),font=A_(int(3.5*k)),fill=WH,anchor='mm')
- d.text((53.6*k,49.6*k),'Timer-Minutes',font=A_(int(2.1*k)),fill=WH,anchor='rm');d.text((46.6*k,6.6*k),'ON',font=A_(int(2.1*k)),fill=WH,anchor='mm')
+ [d.text((54.4*k,y*k),t,font=A_(int(2.1*k)),fill=WH,anchor='rm') for y,t in((47.,'Timer'),(49.6,'Minutes'))];d.text((46.6*k,6.6*k),'ON',font=A_(int(2.1*k)),fill=WH,anchor='mm')
  X,Y=u-53,v-1;t=step(np.maximum(np.abs(X)-28,np.abs(Y+0)-26),.1,-.1)*on;q=stamp(p,im,W_,52.,np.clip(X+28,0,W_),np.clip(Y+26,0,52));return c*(1-t[...,None])+q*t[...,None],r*(1-t)+.42*t,h+.02*t,t
 def plate(p,w):
  a=n(p.S('Plastic010','Roughness',6,3)) if 0 else n(p.S('SurfaceImperfections014',k=3.,i=3));c=full(p,(186,188,176))*(1+.02*a)[...,None];r=.42+.04*a;m=np.zeros(p.shape,'f');h=np.full(p.shape,.5,'f');s=p.slope('Plastic013B',6,4.,4);u,v=slope(p);on=step(p.N[...,1],.5,.7)
@@ -220,7 +226,6 @@ def mesh(p,w):
  c=c*(1-wi[...,None])+full(p,(150,148,140))*(.55+.5*ht)[...,None]*wi[...,None];m=wi*.85;r=r*(1-wi)+.42*wi
  if w:f=cl(p,3.,22);k=wi*sat(.3+.5*f);c=mix(c,.5*k,(106,96,76));m=m*(1-.5*k);k=(1-wi)*step(np.minimum(da,db),.42,.9)*0+ga(np.minimum(da,db)-.5,.2)*sat(.4+.5*f);c=mix(c,.45*k,(138,132,120))
  h=.18+.34*ht*wi;return c,sat(r),sat(m),h.astype('f'),np.zeros((*p.shape,2),'f')
-def meshfar(p,w):R=np.hypot(p.x-56,p.y+24);c=full(p,(74,71,64));c=mix(c,step(R,19.5,20.5),(140,137,128));k=step(R,19.5,20.5);return c,np.full(p.shape,.5,'f'),.6*k.astype('f'),np.full(p.shape,.5,'f'),np.zeros((*p.shape,2),'f')
 def latchwin(p,w):
  c,r,m,h,s=plastic(p,w,(52,20,24),.22,relief=3.)
  if w:k=arcs(p,p.x-56,p.z-160,15,30,24,4,(2,16),(.1,.35),1.2);c=mix(c,.6*k,(140,128,120));q=soil(p);k=sat(.3+.5*q.film);c=mix(c,.35*k,(110,98,86));r=r+.2*k
