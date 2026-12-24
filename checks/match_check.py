@@ -75,6 +75,7 @@ def plan(J,root='.'):
   if not m.get('photo'):out.append(f'{w}: match names no photo')
   if len(m.get('front',[]))!=3:out.append(f'{w}: which side does the photo look at? (front)')
   if not str(m.get('photo','')).startswith('http') and m.get('photo') and len(m.get('box',[]))!=4:out.append(f'{w}: where is the part in the photo? (box)')
+  if 'without' in m and not (isinstance(m['without'],dict) and all(len(str(v))>14 for v in m['without'].values())):out.append(f'{w}: without: name each piece the photo was made without, and how one sees that it is off')
   for l in m.get('level',[]):
    if not {'a','b','mm'}<=set(l) or len(str(l.get('seen','')))<8:out.append(f'{w}: a level needs a, b, mm and what the photo shows (seen)')
   for l in m.get('gap',[]):
@@ -105,9 +106,8 @@ class Front:
    x=lo[0]+np.arange(i0,i1)*h;y=(lo[1]+np.arange(j0,j1)*h)[:,None];A_,B_,C_=t;d=(B_[1]-C_[1])*(A_[0]-C_[0])+(C_[0]-B_[0])*(A_[1]-C_[1])
    if abs(d)<1e-9:continue
    p=((B_[1]-C_[1])*(x-C_[0])+(C_[0]-B_[0])*(y-C_[1]))/d;r=((C_[1]-A_[1])*(x-C_[0])+(A_[0]-C_[0])*(y-C_[1]))/d;z=p*A_[2]+r*B_[2]+(1-p-r)*C_[2];S=Z[j0:j1,i0:i1];m=(p>=-1e-6)&(r>=-1e-6)&(p+r<=1+1e-6)&(z>S);S[m]=z[m];I[j0:j1,i0:i1][m]=i
-  s.Z,s.I=Z,I;s.K=np.where(I>=0,N[I],'');n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])@s.B;s.n=n/np.maximum(np.linalg.norm(n,axis=1),1e-12)[:,None]
- def mask(s,z):
-  g=set(k for k in np.unique(s.K) if k and fits(k,z));return np.isin(s.K,list(g)) if g else np.zeros(s.K.shape,bool)
+  s.Z,s.I=Z,I;s.K=np.where(I>=0,N[I],'');s.U,c=np.unique(s.K,return_inverse=True);s.C=c.reshape(s.K.shape);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])@s.B;s.n=n/np.maximum(np.linalg.norm(n,axis=1),1e-12)[:,None]
+ def mask(s,z):return np.array([bool(k) and bool(fits(k,z)) for k in s.U],bool)[s.C] # pieces are compared by number: much quicker than by name
  def level(s,a,b):
   "How far a stands out from b where they meet: the faces a little way in from the seam, not its rounded edges."
   from scipy import ndimage as nd
@@ -125,13 +125,17 @@ class Front:
   "Pairs of pieces that border each other in view over a good part of the smaller one's edge."
   from scipy import ndimage as nd
   g={}
-  for k in np.unique(s.K[s.K!='']):g.setdefault(kind(k),[]).append(k)
-  M={q:np.isin(s.K,v) for q,v in g.items()};R={q:m&~nd.binary_erosion(m) for q,m in M.items()};out=[];mine={kind(k) for k in own}
+  for i,k in enumerate(s.U):
+   if k:g.setdefault(kind(k),[]).append(i)
+  M={}
+  for q,v in g.items():t=np.zeros(len(s.U),bool);t[v]=True;M[q]=t[s.C]
+  R={q:m&~nd.binary_erosion(m) for q,m in M.items()};n={q:int(m.sum()) for q,m in M.items()};l_={q:int(m.sum()) for q,m in R.items()};out=[];mine={kind(k) for k in own};far=max(2.6,2.5*s.h);w=int(far/s.h)+3
   for a in sorted(mine&set(M)):
-   d=nd.distance_transform_edt(~M[a])*s.h
+   if n[a]<12:continue
+   y,x=np.nonzero(M[a]);c=np.s_[max(0,y.min()-w):y.max()+w+1,max(0,x.min()-w):x.max()+w+1];d=(nd.distance_transform_edt(~M[a][c])*s.h)<far # only the neighbourhood of a can touch it
    for b in M:
-    if b==a or b in mine and b<a or M[a].sum()<12 or M[b].sum()<12:continue
-    t=(R[b]&(d<max(2.6,2.5*s.h))).sum();l=min(R[a].sum(),R[b].sum())
+    if b==a or b in mine and b<a or n[b]<12:continue
+    t=(R[b][c]&d).sum();l=min(l_[a],l_[b])
     if t>max(6,.22*l):out.append((a,b))
   return out,M
 def hull(s,m):
@@ -178,6 +182,7 @@ def measure(J,T,N,folder=None,looked=None):
  out=[];n=0;said={};names=sorted(set(N)-{''});parts=[q for q in J.get('parts',[]) if q.get('pieces')]
  for q in parts:
   for l in (q.get('match') or {}).get('level',[]):said.setdefault(q['part'],[]).append((l['a'],l['b']))
+ T0,N0=T,N
  every=[p for v in said.values() for p in v];tiny=[z for q in parts if small(q) for z in q['pieces']];ask=set()
  link={}
  def group(k):
@@ -191,6 +196,8 @@ def measure(J,T,N,folder=None,looked=None):
   if not m or 'same_as' in m or 'hidden' in m or len(m.get('front',[]))!=3:continue
   w=q['part'];own=[k for k in names if fits(k,q['pieces']) and (not m.get('side') or fits(k,m['side']))];hang=[z for k in('level','gap') for l in m.get(k,[]) for z in(*lst(l['a']),*lst(l['b']))]+[z for l in m.get('outline',[]) for z in lst(l['on'])]
   if not own:out.append(f'{w}: none of its pieces is on the model');continue
+  off=m.get('without') or {};T,N=T0,N0 # what had been taken off when the photo was made does not stand in the way here either
+  if off:s_=np.array([not (fits(k,list(off)) and k not in own) for k in N0]);T,N=T0[s_],N0[s_]
   n+=1;F=Front(T,N,np.isin(N,own),m['front']);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
   for l in m.get('level',[]):
    a,b=side(l['a']),side(l['b']);v=F.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
@@ -286,6 +293,7 @@ def test():
  L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,looked=[]),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
  strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
+ lid=handle(extra=dict(lid=box(-60,200,-60,100,60,63)));off=J(without=dict(lid='the photo was made with the lid lifted off'));assert bad(J(),lid) and not bad(off,lid) and not plan(off)[0] and plan(J(without=dict(lid='off')))[0],'a piece the photo was made without'
  print(f'buttons: 1 true slot passes, also seen from a slant, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');a=sys.argv[1:]
