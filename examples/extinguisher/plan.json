@@ -310,40 +310,10 @@
   }
  ],
  "fasteners": [
-  {
-   "id": "band-bolt",
-   "type": "machine screw 1/4-20 with nut",
-   "head": "hex 7/16 in",
-   "drive": "hex with slot",
-   "finish": "zinc",
-   "size_mm": [
-    11.1,
-    4,
-    22
-   ],
-   "count": 1,
-   "where": "horn clip of the band",
-   "photos": [
-    "ext-used"
-   ]
-  },
-  {
-   "id": "lever-rivet",
-   "type": "solid rivet 5 mm",
-   "head": "dome 9 mm",
-   "drive": "none",
-   "finish": "chrome",
-   "size_mm": [
-    9,
-    2.6,
-    26
-   ],
-   "count": 1,
-   "where": "valve head, through both levers",
-   "photos": [
-    "ext-front"
-   ]
-  }
+  {"id": "band-bolt", "type": "machine screw 1/4-20", "head": "hex 7/16 in", "drive": "hex with slot", "finish": "zinc", "size_mm": [11.1, 4, 22], "count": 1, "where": "horn clip of the band", "photos": ["ext-used"], "pieces": ["clip_bolt"], "known": "photo"},
+  {"id": "band-nut", "type": "nut 1/4-20", "head": "hex 7/16 in", "drive": "hex", "finish": "zinc", "size_mm": [11.1, 5.2], "count": 1, "where": "horn clip of the band", "photos": ["ext-used"], "pieces": ["clip_nut"], "known": "photo"},
+  {"id": "lever-rivet", "type": "solid rivet 5 mm", "head": "dome 9 mm", "drive": "none", "finish": "chrome", "size_mm": [9, 2.6, 26], "count": 4, "where": "valve head, both ends of the two rivets through the levers", "photos": ["ext-front"], "pieces": ["rivet#"], "known": "photo"},
+  {"id": "swivel-nut", "pieces": ["nut"], "type": "knurled hose swivel nut 24 mm", "head": "round knurled", "drive": "by hand", "finish": "chrome", "size_mm": [24, 24, 14], "count": 1, "where": "hose end at the valve outlet", "photos": ["ext-front"], "known": "photo"}
  ],
  "moving": [
   {

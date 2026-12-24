@@ -27,7 +27,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 | `dimensions` | 6 or more: `what`, `mm`, `from` (measured, manual page, or scaled from which photo) |
 | `views` | photo ids for `front`, `back`, `side`, `top`, `underside`; without a photo: `none`, `tried`, `instead` |
 | `parts` | `id`, `shape` (how it is made), `size_mm`, `joins`, `photos`, `material`, `details` |
-| `fasteners` | `id`, `type`, `head`, `drive`, `finish`, `size_mm`, `count`, `where`, `photos` |
+| `fasteners` | `id`, `type` with its thread (`bolt M8 x 25`), `head`, `drive`, `finish`, `size_mm` (first the width of the head as seen, across the flats for a hexagon), `count`, `where`, `photos`, `pieces` (names in `shape.py`, `#` for numbers), `known`: `published` with `source`, `photo` or `standard`; `washer_mm` for a washer or flange that is its own piece |
 | `moving` | `part`, `travel`, `gap_mm` |
 | `cushions` | `part`, `crown_mm`, `sag_mm`, `creases`, `seams` |
 | `glow` | `part`, `color`, `where` |

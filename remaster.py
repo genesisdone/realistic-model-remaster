@@ -95,6 +95,7 @@ def check(f):
  J=[('surface','surface_check.py',[g[0],f/'model.json'],'no flat color'),('fit','fit_check.py',[g[0],f/'fit.json'],'pieces fit, nothing floats or flickers'),('triangles','topology_check.py',g+(['--class',C['class']] if C.get('class') else []),'triangle use'),('curves','facet_check.py',[g[0],f/'fit.json'],'curves are curves'),('cables and print','connect_check.py',[g[0],f/'fit.json'],'cables sit in their sockets, print has a reason and stays clear of hardware')]
  if list(f.glob('art/*_on.npy')):J.append(('unpainted','unpainted_check.py',[f],'no level shows bare texture'))
  if (f/'art/pieces.json').is_file():J.append(('pieces','pieces_check.py',[f],'far levels keep every piece'))
+ J.append(('fasteners','fastener_check.py',[f],'every screw, bolt and nut is a real one, with its real size'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
  if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
  J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
@@ -107,7 +108,9 @@ def check(f):
  return good
 def finish(f,keep):
  import finish_check
- return finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check']) and (keep or hand_in(f))
+ ok=finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check'])
+ if ok:say(python(ROOT/'library/parts_list.py','add-model',f)[1].strip()) # the next model can reuse its parts
+ return ok and (keep or hand_in(f))
 def hand_in(f):
  "A shared project can take finished models by script: its path stands in rules.json as hand_in. It gets the prop folder and whatever that model needs, from model.json."
  h=json.loads((ROOT/'rules.json').read_text(encoding='utf8')).get('hand_in') if (ROOT/'rules.json').is_file() else None
@@ -148,7 +151,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
@@ -173,6 +176,7 @@ def main():
  sys.stdout.reconfigure(encoding='utf8')
  if len(sys.argv)>1 and sys.argv[1] in ('find','photo','texture'):
   c={'find':'find','photo':'add-photo','texture':'get-texture'}[sys.argv[1]];sys.exit(subprocess.run([*PY,str(ROOT/'library/library.py'),c,*sys.argv[2:]]).returncode)
+ if len(sys.argv)>1 and sys.argv[1]=='have':sys.exit(subprocess.run([*PY,str(ROOT/'library/parts_list.py'),'find',*sys.argv[2:]]).returncode)
  if len(sys.argv)<2:sys.argv.append('--help')
  p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);s=p.add_subparsers(dest='c',required=True,metavar='COMMAND')
  q=s.add_parser('setup');q.add_argument('--blender');q.add_argument('--textures');q.add_argument('--no-textures',action='store_true')
@@ -189,7 +193,9 @@ def main():
  else:
   f=folder(a.name);ok=True
   if a.c=='measure':measure(f,a)
-  elif a.c=='plan':code,t=python(CHECKS/'plan_check.py',f/'plan.json');say(t);ok=not code
+  elif a.c=='plan':
+   code,t=python(CHECKS/'plan_check.py',f/'plan.json');say(t);ok=not code
+   say(python(ROOT/'library/parts_list.py','suggest',f/'plan.json')[1].strip())
   elif a.c=='shape':shape(f,a.views)
   elif a.c=='build':ok=build(f,a.draft,a.views)
   elif a.c=='paint':ok=paint(f,a.draft,a.views)

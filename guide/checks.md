@@ -11,6 +11,7 @@
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
+| fasteners | a screw, bolt, nut, stud, rivet or washer on the model is not in `fasteners`, has no photo or source, or has another head, width or number than the real one | `fasteners` in `plan.json`, `not_fasteners` in `fit.json`: `{"washer_tank": "what it is instead"}` |
 | far levels | a far level shows a color the closest one does not have there, or lost one it had, or has another tint over a wide spot, such as brown board beside black vinyl; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}`; `away`: `{"side": "back", "why"}` for a side fixed to a wall or floor, where nobody can stand |
 | joins | the pattern of a material breaks off in a line where two texture pieces meet on a smooth surface | `joined` in `fit.json`: `{"at", "within", "why"}` |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |

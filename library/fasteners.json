@@ -1,0 +1,3847 @@
+[
+ {
+  "id": "hex-bolt-m6-10mm",
+  "kind": "bolt",
+  "type": "hex bolt M6",
+  "head": "hex",
+  "drive": "10 mm wrench",
+  "thread": "M6",
+  "across_mm": 10.0,
+  "size_mm": [
+   10,
+   10,
+   4
+  ],
+  "finish": [
+   "zinc",
+   "zinc, yellowed"
+  ],
+  "known": "photo",
+  "source": [
+   "https://angelusmedical.com/products/valleylab-electrosurgical-esu-cart-refurbished",
+   "https://www.cubecare.com/products/cubicle-curtain-tracks/suspended-tracks/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bedside-monitor",
+    "as": "caster-bolt",
+    "count": 16,
+    "where": "caster plates"
+   },
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "cross-bolt",
+    "count": 2,
+    "where": "ceiling bracket and track socket, through the tube"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-1-4-11mm",
+  "kind": "bolt",
+  "type": "1/4 inch bolt with nut",
+  "head": "hex 11 across flats",
+  "drive": "hex",
+  "thread": "1/4",
+  "across_mm": 11.0,
+  "size_mm": [
+   11,
+   11,
+   4
+  ],
+  "finish": [
+   "zinc, rusty edges"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/fun-rolling-industrial-tanker-office-desk-chair-cramer-company-1950s-kansas/id-f_20470002"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "caster-axles",
+    "count": 5,
+    "where": "one per caster through both hood cheeks"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-1-4-20-11.1mm",
+  "kind": "bolt",
+  "type": "hex bolt 1/4-20",
+  "head": "hex 7/16 in",
+  "drive": "hex",
+  "thread": "1/4-20",
+  "across_mm": 11.1,
+  "size_mm": [
+   11.1,
+   4,
+   25
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://kewaunee.com/steel-casework/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/wall-cabinet",
+    "as": "case-bolt",
+    "count": 8,
+    "where": "through neighbouring side walls inside the boxes"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-5-16-12.7mm",
+  "kind": "bolt",
+  "type": "5/16 inch bolt",
+  "head": "hex",
+  "drive": "hex 1/2 inch",
+  "thread": "5/16",
+  "across_mm": 12.7,
+  "size_mm": [
+   12.7,
+   12.7,
+   5
+  ],
+  "finish": [
+   "black oxide",
+   "grey zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://integritywholesale.net/steelcase-avenir-6x6-with-53-high-panels-2/",
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/vintage-rolling-industrial-cosco-tanker-office-desk-chair/id-f_17680251",
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/1960s-steelcase-steno-chair-refinished/id-f_10645673"
+  ],
+  "used": [
+   {
+    "model": "1-office/cubicle-desks",
+    "as": "frame-bolts",
+    "count": 16,
+    "where": "inside the connector post below the cap, seen at the open end cap"
+   },
+   {
+    "model": "1-office/office-chair",
+    "as": "pan-bolts",
+    "count": 4,
+    "where": "front ends of the mounting arms and their middle, into the pan"
+   },
+   {
+    "model": "1-office/office-chair",
+    "as": "crossbar-bolts",
+    "count": 4,
+    "where": "crossbar to pan, two each side"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-m8-13mm",
+  "kind": "bolt",
+  "type": "bolt M8 x 25",
+  "head": "hex 13 mm",
+  "drive": "outer hexagon",
+  "thread": "M8",
+  "across_mm": 13.0,
+  "size_mm": [
+   13,
+   13,
+   5.5
+  ],
+  "finish": [
+   "zinc, rusted",
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g11-sb-worn",
+   "https://www.dotmed.com/listing/electrosurgical-unit/valleylab/sse2l/4450007",
+   "https://www.webstaurantstore.com/lakeside-422-medium-duty",
+   "https://www.instructables.com/Metal-A-Frame-Storage-Cart/"
+  ],
+  "used": [
+   {
+    "model": "11-yard/sit-up-bench",
+    "as": "pad-bolts",
+    "count": 6,
+    "where": "under the pad, two per strip"
+   },
+   {
+    "model": "2-ward-equipment/bedside-monitor",
+    "as": "leg-bolt",
+    "count": 8,
+    "where": "leg frames to base"
+   },
+   {
+    "model": "2-ward-equipment/four-shelf-cart",
+    "as": "caster-bolt",
+    "count": 16,
+    "where": "caster plates"
+   },
+   {
+    "model": "2-ward-equipment/utility-cart",
+    "as": "axle",
+    "count": 4,
+    "where": "casters"
+   }
+  ]
+ },
+ {
+  "id": "hex-washer-bolt-1-4-20-14mm",
+  "kind": "bolt",
+  "type": "1/4-20 x 1/2 inch bolt",
+  "head": "hex washer head",
+  "drive": "hex 7/16 inch",
+  "thread": "1/4-20",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://s3.amazonaws.com/steelcase.productdata.psl/PROD/AssemblyDirections/AD1871/Rev_A/Version_1/e999e3c1-4449-4308-95ac-e24e105aff9c/9501125.pdf"
+  ],
+  "used": [
+   {
+    "model": "1-office/cubicle-desks",
+    "as": "top-bolts",
+    "count": 18,
+    "where": "pedestal tops and leg plates at the edge channel"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-3-8-14.3mm",
+  "kind": "bolt",
+  "type": "hex bolt 3/8 in with washer",
+  "head": "hex 14.3 across, washer 25",
+  "drive": "hex",
+  "thread": "3/8",
+  "across_mm": 14.3,
+  "size_mm": [
+   14.3,
+   14.3,
+   7
+  ],
+  "finish": [
+   "rusty zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Extracteur_-_teinturie_Thizy.jpg"
+  ],
+  "used": [
+   {
+    "model": "10-prison-services/ventilation-fan",
+    "as": "cover-bolts",
+    "count": 10,
+    "where": "on a 520 circle, five on each face"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-17mm",
+  "kind": "bolt",
+  "type": "leveling bolt 10 mm",
+  "head": "hexagon 17 mm",
+  "drive": "hexagon",
+  "thread": "",
+  "across_mm": 17.0,
+  "size_mm": [
+   17,
+   6,
+   45
+  ],
+  "finish": [
+   "black"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.onepointesolutions.com/wp-content/uploads/2021/03/OPS-Casework-Installation-Guide.pdf#page=8"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/lab-desk",
+    "as": "leveler-bolt",
+    "count": 22,
+    "where": "corner gussets"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-m10-17mm",
+  "kind": "bolt",
+  "type": "bolt M10 x 20 with washer 60 mm",
+  "head": "hex 17 mm",
+  "drive": "outer hexagon",
+  "thread": "M10",
+  "across_mm": 17.0,
+  "size_mm": [
+   17,
+   17,
+   6.4
+  ],
+  "finish": [
+   "zinc, rusted",
+   "zinc, rust in the corners",
+   "zinc, rusty"
+  ],
+  "known": "photo",
+  "source": [
+   "g11-sb-decline",
+   "https://techweb.stryker.com/EMS/Ambulance_Cots/6500/0609/6500-009-001A.pdf",
+   "https://www.healthproductsforyou.com/p-drive-economy-iv-pole-with-four-legs"
+  ],
+  "used": [
+   {
+    "model": "11-yard/sit-up-bench",
+    "as": "sleeve-bolts",
+    "count": 2,
+    "where": "middle of each foam sleeve end"
+   },
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "axle-bolt",
+    "count": 4,
+    "where": "caster axles"
+   },
+   {
+    "model": "2-ward-equipment/iv-stand",
+    "as": "middle-bolt",
+    "count": 1,
+    "where": "below the crossing"
+   },
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "middle-bolt",
+    "count": 1,
+    "where": "below the crossing"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-m12-18mm",
+  "kind": "bolt",
+  "type": "bolt M12 x 110",
+  "head": "hex 18 mm",
+  "drive": "outer hexagon",
+  "thread": "M12",
+  "across_mm": 18.0,
+  "size_mm": [
+   18,
+   18,
+   8
+  ],
+  "finish": [
+   "zinc, rusted"
+  ],
+  "known": "photo",
+  "source": [
+   "g11-br-rack"
+  ],
+  "used": [
+   {
+    "model": "11-yard/barbell-rack",
+    "as": "frame-bolts",
+    "count": 16,
+    "where": "four per cross tube end, nuts on the outer side of the frames"
+   }
+  ]
+ },
+ {
+  "id": "round-bolt-m10-19mm",
+  "kind": "bolt",
+  "type": "M10 round head bolt",
+  "head": "low round head",
+  "drive": "none visible",
+  "thread": "M10",
+  "across_mm": 19.0,
+  "size_mm": [
+   19,
+   19,
+   6
+  ],
+  "finish": [
+   "painted over, rusty"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:SOL_-_Flickr_-_m-louis.jpg",
+   "https://commons.wikimedia.org/wiki/File:119th_St_Croton_Aquaduct_gatehouse_front_door.jpg"
+  ],
+  "used": [
+   {
+    "model": "18-coal-tunnel/steel-exterior-door",
+    "as": "band-bolts",
+    "count": 32,
+    "where": "along the edge bands, sixteen on each face"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-m12-20.8mm",
+  "kind": "bolt",
+  "type": "M12 hex bolt",
+  "head": "hex, 18 across flats",
+  "drive": "hex",
+  "thread": "M12",
+  "across_mm": 20.8,
+  "size_mm": [
+   20.8,
+   18,
+   7
+  ],
+  "finish": [
+   "painted over, rusty"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:The_Fix_(186287877).jpeg",
+   "https://commons.wikimedia.org/wiki/File:Another_keyhole_-_panoramio.jpg"
+  ],
+  "used": [
+   {
+    "model": "18-coal-tunnel/steel-exterior-door",
+    "as": "hex-bolts",
+    "count": 10,
+    "where": "housing and catch plate on both faces"
+   }
+  ]
+ },
+ {
+  "id": "dome-bolt-21mm",
+  "kind": "bolt",
+  "type": "carriage bolt",
+  "head": "dome 21 across, 4.4 high",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 21.0,
+  "size_mm": [
+   21,
+   21,
+   4.4
+  ],
+  "finish": [
+   "zinc with rust"
+  ],
+  "known": "photo",
+  "source": [
+   "g8-table-worn",
+   "g8-table-planks"
+  ],
+  "used": [
+   {
+    "model": "8-cell-block/prison-picnic-table",
+    "as": "bolts",
+    "count": 34,
+    "where": "two per plank at each frame, two per top plank in the middle"
+   }
+  ]
+ },
+ {
+  "id": "hex-bolt-m20-30mm",
+  "kind": "bolt",
+  "type": "hex bolt M20",
+  "head": "hex",
+  "drive": "30 mm wrench",
+  "thread": "M20",
+  "across_mm": 30.0,
+  "size_mm": [
+   30,
+   30,
+   13
+  ],
+  "finish": [
+   "zinc, dull, one rusty"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.dreamstime.com/welded-gusset-plate-bolted-flange"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/suspension-canopy",
+    "as": "plate-bolt",
+    "count": 8,
+    "where": "corners of the lower plate"
+   }
+  ]
+ },
+ {
+  "id": "flat-clip-18mm",
+  "kind": "clip",
+  "type": "spring clip with screw 3 mm",
+  "head": "flat",
+  "drive": "slot",
+  "thread": "",
+  "across_mm": 18.0,
+  "size_mm": [
+   18,
+   9,
+   5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.medicalexpo.com/prod/new-star-lighting/product-115328-774339.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/reading-light",
+    "as": "lens-clip",
+    "count": 2,
+    "where": "lower lens edge, 300 mm from the ends"
+   }
+  ]
+ },
+ {
+  "id": "folded-steel-strip-18-by-14-clip-18mm",
+  "kind": "clip",
+  "type": "spring clip for upholstery",
+  "head": "folded steel strip 18 by 14",
+  "drive": "none, pushed on",
+  "thread": "",
+  "across_mm": 18.0,
+  "size_mm": [
+   18,
+   14,
+   3
+  ],
+  "finish": [
+   "bare spring steel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/mad-men-rolling-industrial-cosco-hamilton-tanker-task-office-desk-swivel-chair/id-f_22239062"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "pan-clips",
+    "count": 14,
+    "where": "inner fold of the seat pan, 90 apart"
+   }
+  ]
+ },
+ {
+  "id": "hex-dome-nut-m8-13mm",
+  "kind": "nut",
+  "type": "acorn nut M8",
+  "head": "hex dome",
+  "drive": "13 mm wrench",
+  "thread": "M8",
+  "across_mm": 13.0,
+  "size_mm": [
+   13,
+   13,
+   14
+  ],
+  "finish": [
+   "zinc, dull with white bloom",
+   "zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.universalmedicalinc.com/clinton-economy-twist-lock-iv-stand-economy-4-leg-2-ho"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand",
+    "as": "acorn-nut",
+    "count": 4,
+    "where": "top of each strip end"
+   },
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "acorn",
+    "count": 4,
+    "where": "bar ends"
+   }
+  ]
+ },
+ {
+  "id": "hex-nut-m8-13mm",
+  "kind": "nut",
+  "type": "lock nut M8 with plastic ring",
+  "head": "hex",
+  "drive": "13 mm wrench",
+  "thread": "M8",
+  "across_mm": 13.0,
+  "size_mm": [
+   13,
+   13,
+   8
+  ],
+  "finish": [
+   "zinc",
+   "zinc, heat brown"
+  ],
+  "known": "photo",
+  "source": [
+   "https://techweb.stryker.com/EMS/Ambulance_Cots/6500/0609/6500-009-001A.pdf",
+   "https://www.salinapp.com.au/universal-ego-2000w-180mm-solid-element-aa2200"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "lock-nut",
+    "count": 8,
+    "where": "pivots of rails and X"
+   },
+   {
+    "model": "3-ward-fittings/hotplate",
+    "as": "plate-nut",
+    "count": 2,
+    "where": "on the centre stud under each plate, seen through the pan slots"
+   }
+  ]
+ },
+ {
+  "id": "hex-nut-3-8-16-14.4mm",
+  "kind": "nut",
+  "type": "3/8-16 lock nut",
+  "head": "hexagon",
+  "drive": "9/16 inch wrench",
+  "thread": "3/8-16",
+  "across_mm": 14.4,
+  "size_mm": [
+   14.4,
+   14.4,
+   5
+  ],
+  "finish": [
+   "bright zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://shop.servicecaster.com/316-stainless-swivel-caster-5-inch-soft-rubber-p/scc-ss31620s514-srs.htm"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/roll-cart",
+    "as": "axle-nuts",
+    "count": 8,
+    "where": "both ends of the four wheel axles"
+   }
+  ]
+ },
+ {
+  "id": "dome-nut-m8-15mm",
+  "kind": "nut",
+  "type": "cap nut M8 with washer",
+  "head": "dome",
+  "drive": "13 mm wrench",
+  "thread": "M8",
+  "across_mm": 15.0,
+  "size_mm": [
+   15,
+   15,
+   12
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.dotmed.com/listing/gurney/haeberle/variocar-mobile-side-trolley-with-2-shelves/5487159"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/four-shelf-cart",
+    "as": "handle-nut",
+    "count": 4,
+    "where": "below the top plate under the handles"
+   }
+  ]
+ },
+ {
+  "id": "hex-nut-m8-16mm",
+  "kind": "nut",
+  "type": "M8 anchor with nut and washer",
+  "head": "hex",
+  "drive": "13 mm wrench",
+  "thread": "M8",
+  "across_mm": 16.0,
+  "size_mm": [
+   16,
+   16,
+   9
+  ],
+  "finish": [
+   "zinc with rust"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.cubecare.com/products/cubicle-curtain-tracks/suspended-tracks/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "floor-anchor",
+    "count": 2,
+    "where": "foot angles"
+   }
+  ]
+ },
+ {
+  "id": "wing-nut-m8-32mm",
+  "kind": "nut",
+  "type": "wing nut M8 on J hook",
+  "head": "wing",
+  "drive": "hand",
+  "thread": "M8",
+  "across_mm": 32.0,
+  "size_mm": [
+   32,
+   14,
+   16
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.home-med-equip.com/catalog/invacare-trapeze-bar-with-trapeze-7740a.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bed-trapeze",
+    "as": "wing-nut",
+    "count": 4,
+    "where": "both clamp plates"
+   }
+  ]
+ },
+ {
+  "id": "thread-other-2.6mm",
+  "kind": "other",
+  "type": "double seam",
+  "head": "thread",
+  "drive": "sewn",
+  "thread": "",
+  "across_mm": 2.6,
+  "size_mm": [
+   2.6,
+   0.4,
+   0.3
+  ],
+  "finish": [
+   "white thread"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.medicalexpo.com/prod/timo/product-104322-744426.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/privacy-screen",
+    "as": "hem-stitch",
+    "count": 8,
+    "where": "top and bottom hem of each cloth"
+   }
+  ]
+ },
+ {
+  "id": "round-other-6mm",
+  "kind": "other",
+  "type": "spot weld dimple",
+  "head": "round shallow",
+  "drive": "none, pressed",
+  "thread": "",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   0.4
+  ],
+  "finish": [
+   "painted"
+  ],
+  "known": "photo",
+  "source": [
+   "https://boffosocko.com/2023/02/19/day-two-and-three-refinishing-the-shaw-walker-filing-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/file-cabinet",
+    "as": "spot-welds",
+    "count": 44,
+    "where": "along the rear edges and base"
+   }
+  ]
+ },
+ {
+  "id": "oval-other-1-2-7mm",
+  "kind": "other",
+  "type": "6-32 x 1/2 oval head",
+  "head": "oval 7 mm",
+  "drive": "slotted",
+  "thread": "1/2",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   2,
+   12.7
+  ],
+  "finish": [
+   "painted to match, paint broken in the slot"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Kombination_Lichtschalter_Steckdose_USA.jpg",
+   "https://commons.wikimedia.org/wiki/File:2017-10-05_07_39_50_Light_switch_in_the_%22on%22_position_within_the_upper_air_shelter_at_the_National_Weather_Service%27s_Baltimore-Washington_Weather_Forecast_Office_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/switch",
+    "as": "plate-screw",
+    "count": 2,
+    "where": "30.15 mm above and below the center"
+   }
+  ]
+ },
+ {
+  "id": "button-other-8mm",
+  "kind": "other",
+  "type": "spring button 8 mm",
+  "head": "domed",
+  "drive": "push",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.home-med-equip.com/catalog/invacare-trapeze-bar-with-trapeze-7740a.html",
+   "https://www.home-med-equip.com/catalog/trapeze-bar-and-grab-bar-13009trapbv-by-drive.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bed-trapeze",
+    "as": "spring-button",
+    "count": 2,
+    "where": "swaged joint of both tubes"
+   }
+  ]
+ },
+ {
+  "id": "pan-other-9.2mm",
+  "kind": "other",
+  "type": "domed panel fixing",
+  "head": "low round dome",
+  "drive": "none visible",
+  "thread": "",
+  "across_mm": 9.2,
+  "size_mm": [
+   9.2,
+   9.2,
+   2.5
+  ],
+  "finish": [
+   "dull steel"
+  ],
+  "known": "photo",
+  "source": [
+   "g9-df-bar",
+   "g9-df-side"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/drinking-fountain",
+    "as": "dome-screws",
+    "count": 10,
+    "where": "four on each side, two at the foot of the front panel"
+   }
+  ]
+ },
+ {
+  "id": "round-other-12mm",
+  "kind": "other",
+  "type": "bulk pallet nail with twisted shank",
+  "head": "flat round head 12 across, 2 thick (real 6.7 x 1.8)",
+  "drive": "hammer driven",
+  "thread": "",
+  "across_mm": 12.0,
+  "size_mm": [
+   12,
+   100
+  ],
+  "finish": [
+   "rusted bright steel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:A_pallet_returns_to_the_earth_(7752918162).jpg",
+   "https://commons.wikimedia.org/wiki/File:Mini_Pallet_2_vie.jpg",
+   "https://commons.wikimedia.org/wiki/File:BrokenPallet.jpeg"
+  ],
+  "used": [
+   {
+    "model": "14-docks/wood-pallet",
+    "as": "nails",
+    "count": 72,
+    "where": "three in a zigzag at each of the 24 crossings of board and stringer, 12 crossings above, 12 below"
+   }
+  ]
+ },
+ {
+  "id": "wing-other-m10-45mm",
+  "kind": "other",
+  "type": "wing knob M10",
+  "head": "wing",
+  "drive": "hand",
+  "thread": "M10",
+  "across_mm": 45.0,
+  "size_mm": [
+   45,
+   16,
+   34
+  ],
+  "finish": [
+   "cast aluminum"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.home-med-equip.com/catalog/invacare-trapeze-bar-with-trapeze-7740a.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bed-trapeze",
+    "as": "carriage-knob",
+    "count": 1,
+    "where": "side of the carriage"
+   }
+  ]
+ },
+ {
+  "id": "dome-pin-3mm",
+  "kind": "pin",
+  "type": "escutcheon pin",
+  "head": "dome 3 mm",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 3.0,
+  "size_mm": [
+   3,
+   1.2,
+   12
+  ],
+  "finish": [
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/armchairs/machine-age-tubular-chrome-leather-cantilevered-armchair/id-f_18772532"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/visitor-chair",
+    "as": "band-nail",
+    "count": 42,
+    "where": "center groove of both bands, every 60 mm"
+   }
+  ]
+ },
+ {
+  "id": "eye-loop-pin-5mm",
+  "kind": "pin",
+  "type": "cotter pin 5 x 60",
+  "head": "eye loop",
+  "drive": "none, bent by hand",
+  "thread": "",
+  "across_mm": 5.0,
+  "size_mm": [
+   5,
+   60,
+   12
+  ],
+  "finish": [
+   "bare rusty steel"
+  ],
+  "known": "photo",
+  "source": [
+   "g11-sb-decline"
+  ],
+  "used": [
+   {
+    "model": "11-yard/sit-up-bench",
+    "as": "cotter",
+    "count": 1,
+    "where": "free end of the pivot rod"
+   }
+  ]
+ },
+ {
+  "id": "pan-pin-5.5mm",
+  "kind": "pin",
+  "type": "self-tapping screw 3 x 10",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 5.5,
+  "size_mm": [
+   5.5,
+   5.5,
+   2
+  ],
+  "finish": [
+   "zinc, dull with black dust"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.ebay.com/itm/365316235521"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/compact-scale",
+    "as": "base-screw",
+    "count": 5,
+    "where": "recessed wells of the base plate, four corners and one centre"
+   }
+  ]
+ },
+ {
+  "id": "button-pin-6mm",
+  "kind": "pin",
+  "type": "spring button pin 6 mm",
+  "head": "dome",
+  "drive": "push by hand",
+  "thread": "",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   4
+  ],
+  "finish": [
+   "brass coloured"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.usamedicalsurgical.com/clinton-iv-pole-4-leg-base-2-hook-economy-stainless-steel-ivs-312/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand",
+    "as": "spring-button",
+    "count": 2,
+    "where": "hook head sides"
+   }
+  ]
+ },
+ {
+  "id": "pan-pin-7.5mm",
+  "kind": "pin",
+  "type": "self-tapping screw 4 x 12",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 7.5,
+  "size_mm": [
+   7.5,
+   7.5,
+   2.4
+  ],
+  "finish": [
+   "zinc, dull",
+   "zinc, painted over"
+  ],
+  "known": "photo",
+  "source": [
+   "https://sweets.construction.com/swts_content_files/1485/471147.pdf",
+   "https://www.cubecare.com/products/cubicle-curtain-tracks/suspended-tracks/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "clip-screw",
+    "count": 5,
+    "where": "web of the C track at each clip"
+   },
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "cap-screw",
+    "count": 2,
+    "where": "end cap sides"
+   }
+  ]
+ },
+ {
+  "id": "dome-pin-9mm",
+  "kind": "pin",
+  "type": "pin 6 mm with split ring",
+  "head": "domed",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   4
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.home-med-equip.com/catalog/invacare-trapeze-bar-with-trapeze-7740a.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bed-trapeze",
+    "as": "chain-pin",
+    "count": 1,
+    "where": "through the carriage"
+   }
+  ]
+ },
+ {
+  "id": "flat-plug-10mm",
+  "kind": "plug",
+  "type": "wood plug 10 mm",
+  "head": "flat",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 10.0,
+  "size_mm": [
+   10,
+   10,
+   0.4
+  ],
+  "finish": [
+   "wood"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.walmart.com/ip/Simkar-Fluorescent-Light-Fixture-2-Bulb-4-Ft-Solid-Oak-Ends/181983231"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/reading-light",
+    "as": "wood-plug",
+    "count": 4,
+    "where": "outer sides of the end blocks"
+   }
+  ]
+ },
+ {
+  "id": "round-plug-3-4-48mm",
+  "kind": "plug",
+  "type": "threaded 3/4 inch drum plug",
+  "head": "recessed round head 36 across",
+  "drive": "two crossed lugs",
+  "thread": "3/4",
+  "across_mm": 48.0,
+  "size_mm": [
+   48,
+   12
+  ],
+  "finish": [
+   "rusted grey"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:A_MOUNTAIN_OF_DAMAGED_OIL_DRUMS_NEAR_THE_EXXON_REFINERY_-_NARA_-_546000.jpg"
+  ],
+  "used": [
+   {
+    "model": "14-docks/steel-barrel",
+    "as": "small-plug",
+    "count": 1,
+    "where": "head, opposite the large plug"
+   }
+  ]
+ },
+ {
+  "id": "round-plug-98mm",
+  "kind": "plug",
+  "type": "threaded 2 inch drum plug",
+  "head": "recessed round head 78 across",
+  "drive": "two crossed lugs for a drum wrench",
+  "thread": "",
+  "across_mm": 98.0,
+  "size_mm": [
+   98,
+   18
+  ],
+  "finish": [
+   "rusted grey"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:A_MOUNTAIN_OF_DAMAGED_OIL_DRUMS_NEAR_THE_EXXON_REFINERY_-_NARA_-_546000.jpg"
+  ],
+  "used": [
+   {
+    "model": "14-docks/steel-barrel",
+    "as": "large-plug",
+    "count": 1,
+    "where": "head, 95 from the rim"
+   }
+  ]
+ },
+ {
+  "id": "dome-rivet-5mm",
+  "kind": "rivet",
+  "type": "blind rivet",
+  "head": "domed 5 mm",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 5.0,
+  "size_mm": [
+   5,
+   1.2,
+   6
+  ],
+  "finish": [
+   "aluminum"
+  ],
+  "known": "photo",
+  "source": [
+   "https://shop.unigreenscheme.co.uk/general-laboratory/laboratory-furniture/laboratory-cupboards/4-x-white-laboratory-cupboards-cabinets-drawers-lab"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/lab-desk",
+    "as": "holder-rivet",
+    "count": 8,
+    "where": "both ends of each card holder"
+   }
+  ]
+ },
+ {
+  "id": "round-rivet-5mm",
+  "kind": "rivet",
+  "type": "small rivet",
+  "head": "flat round",
+  "drive": "none, set by a press",
+  "thread": "",
+  "across_mm": 5.0,
+  "size_mm": [
+   5,
+   5,
+   0.8
+  ],
+  "finish": [
+   "painted"
+  ],
+  "known": "photo",
+  "source": [
+   "https://industrialcaffeine.com/steelcase-file-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/desk-pedestal",
+    "as": "base-rivets",
+    "count": 4,
+    "where": "ends of the base rail"
+   }
+  ]
+ },
+ {
+  "id": "dome-rivet-6mm",
+  "kind": "rivet",
+  "type": "rivet 5 mm",
+  "head": "domed",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   1.5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://memorial.bellsystem.com/telephones-2554.html",
+   "https://www.armoredphones.com/Commercial-Wall-Phone-2554.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/ward-phone",
+    "as": "pan-rivets",
+    "count": 10,
+    "where": "back pan around the ribs"
+   }
+  ]
+ },
+ {
+  "id": "flat-rivet-7mm",
+  "kind": "rivet",
+  "type": "4 mm tubular rivet",
+  "head": "rolled flat",
+  "drive": "none, set by machine",
+  "thread": "",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   7,
+   1
+  ],
+  "finish": [
+   "nickel, worn"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/air-flow-desk-chair-cramer/id-f_447688",
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/swivel-tilt-office-desk-chair-good-form-general-fireproofing-company/id-f_21315812"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "card-rivets",
+    "count": 2,
+    "where": "ends of the card holder"
+   }
+  ]
+ },
+ {
+  "id": "dome-rivet-8mm",
+  "kind": "rivet",
+  "type": "blind rivet 4 mm",
+  "head": "dome",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   1.5
+  ],
+  "finish": [
+   "aluminum"
+  ],
+  "known": "photo",
+  "source": [
+   "https://angelusmedical.com/products/pedigo-anesthetist-cabinet-with-drawers"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/four-shelf-cart",
+    "as": "band-rivet",
+    "count": 8,
+    "where": "inside of the band"
+   }
+  ]
+ },
+ {
+  "id": "dome-rivet-9mm",
+  "kind": "rivet",
+  "type": "blind rivet 4.8 mm",
+  "head": "domed",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   1.8
+  ],
+  "finish": [
+   "aluminium, dull",
+   "chrome"
+  ],
+  "known": "photo",
+  "source": [
+   "https://techweb.stryker.com/EMS/Ambulance_Cots/6500/0609/6500-009-001A.pdf",
+   "https://firesupplydepot.com/amerex-330-10-lb-carbon-dioxide-fire-extinguisher.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "plate-rivet",
+    "count": 46,
+    "where": "litter plates"
+   },
+   {
+    "model": "3-ward-fittings/extinguisher",
+    "as": "lever-rivet",
+    "count": 1,
+    "where": "valve head, through both levers"
+   }
+  ]
+ },
+ {
+  "id": "round-rivet-9mm",
+  "kind": "rivet",
+  "type": "pop rivet 4.8",
+  "head": "low round head",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   3
+  ],
+  "finish": [
+   "dull metal"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Swedish_warning_label_on_power_line_20050423_001.jpg"
+  ],
+  "used": [
+   {
+    "model": "18-coal-tunnel/steel-exterior-door",
+    "as": "notice-rivets",
+    "count": 4,
+    "where": "corners of the notice"
+   }
+  ]
+ },
+ {
+  "id": "round-rivet-14mm",
+  "kind": "rivet",
+  "type": "8 mm solid rivet",
+  "head": "round head",
+  "drive": "none, set by machine",
+  "thread": "",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   5
+  ],
+  "finish": [
+   "grey enamel over steel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/1960s-steelcase-steno-chair-refinished/id-f_10645673"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "housing-rivets",
+    "count": 6,
+    "where": "three each side of the tilt housing"
+   }
+  ]
+ },
+ {
+  "id": "dome-rivet-3-8-16mm",
+  "kind": "rivet",
+  "type": "solid rivet 3/8 in",
+  "head": "dome 16 across, 6 high",
+  "drive": "none",
+  "thread": "3/8",
+  "across_mm": 16.0,
+  "size_mm": [
+   16,
+   16,
+   6
+  ],
+  "finish": [
+   "rusted like the blade"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Fan-3645379_1920.jpg"
+  ],
+  "used": [
+   {
+    "model": "10-prison-services/ventilation-fan",
+    "as": "blade-rivets",
+    "count": 20,
+    "where": "four across each blade neck, just outside the hub rim"
+   }
+  ]
+ },
+ {
+  "id": "headless-screw-m3-3mm",
+  "kind": "screw",
+  "type": "set screw M3",
+  "head": "headless",
+  "drive": "hex socket 1.5 mm",
+  "thread": "M3",
+  "across_mm": 3.0,
+  "size_mm": [
+   3,
+   3,
+   3
+  ],
+  "finish": [
+   "black"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.directbids.com/medical-equipment-auctions/hokanson-ag101-cuff-inflator-air-source-e20-rapid-cuff-inflator-system"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/air-supply",
+    "as": "knob-screw",
+    "count": 1,
+    "where": "knob side"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-5mm",
+  "kind": "screw",
+  "type": "round head screw 3 mm",
+  "head": "round",
+  "drive": "slotted",
+  "thread": "",
+  "across_mm": 5.0,
+  "size_mm": [
+   5,
+   5,
+   2
+  ],
+  "finish": [
+   "nickel, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.cap-lab.fr/showroom/preparation/balances/p2207-1810-balance-mettler-toledo-pm30/",
+   "https://s-a-le.nl/product/1461-used-mettler-toledo-top-loading-balance-pm30/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bench-scale",
+    "as": "seal-screw",
+    "count": 2,
+    "where": "ends of the approval plate on the left side"
+   }
+  ]
+ },
+ {
+  "id": "flat-countersunk-screw-m3-5.5mm",
+  "kind": "screw",
+  "type": "countersunk screw M3",
+  "head": "countersunk",
+  "drive": "slotted",
+  "thread": "M3",
+  "across_mm": 5.5,
+  "size_mm": [
+   5.5,
+   5.5,
+   1
+  ],
+  "finish": [
+   "black oxide"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.labmakelaar.eu/shop/all/saleable/balances-and-scales/industrial-scales/mettler-toledo-pm30-scale-2/",
+   "https://www.hylandscientific.com/product/mettler-toledo-pm30-k-toploading-balance/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bench-scale",
+    "as": "inlet-screw",
+    "count": 2,
+    "where": "power inlet flange"
+   }
+  ]
+ },
+ {
+  "id": "flat-screw-m3-5.5mm",
+  "kind": "screw",
+  "type": "machine screw M3",
+  "head": "flat",
+  "drive": "Phillips",
+  "thread": "M3",
+  "across_mm": 5.5,
+  "size_mm": [
+   5.5,
+   5.5,
+   1
+  ],
+  "finish": [
+   "black"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.dotmed.com/listing/electrosurgical-unit/valleylab/sse2l-biomed-certified/4250429",
+   "https://www.dotmed.com/auction/electrosurgical-unit/pfizer-valleylab/force-2-20pc"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bedside-monitor",
+    "as": "panel-screw",
+    "count": 10,
+    "where": "panel frame and black module"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m3-5.5mm",
+  "kind": "screw",
+  "type": "screw M3",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "M3",
+  "across_mm": 5.5,
+  "size_mm": [
+   5.5,
+   5.5,
+   2
+  ],
+  "finish": [
+   "zinc, spotted"
+  ],
+  "known": "photo",
+  "source": [
+   "https://s-a-le.nl/product/1461-used-mettler-toledo-top-loading-balance-pm30/",
+   "https://www.cap-lab.fr/showroom/preparation/balances/p2207-1810-balance-mettler-toledo-pm30/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bench-scale",
+    "as": "jack-screw",
+    "count": 2,
+    "where": "ends of the data connector plate"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-5.6mm",
+  "kind": "screw",
+  "type": "pan head screw 3 mm",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 5.6,
+  "size_mm": [
+   5.6,
+   5.6,
+   2.2
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-iv-monitor-back",
+   "g2-iv-monitor-battery-open"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "case-screw",
+    "count": 2,
+    "where": "low on the hump in 8 mm deep round holes"
+   }
+  ]
+ },
+ {
+  "id": "flat-screw-m3-6mm",
+  "kind": "screw",
+  "type": "machine screw M3",
+  "head": "flat",
+  "drive": "Phillips",
+  "thread": "M3",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   1.5
+  ],
+  "finish": [
+   "black, bright cross"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.ebay.com/itm/267763173607"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/centrifuge",
+    "as": "plate-screw",
+    "count": 4,
+    "where": "control plate corners"
+   }
+  ]
+ },
+ {
+  "id": "headless-screw-m6-6mm",
+  "kind": "screw",
+  "type": "set screw M6",
+  "head": "headless",
+  "drive": "hex socket 3 mm",
+  "thread": "M6",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   6
+  ],
+  "finish": [
+   "black zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://bid.mcsherryauction.com/Vintage-Medical-IV-Stand_i54192965"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "sleeve-screw",
+    "count": 1,
+    "where": "foot sleeve"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-6mm",
+  "kind": "screw",
+  "type": "sheet screw 3 mm",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   2
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-x-ray-illuminator-exploded"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/x-ray-illuminator",
+    "as": "rear-screw",
+    "count": 12,
+    "where": "rear sheet edge"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m3-6mm",
+  "kind": "screw",
+  "type": "machine screw M3",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "M3",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   6,
+   2.2
+  ],
+  "finish": [
+   "black, edge bright",
+   "black",
+   "zinc",
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://shop.unigreenscheme.co.uk/medical-equipment/other-medical/hokanson-e-20-rapid-cuff-inflator-medical-laboratory",
+   "http://www.protocase.com/blog/2017/12/08/ventilation-options-for-your-custom-enclosure/",
+   "https://www.qoovee.com/en/immediate-buy-now/clay-adams-autocrit-420575-ultra-3-micro-hematocrit-centrifuge-rot",
+   "https://www.ebay.com/itm/275127488819"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/air-supply",
+    "as": "face-screw",
+    "count": 8,
+    "where": "front and back plate corners"
+   },
+   {
+    "model": "2-ward-equipment/air-supply",
+    "as": "cover-screw",
+    "count": 12,
+    "where": "corners of sides, top and bottom as in the game"
+   },
+   {
+    "model": "2-ward-equipment/centrifuge",
+    "as": "hinge-screw",
+    "count": 8,
+    "where": "hinges"
+   },
+   {
+    "model": "2-ward-equipment/x-ray-illuminator",
+    "as": "rail-screw",
+    "count": 12,
+    "where": "grip rails"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-no6-32-6mm",
+  "kind": "screw",
+  "type": "machine screw #6-32",
+  "head": "pan 6 mm",
+  "drive": "Phillips",
+  "thread": "#6-32",
+  "across_mm": 6.0,
+  "size_mm": [
+   6,
+   2.1,
+   18
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://hew.com/products/EMER-S"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/backup-lighting",
+    "as": "swivel-screw",
+    "count": 2,
+    "where": "cross screw of each fork"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-m4-6.5mm",
+  "kind": "screw",
+  "type": "machine screw M4 captive",
+  "head": "round",
+  "drive": "slot",
+  "thread": "M4",
+  "across_mm": 6.5,
+  "size_mm": [
+   6.5,
+   6.5,
+   2
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://memorial.bellsystem.com/telephones-2554.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/ward-phone",
+    "as": "cover-screw",
+    "count": 1,
+    "where": "middle of the lower edge, seen from below"
+   }
+  ]
+ },
+ {
+  "id": "fillister-7-mm-screw-no8-32-7mm",
+  "kind": "screw",
+  "type": "machine screw #8-32",
+  "head": "fillister 7 mm",
+  "drive": "slotted",
+  "thread": "#8-32",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   3,
+   10
+  ],
+  "finish": [
+   "nickel, tarnished"
+  ],
+  "known": "photo",
+  "source": [
+   "https://firealarm.com/?p=308920"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/alarm",
+    "as": "cover-screw",
+    "count": 2,
+    "where": "front cover plate, left and right"
+   }
+  ]
+ },
+ {
+  "id": "oval-screw-7mm",
+  "kind": "screw",
+  "type": "6-32 oval screw",
+  "head": "oval head",
+  "drive": "slot",
+  "thread": "",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   7,
+   1.6
+  ],
+  "finish": [
+   "ivory painted"
+  ],
+  "known": "photo",
+  "source": [
+   "https://parkersbuildingsupply.com/p/5fdbbe0f-8cc3-4e2c-915e-cf6342cd6d60/4339339"
+  ],
+  "used": [
+   {
+    "model": "1-office/cubicle-desks",
+    "as": "outlet-screws",
+    "count": 16,
+    "where": "two per outlet plate"
+   }
+  ]
+ },
+ {
+  "id": "oval-screw-7mm-2",
+  "kind": "screw",
+  "type": "oval screw 6-32",
+  "head": "oval",
+  "drive": "slot",
+  "thread": "",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   7,
+   2
+  ],
+  "finish": [
+   "beige paint"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.armoredphones.com/Commercial-Wall-Phone-2554.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/ward-phone",
+    "as": "plate-screws",
+    "count": 2,
+    "where": "wall plate, inside the studs"
+   }
+  ]
+ },
+ {
+  "id": "oval-screw-no6-32-7mm",
+  "kind": "screw",
+  "type": "oval machine screw #6-32",
+  "head": "oval 7 mm",
+  "drive": "slotted",
+  "thread": "#6-32",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   2,
+   19
+  ],
+  "finish": [
+   "steel, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://store.leviton.com/products/15a-decora-duplex-receptacle-with-matching-wallplate-5675"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/scrub-station",
+    "as": "plate-screws",
+    "count": 8,
+    "where": "corners of the control plates"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-no6-7mm",
+  "kind": "screw",
+  "type": "sheet metal screw #6 x 3/8",
+  "head": "pan 7 mm",
+  "drive": "Phillips no. 2",
+  "thread": "#6",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   2.4,
+   9.5
+  ],
+  "finish": [
+   "zinc, light rust"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:6-32_computer_screw_with_hexagonal_head_and_Phillips_drive.png"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/hotplate",
+    "as": "pan-screw",
+    "count": 4,
+    "where": "pan floor, 30 mm in from each corner, up into the shell"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-no8-32-7mm",
+  "kind": "screw",
+  "type": "machine screw #8-32",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "#8-32",
+  "across_mm": 7.0,
+  "size_mm": [
+   7,
+   2.4,
+   19
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://shop.unigreenscheme.co.uk/general-laboratory/laboratory-furniture/laboratory-cupboards/4-x-white-laboratory-cupboards-cabinets-drawers-lab",
+   "https://www.webstaurantstore.com/jl-industries-1013f10-ambassador-series-white-steel-cabinet-for-10-lb-fire-extinguishers-with-full-window-surface-mount-and-6-1-2-depth/4911013F10.html"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/base-cabinet",
+    "as": "pull-screw",
+    "count": 20,
+    "where": "inside the fronts, hidden"
+   },
+   {
+    "model": "3-ward-fittings/fire-cabinet",
+    "as": "handle-screw",
+    "count": 2,
+    "where": "inside face of the right door rail, seen through the pane edge"
+   },
+   {
+    "model": "3-ward-fittings/wall-cabinet",
+    "as": "pull-screw",
+    "count": 12,
+    "where": "inside the doors, hidden from the room"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-7.2mm",
+  "kind": "screw",
+  "type": "pan head screw",
+  "head": "7.2 across, 1.9 high",
+  "drive": "cross",
+  "thread": "",
+  "across_mm": 7.2,
+  "size_mm": [
+   7.2,
+   7.2,
+   1.9
+  ],
+  "finish": [
+   "black, worn to steel"
+  ],
+  "known": "photo",
+  "source": [
+   "g9-pad-metal"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/alarm-keypad",
+    "as": "case-screws",
+    "count": 2,
+    "where": "middle line, top and bottom of the front"
+   }
+  ]
+ },
+ {
+  "id": "flat-screw-7.5mm",
+  "kind": "screw",
+  "type": "sheet-metal screw no. 8",
+  "head": "flat",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 7.5,
+  "size_mm": [
+   7.5,
+   2.5,
+   10
+  ],
+  "finish": [
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://kewaunee.com/steel-casework/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/base-cabinet",
+    "as": "hinge-screw",
+    "count": 56,
+    "where": "under the closed leaves"
+   }
+  ]
+ },
+ {
+  "id": "flat-screw-7.5mm-2",
+  "kind": "screw",
+  "type": "sheet-metal screw no. 8",
+  "head": "flat",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 7.5,
+  "size_mm": [
+   7.5,
+   2.5,
+   10
+  ],
+  "finish": [
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://kewaunee.com/steel-casework/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/wall-cabinet",
+    "as": "hinge-screw",
+    "count": 48,
+    "where": "under the closed hinge leaves"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-3-4-7.6mm",
+  "kind": "screw",
+  "type": "No. 8 x 3/4 inch wood screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "3/4",
+  "across_mm": 7.6,
+  "size_mm": [
+   7.6,
+   7.6,
+   0.6
+  ],
+  "finish": [
+   "steel with brown tarnish"
+  ],
+  "known": "photo",
+  "source": [
+   "rack-hook"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/coat-rack",
+    "as": "hook-screws",
+    "count": 10,
+    "where": "two in each hook foot, 24 mm apart"
+   }
+  ]
+ },
+ {
+  "id": "flat-countersunk-screw-8mm",
+  "kind": "screw",
+  "type": "wood screw 4 mm",
+  "head": "countersunk",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   1
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.mebulbs.com/fxh656",
+   "g2-reading-light-bobrick-drawing"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/reading-light",
+    "as": "end-screw",
+    "count": 8,
+    "where": "inside of the end blocks through the channel plates"
+   }
+  ]
+ },
+ {
+  "id": "flat-countersunk-screw-m4-8mm",
+  "kind": "screw",
+  "type": "countersunk screw M4 x 12",
+  "head": "countersunk",
+  "drive": "Phillips",
+  "thread": "M4",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   2
+  ],
+  "finish": [
+   "zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://sweets.construction.com/swts_content_files/1485/471147.pdf"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "strike-screw",
+    "count": 7,
+    "where": "strike bar in the jamb"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8mm",
+  "kind": "screw",
+  "type": "pan head screw No. 8",
+  "head": "round 8 across, 3 high",
+  "drive": "slot",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   3
+  ],
+  "finish": [
+   "painted red, slot worn bare"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Fire_Alarm_Pull_Station.jpg",
+   "https://commons.wikimedia.org/wiki/File:Cerberus_pyrotronics_fire_alarm_pull_station_(9642864782).jpg"
+  ],
+  "used": [
+   {
+    "model": "10-prison-services/fire-alarm-pull-station",
+    "as": "cover-screws",
+    "count": 2,
+    "where": "lower corners of the cover, 14 from the edges"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8mm-2",
+  "kind": "screw",
+  "type": "8-32 machine screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   2.6
+  ],
+  "finish": [
+   "worn zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/storage-case-pieces/wardrobes-armoires/storage-lockers-vintage-industrial-set-of-three-metal-steel-gym-school/id-f_8355453/"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/tall-locker",
+    "as": "pull-screws",
+    "count": 4,
+    "where": "one in each foot of the bar pulls"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8mm-3",
+  "kind": "screw",
+  "type": "sheet screw 4 mm",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   2.8
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.ebay.com/itm/156345870589",
+   "https://www.ebay.com/itm/275127488819"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/x-ray-illuminator",
+    "as": "side-screw",
+    "count": 8,
+    "where": "sides, two at top and two at bottom"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8mm-4",
+  "kind": "screw",
+  "type": "sheet metal screw no. 8",
+  "head": "pan 8 mm",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   2.6,
+   16
+  ],
+  "finish": [
+   "zinc, painted over on half"
+  ],
+  "known": "photo",
+  "source": [
+   "g3-kew-2002-open"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/lab-desk",
+    "as": "panel-screw",
+    "count": 36,
+    "where": "middle block sheets every 230 mm near the edges"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8mm-5",
+  "kind": "screw",
+  "type": "pan head screw no. 8",
+  "head": "dome 8 across",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   2.5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:At%26tPhone.JPG"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/inmate-pay-phone",
+    "as": "sign-screws",
+    "count": 2,
+    "where": "ends of the sign channel"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m4-8mm",
+  "kind": "screw",
+  "type": "machine screw M4",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "M4",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   8,
+   3
+  ],
+  "finish": [
+   "zinc",
+   "black",
+   "zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.dotmed.com/auction/electrosurgical-unit/pfizer-valleylab/force-2-20pc",
+   "https://bid.cwsmarketing.com/lot-details/index/catalog/398/lot/14068",
+   "https://www.hylandscientific.com/product/mettler-toledo-pm30-k-toploading-balance/",
+   "g2-bench-scale-manual-connections",
+   "https://www.ebay.com/itm/267763173607",
+   "https://angelusmedical.com/products/pedigo-anesthetist-cabinet-with-drawers",
+   "https://bestran.en.made-in-china.com/product/yQsYScwgEhWm/"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bedside-monitor",
+    "as": "case-screw",
+    "count": 8,
+    "where": "cap sides and body back"
+   },
+   {
+    "model": "2-ward-equipment/bedside-monitor",
+    "as": "back-screw",
+    "count": 8,
+    "where": "edge of the back plate"
+   },
+   {
+    "model": "2-ward-equipment/bench-scale",
+    "as": "case-screw",
+    "count": 6,
+    "where": "recessed wells in the underside"
+   },
+   {
+    "model": "2-ward-equipment/centrifuge",
+    "as": "chain-screw",
+    "count": 1,
+    "where": "edge of the base tray"
+   },
+   {
+    "model": "2-ward-equipment/four-shelf-cart",
+    "as": "drawer-screw",
+    "count": 6,
+    "where": "drawer handles, inside"
+   },
+   {
+    "model": "2-ward-equipment/utility-cart",
+    "as": "rail-screw",
+    "count": 8,
+    "where": "rail post feet"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-no8-32-8mm",
+  "kind": "screw",
+  "type": "machine screw #8-32",
+  "head": "pan 8 mm",
+  "drive": "slotted",
+  "thread": "#8-32",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   2.6,
+   16
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://firealarm.com/product/edwards-signaling-872-n5-horn-120v-60hz-projector/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/alarm",
+    "as": "top-screw",
+    "count": 1,
+    "where": "notch in the top edge of the housing"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-no8-32-8mm-2",
+  "kind": "screw",
+  "type": "machine screw #8-32",
+  "head": "pan 8 mm",
+  "drive": "Phillips",
+  "thread": "#8-32",
+  "across_mm": 8.0,
+  "size_mm": [
+   8,
+   2.6,
+   10
+  ],
+  "finish": [
+   "zinc",
+   "black"
+  ],
+  "known": "photo",
+  "source": [
+   "https://hew.com/products/EMER-S",
+   "g3-emer-2005",
+   "https://commons.wikimedia.org/wiki/File:6-32_computer_screw_with_hexagonal_head_and_Phillips_drive.png"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/backup-lighting",
+    "as": "cover-screw",
+    "count": 2,
+    "where": "middle of both side faces"
+   },
+   {
+    "model": "3-ward-fittings/hotplate",
+    "as": "foot-screw",
+    "count": 4,
+    "where": "sunk in the middle of each foot"
+   },
+   {
+    "model": "3-ward-fittings/scrub-station",
+    "as": "latch-screws",
+    "count": 4,
+    "where": "ends of the latch bases"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8.4mm",
+  "kind": "screw",
+  "type": "10-24 machine screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.4,
+  "size_mm": [
+   8.4,
+   8.4,
+   2.5
+  ],
+  "finish": [
+   "stainless"
+  ],
+  "known": "photo",
+  "source": [
+   "https://reperch.com/bayarea/products/1068970"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/roll-cart",
+    "as": "hook-screws",
+    "count": 4,
+    "where": "base plates of the cord hooks"
+   }
+  ]
+ },
+ {
+  "id": "oval-screw-8.5mm",
+  "kind": "screw",
+  "type": "No. 10 machine screw",
+  "head": "oval head in dimple",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.5,
+  "size_mm": [
+   8.5,
+   8.5,
+   2.6
+  ],
+  "finish": [
+   "brass-tinted zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/mad-men-rolling-industrial-cosco-hamilton-tanker-task-office-desk-swivel-chair/id-f_22239062",
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/1960s-office-task-chair-reupholstered/id-f_7666373"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "back-corner-screws",
+    "count": 4,
+    "where": "back shell, 26 in from each corner"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8.5mm",
+  "kind": "screw",
+  "type": "8-32 case screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.5,
+  "size_mm": [
+   8.5,
+   8.5,
+   2.4
+  ],
+  "finish": [
+   "painted"
+  ],
+  "known": "photo",
+  "source": [
+   "https://boffosocko.com/2023/02/19/day-two-and-three-refinishing-the-shaw-walker-filing-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/desk-pedestal",
+    "as": "corner-screws",
+    "count": 4,
+    "where": "upper side corners below the board"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8.5mm-2",
+  "kind": "screw",
+  "type": "8-32 case screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.5,
+  "size_mm": [
+   8.5,
+   8.5,
+   2.4
+  ],
+  "finish": [
+   "painted with the case"
+  ],
+  "known": "photo",
+  "source": [
+   "https://boffosocko.com/2023/02/19/day-two-and-three-refinishing-the-shaw-walker-filing-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/file-cabinet",
+    "as": "case-screws",
+    "count": 4,
+    "where": "upper side corners, front and rear"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-m5-8.5mm",
+  "kind": "screw",
+  "type": "cap screw M5",
+  "head": "round, knurled",
+  "drive": "hex socket 4 mm",
+  "thread": "M5",
+  "across_mm": 8.5,
+  "size_mm": [
+   8.5,
+   8.5,
+   5
+  ],
+  "finish": [
+   "black zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-iv-monitor-bracket-other"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "plate-screw",
+    "count": 2,
+    "where": "top of the plate into the block, left and right of the pole"
+   }
+  ]
+ },
+ {
+  "id": "dome-screw-8.8mm",
+  "kind": "screw",
+  "type": "round head screw",
+  "head": "dome 9 across",
+  "drive": "slotted",
+  "thread": "",
+  "across_mm": 8.8,
+  "size_mm": [
+   8.8,
+   8.8,
+   2.4
+  ],
+  "finish": [
+   "steel, rusted"
+  ],
+  "known": "photo",
+  "source": [
+   "g9-panel-box"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/emergency-switch",
+    "as": "field-screws",
+    "count": 8,
+    "where": "corners of both fields, 10 from the edges"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-8.8mm",
+  "kind": "screw",
+  "type": "No. 10 x 1 inch wood screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 8.8,
+  "size_mm": [
+   8.8,
+   8.8,
+   2.8
+  ],
+  "finish": [
+   "dull zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "rack-pine"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/coat-rack",
+    "as": "strap-screws",
+    "count": 4,
+    "where": "two per strap on the board rear"
+   }
+  ]
+ },
+ {
+  "id": "flat-countersunk-screw-m5-9mm",
+  "kind": "screw",
+  "type": "machine screw M5",
+  "head": "countersunk",
+  "drive": "Phillips",
+  "thread": "M5",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   1
+  ],
+  "finish": [
+   "black"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.elakeside.com/healthcare/product/lakeside-351-multi-shelf-cart-3-shelf-18-x-31-all-edges-turned-do"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/utility-cart",
+    "as": "handle-screw",
+    "count": 4,
+    "where": "below the grip bars"
+   }
+  ]
+ },
+ {
+  "id": "flat-screw-no10-24-9mm",
+  "kind": "screw",
+  "type": "machine screw #10-24",
+  "head": "flat 9 mm",
+  "drive": "slotted",
+  "thread": "#10-24",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   2,
+   12
+  ],
+  "finish": [
+   "chrome"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Whasing_basin_in_stainless_steel_for_hospital_-_Lavat%C3%B3rio.jpg"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/scrub-station",
+    "as": "drain-screw",
+    "count": 2,
+    "where": "center of each strainer"
+   }
+  ]
+ },
+ {
+  "id": "hex-washer-screw-9mm",
+  "kind": "screw",
+  "type": "self-drilling screw 4 mm",
+  "head": "hex washer",
+  "drive": "7 mm wrench",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   4
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://selectpatientcare.com.au/products/carts-trolleys/stainless-trolleys/stainless-two-shelves-trolley"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/utility-cart",
+    "as": "tab-screw",
+    "count": 8,
+    "where": "lower rail tabs"
+   }
+  ]
+ },
+ {
+  "id": "oval-screw-no10-24-9mm",
+  "kind": "screw",
+  "type": "machine screw #10-24",
+  "head": "oval 9 mm",
+  "drive": "Phillips",
+  "thread": "#10-24",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   2.6,
+   16
+  ],
+  "finish": [
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/chairs/midcentury-quilted-tan-leather-tubular-chrome-cantilever-side-chair/id-f_16689731/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/visitor-chair",
+    "as": "back-screw",
+    "count": 4,
+    "where": "rear pan, two on each tab"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9mm",
+  "kind": "screw",
+  "type": "No. 10 machine screw",
+  "head": "pan head",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   3.2
+  ],
+  "finish": [
+   "bright zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/1960s-office-task-chair-reupholstered/id-f_7666373"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "bracket-screws",
+    "count": 4,
+    "where": "two in each bracket ear, 38 apart"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m4-9mm",
+  "kind": "screw",
+  "type": "machine screw M4",
+  "head": "pan with washer",
+  "drive": "Phillips",
+  "thread": "M4",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   3
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.qoovee.com/en/immediate-buy-now/clay-adams-autocrit-420575-ultra-3-micro-hematocrit-centrifuge-rot",
+   "https://www.ebay.com/itm/267763173607"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/centrifuge",
+    "as": "foot-screw",
+    "count": 5,
+    "where": "inside the feet"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m5-9mm",
+  "kind": "screw",
+  "type": "machine screw M5 with nut",
+  "head": "pan",
+  "drive": "slot",
+  "thread": "M5",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   4
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-privacy-screen-winco",
+   "https://picclick.co.uk/Vintage-1960s-70s-Four-Panel-Folding-Hospital-Screen-or-254606920724.html",
+   "https://www.medicalexpo.com/prod/winco-mfg-llc/product-114295-760927.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/privacy-screen",
+    "as": "clamp-screw",
+    "count": 6,
+    "where": "one per clamp, three joints with two clamps"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-9mm",
+  "kind": "screw",
+  "type": "hand wheel screw",
+  "head": "slotted round head 9 across",
+  "drive": "slot",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   9,
+   3
+  ],
+  "finish": [
+   "bare brass"
+  ],
+  "known": "photo",
+  "source": [
+   "g10-rad-pipe"
+  ],
+  "used": [
+   {
+    "model": "10-prison-services/cast-iron-radiator",
+    "as": "wheel-screw",
+    "count": 1,
+    "where": "center of the valve wheel"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-9mm-2",
+  "kind": "screw",
+  "type": "wood screw no. 10 in plastic anchor",
+  "head": "round 9 mm",
+  "drive": "slotted",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   3.5,
+   38
+  ],
+  "finish": [
+   "zinc, rust spots"
+  ],
+  "known": "photo",
+  "source": [
+   "https://firealarm.com/wp-content/uploads/2026/01/Edwards-872-872dpo-And-873-873dpo-Catalog-Page-1.pdf#page=2"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/alarm",
+    "as": "plate-screw",
+    "count": 4,
+    "where": "corners of the wall plate"
+   }
+  ]
+ },
+ {
+  "id": "truss-screw-9mm",
+  "kind": "screw",
+  "type": "machine screw 8-32",
+  "head": "truss 9 mm",
+  "drive": "slotted",
+  "thread": "",
+  "across_mm": 9.0,
+  "size_mm": [
+   9,
+   2.4,
+   12
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:PC_Screws.jpg"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/lab-desk",
+    "as": "pull-screw",
+    "count": 16,
+    "where": "behind the fronts, visible only in the open drawer"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-3-4-9.5mm",
+  "kind": "screw",
+  "type": "No. 10 x 3/4 inch wood screw",
+  "head": "pan",
+  "drive": "Phillips no. 2",
+  "thread": "3/4",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   9.5,
+   3
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://boffosocko.com/2023/02/19/day-two-and-three-refinishing-the-shaw-walker-filing-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/desk-pedestal",
+    "as": "top-screws",
+    "count": 4,
+    "where": "through the cap into the board from inside, two seen at the open lower edge of the cap"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-7-8-9.5mm",
+  "kind": "screw",
+  "type": "No. 10 x 7/8 inch wood screw",
+  "head": "pan head",
+  "drive": "Phillips no. 2",
+  "thread": "7/8",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   9.5,
+   3.2
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://s3.amazonaws.com/steelcase.productdata.psl/PROD/AssemblyDirections/AD75/Rev_A/Version_1/23037628-da31-4023-a6ac-63d68c51d4e3/9504626.pdf",
+   "https://s3.amazonaws.com/steelcase.productdata.psl/PROD/AssemblyDirections/AD1871/Rev_A/Version_1/e999e3c1-4449-4308-95ac-e24e105aff9c/9501125.pdf"
+  ],
+  "used": [
+   {
+    "model": "1-office/cubicle-desks",
+    "as": "wood-screws",
+    "count": 168,
+    "where": "brackets, braces and leg plates into the board underside"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9.5mm",
+  "kind": "screw",
+  "type": "wood screw 5 x 50",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   9.5,
+   3
+  ],
+  "finish": [
+   "zinc, painted over"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.cubecare.com/products/cubicle-curtain-tracks/suspended-tracks/",
+   "https://www.cubiclecurtainfactory.com/suspended-mounted-cubicle-track"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/curtain-track",
+    "as": "ceiling-screw",
+    "count": 4,
+    "where": "corners of the ceiling plate"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9.5mm-2",
+  "kind": "screw",
+  "type": "pan screw no. 10 in anchor",
+  "head": "pan 9.5 mm",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   3,
+   38
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://hew.com/products/EMER-S"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/backup-lighting",
+    "as": "wall-screw",
+    "count": 2,
+    "where": "keyholes in the back box, hidden by the cover"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9.5mm-3",
+  "kind": "screw",
+  "type": "wood screw no. 10",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   3,
+   28
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g3-kew-2002-open"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/base-cabinet",
+    "as": "top-screw",
+    "count": 18,
+    "where": "upward through the case flange, hidden"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9.5mm-4",
+  "kind": "screw",
+  "type": "pan screw no. 10 in wall anchor",
+  "head": "pan 9.5 mm",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   3.2,
+   64
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.webstaurantstore.com/strike-first-sf-999-ht-surface-mount-fire-extinguisher-cabinet-for-10-fire-extinguisher-with-breaker-bar-and-safety-locks/472SF999HT.html",
+   "https://www.safetyemporium.com/content/fire/JL_cabinet_install.pdf#page=1"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/fire-cabinet",
+    "as": "mount-screw",
+    "count": 4,
+    "where": "back wall inside, near the corners"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-9.5mm-5",
+  "kind": "screw",
+  "type": "wood screw no. 10",
+  "head": "pan 9.5 mm",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   3,
+   28
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/chairs/midcentury-quilted-tan-leather-tubular-chrome-cantilever-side-chair/id-f_16689731/"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/visitor-chair",
+    "as": "seat-screw",
+    "count": 4,
+    "where": "through the rails from below"
+   }
+  ]
+ },
+ {
+  "id": "cylinder-screw-m6-10mm",
+  "kind": "screw",
+  "type": "socket head cap screw M6",
+  "head": "cylinder",
+  "drive": "hex socket 5 mm",
+  "thread": "M6",
+  "across_mm": 10.0,
+  "size_mm": [
+   10,
+   10,
+   6
+  ],
+  "finish": [
+   "black zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://medicalprosolutions.com/products/copy-of-arm-cover-guard-kit-stryker-power-load-6390700006"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "box-screw",
+    "count": 4,
+    "where": "control box uprights"
+   }
+  ]
+ },
+ {
+  "id": "dome-screw-1-4-10.4mm",
+  "kind": "screw",
+  "type": "No. 10 x 1 1/4 inch wood screw",
+  "head": "low dome",
+  "drive": "Phillips no. 2",
+  "thread": "1/4",
+  "across_mm": 10.4,
+  "size_mm": [
+   10.4,
+   10.4,
+   3.1
+  ],
+  "finish": [
+   "zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.wayfair.com/storage-organization/pdp/rebrilliant-michaee-triangle-shaped-steel-shelf-bracket-w110026088.html",
+   "https://snapklik.com/en-ca/product/4pcs-heavy-duty-shelf-brackets-8-metal-wall-brackets-steel-triangle-bracket-300lbs-load-garage-workshop-home-shelf-brackets-industrial-shelf-supports/0PLS4PP7J1LC5"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/hanging-shelf",
+    "as": "board-screws",
+    "count": 4,
+    "where": "upper run of each bracket, seen from below"
+   }
+  ]
+ },
+ {
+  "id": "dome-screw-10.4mm",
+  "kind": "screw",
+  "type": "No. 12 wood screw",
+  "head": "low dome",
+  "drive": "Phillips no. 2",
+  "thread": "",
+  "across_mm": 10.4,
+  "size_mm": [
+   10.4,
+   10.4,
+   3.1
+  ],
+  "finish": [
+   "zinc with rust"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.wayfair.com/storage-organization/pdp/rebrilliant-michaee-triangle-shaped-steel-shelf-bracket-w110026088.html",
+   "https://snapklik.com/en-ca/product/4pcs-heavy-duty-shelf-brackets-8-metal-wall-brackets-steel-triangle-bracket-300lbs-load-garage-workshop-home-shelf-brackets-industrial-shelf-supports/0PLS4PP7J1LC5"
+  ],
+  "used": [
+   {
+    "model": "12-staff-and-kitchen/hanging-shelf",
+    "as": "wall-screws",
+    "count": 4,
+    "where": "upright of each bracket, 49 and 187 below the board"
+   }
+  ]
+ },
+ {
+  "id": "button-screw-m6-10.5mm",
+  "kind": "screw",
+  "type": "button head cap screw M6",
+  "head": "button",
+  "drive": "hex socket 4 mm",
+  "thread": "M6",
+  "across_mm": 10.5,
+  "size_mm": [
+   10.5,
+   10.5,
+   3.3
+  ],
+  "finish": [
+   "black zinc, worn bright at the edge"
+  ],
+  "known": "photo",
+  "source": [
+   "https://techweb.stryker.com/EMS/Ambulance_Cots/6500/0609/6500-009-001A.pdf"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "rail-screw",
+    "count": 18,
+    "where": "rails, pods and brackets"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-11mm",
+  "kind": "screw",
+  "type": "No. 12 screw",
+  "head": "pan head",
+  "drive": "Phillips no. 3",
+  "thread": "",
+  "across_mm": 11.0,
+  "size_mm": [
+   11,
+   11,
+   3.8
+  ],
+  "finish": [
+   "bright zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/1960s-office-task-chair-reupholstered/id-f_7666373",
+   "https://www.1stdibs.com/furniture/seating/office-chairs-desk-chairs/classic-steelcase-chrome-steno-chair/id-f_5529893"
+  ],
+  "used": [
+   {
+    "model": "1-office/office-chair",
+    "as": "arm-pad-screws",
+    "count": 4,
+    "where": "from below through each post plate, 64 apart"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m6-11mm",
+  "kind": "screw",
+  "type": "machine screw M6",
+  "head": "pan",
+  "drive": "hex socket 4 mm",
+  "thread": "M6",
+  "across_mm": 11.0,
+  "size_mm": [
+   11,
+   11,
+   6
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.praxisdienst.com/de-en/produkt/haeberle-shelf-trolley/135268",
+   "https://www.dotmed.com/listing/gurney/haeberle/variocar-mobile-side-trolley-with-2-shelves/5487159"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/four-shelf-cart",
+    "as": "post-screw",
+    "count": 8,
+    "where": "posts at shelves and deck"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m6-11mm-2",
+  "kind": "screw",
+  "type": "machine screw M6 with washer nut",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "M6",
+  "across_mm": 11.0,
+  "size_mm": [
+   11,
+   11,
+   5
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.elakeside.com/healthcare/product/lakeside-353-multi-shelf-cart-4-shelf-18-x-31-all-edges-turned-do",
+   "https://www.webstaurantstore.com/lakeside-316-stainless-steel-three-shelf-utility-cart"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/utility-cart",
+    "as": "shelf-bolt",
+    "count": 16,
+    "where": "shelf corners, two per leg as in the corner photo"
+   }
+  ]
+ },
+ {
+  "id": "hex-screw-1-4-20-11.1mm",
+  "kind": "screw",
+  "type": "machine screw 1/4-20 with nut",
+  "head": "hex 7/16 in",
+  "drive": "hex with slot",
+  "thread": "1/4-20",
+  "across_mm": 11.1,
+  "size_mm": [
+   11.1,
+   4,
+   22
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:10lb._CO2_Fire_Extinguisher.jpg"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/extinguisher",
+    "as": "band-bolt",
+    "count": 1,
+    "where": "horn clip of the band"
+   }
+  ]
+ },
+ {
+  "id": "cap-12-mm-screw-12mm",
+  "kind": "screw",
+  "type": "screw with cover cap",
+  "head": "cap 12 mm",
+  "drive": "none",
+  "thread": "",
+  "across_mm": 12.0,
+  "size_mm": [
+   12,
+   2,
+   35
+  ],
+  "finish": [
+   "cream cap"
+  ],
+  "known": "photo",
+  "source": [
+   "https://healthmanagement.org/products/view/stainless-steel-surgical-sink-2-station-lav-1-2-3-4-5-centro-forniture-sanitarie"
+  ],
+  "used": [
+   {
+    "model": "3-ward-fittings/scrub-station",
+    "as": "panel-screws",
+    "count": 10,
+    "where": "side panels, 40 mm from front and back edges"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-m6-12mm",
+  "kind": "screw",
+  "type": "machine screw M6",
+  "head": "pan",
+  "drive": "slot",
+  "thread": "M6",
+  "across_mm": 12.0,
+  "size_mm": [
+   12,
+   12,
+   4
+  ],
+  "finish": [
+   "black, slot edges bright"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.supplyhouse.com/Arlington-FBS415-1-1-2-Steel-Octagon-Ceiling-Box"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/suspension-canopy",
+    "as": "cover-screw",
+    "count": 6,
+    "where": "rim of the bottom cover"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-1-4-12mm",
+  "kind": "screw",
+  "type": "round head screw 1/4 in",
+  "head": "12 across, 4 high",
+  "drive": "slot",
+  "thread": "1/4",
+  "across_mm": 12.0,
+  "size_mm": [
+   12,
+   12,
+   4
+  ],
+  "finish": [
+   "rusty, one missing"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Eaton_circuit_breaker_panel_closed.JPG",
+   "https://commons.wikimedia.org/wiki/File:Caja_secundaria_Interruptores.jpg"
+  ],
+  "used": [
+   {
+    "model": "10-prison-services/breaker-box",
+    "as": "cover-screws",
+    "count": 4,
+    "where": "cover corners, 18 from the edges"
+   }
+  ]
+ },
+ {
+  "id": "dome-screw-13mm",
+  "kind": "screw",
+  "type": "round one-way screw with crossed slot",
+  "head": "flat dome 13 across",
+  "drive": "two curved notches",
+  "thread": "",
+  "across_mm": 13.0,
+  "size_mm": [
+   13,
+   13,
+   2
+  ],
+  "finish": [
+   "steel"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:1C_Payphone_-_Bell_System,_Made_by_Western_Electric,_July_1979.png"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/inmate-pay-phone",
+    "as": "plate-screw",
+    "count": 1,
+    "where": "right edge of the faceplate, 118 above its lower end"
+   }
+  ]
+ },
+ {
+  "id": "button-screw-m8-14mm",
+  "kind": "screw",
+  "type": "button head cap screw M8",
+  "head": "button",
+  "drive": "hex socket 5 mm",
+  "thread": "M8",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   4.4
+  ],
+  "finish": [
+   "black zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://techweb.stryker.com/EMS/Ambulance_Cots/6500/0609/6500-009-001A.pdf",
+   "https://medicalprosolutions.com/products/copy-of-arm-cover-guard-kit-stryker-power-load-6390700006"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/gurney",
+    "as": "clamp-screw",
+    "count": 10,
+    "where": "saddle clamps and foot end clamps"
+   }
+  ]
+ },
+ {
+  "id": "dome-screw-14mm",
+  "kind": "screw",
+  "type": "round head screw",
+  "head": "dome 14 across on the big meter, 6 on the small ones",
+  "drive": "slotted",
+  "thread": "",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   4
+  ],
+  "finish": [
+   "steel"
+  ],
+  "known": "photo",
+  "source": [
+   "g9-meter-plate"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/emergency-switch",
+    "as": "studs",
+    "count": 12,
+    "where": "left, right and below on every meter face"
+   }
+  ]
+ },
+ {
+  "id": "pan-screw-14mm",
+  "kind": "screw",
+  "type": "wood screw 5 mm with washer",
+  "head": "pan",
+  "drive": "Phillips",
+  "thread": "",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   4
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.mebulbs.com/fxh656"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/reading-light",
+    "as": "wall-screw",
+    "count": 4,
+    "where": "channel to the wall"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-no8-14mm",
+  "kind": "screw",
+  "type": "wood screw #8 with flat washer",
+  "head": "round",
+  "drive": "Phillips",
+  "thread": "#8",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   4
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-x-ray-illuminator-exploded",
+   "g2-x-ray-illuminator-mounting"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/x-ray-illuminator",
+    "as": "wall-screw",
+    "count": 8,
+    "where": "through the back sheet into the wall, four per box"
+   }
+  ]
+ },
+ {
+  "id": "truss-screw-1-4-15mm",
+  "kind": "screw",
+  "type": "truss head screw 1/4 inch",
+  "head": "dome 15 across, 3 high",
+  "drive": "Phillips no. 3",
+  "thread": "1/4",
+  "across_mm": 15.0,
+  "size_mm": [
+   15,
+   15,
+   3
+  ],
+  "finish": [
+   "zinc, dull"
+  ],
+  "known": "photo",
+  "source": [
+   "https://commons.wikimedia.org/wiki/File:Non-Operational_Payphone_in_Fort_Collins,_Colorado.jpg",
+   "https://commons.wikimedia.org/wiki/File:FairPoint_Communications_payphone_Randolph_VT_April_2022.jpg"
+  ],
+  "used": [
+   {
+    "model": "9-security-and-visitors/inmate-pay-phone",
+    "as": "floor-screws",
+    "count": 4,
+    "where": "floor of the shell, 260 x 180 apart"
+   }
+  ]
+ },
+ {
+  "id": "hex-washer-screw-m8-17mm",
+  "kind": "screw",
+  "type": "hex screw M8",
+  "head": "hex washer",
+  "drive": "13 mm wrench",
+  "thread": "M8",
+  "across_mm": 17.0,
+  "size_mm": [
+   17,
+   17,
+   6
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.supplyhouse.com/Arlington-FBS415-1-1-2-Steel-Octagon-Ceiling-Box"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/suspension-canopy",
+    "as": "drum-tab-screw",
+    "count": 4,
+    "where": "inside the drum"
+   }
+  ]
+ },
+ {
+  "id": "round-screw-1-4-18mm",
+  "kind": "screw",
+  "type": "thumb screw 1/4 inch",
+  "head": "knurled round 18 mm",
+  "drive": "fingers, slot",
+  "thread": "1/4",
+  "across_mm": 18.0,
+  "size_mm": [
+   18,
+   18,
+   8
+  ],
+  "finish": [
+   "nickel"
+  ],
+  "known": "photo",
+  "source": [
+   "g2-iv-monitor-back"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand-with-monitor",
+    "as": "tab-screw",
+    "count": 1,
+    "where": "plate tab into the brass insert below the grille"
+   }
+  ]
+ },
+ {
+  "id": "wing-screw-m8-40mm",
+  "kind": "screw",
+  "type": "thumb screw M8",
+  "head": "wing",
+  "drive": "hand",
+  "thread": "M8",
+  "across_mm": 40.0,
+  "size_mm": [
+   40,
+   12,
+   26
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.home-med-equip.com/catalog/invacare-trapeze-bar-with-trapeze-7740a.html"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/bed-trapeze",
+    "as": "thumb-screw",
+    "count": 1,
+    "where": "upper clamp half-round"
+   }
+  ]
+ },
+ {
+  "id": "hex-stud-9.5mm",
+  "kind": "stud",
+  "type": "10-24 stud nut",
+  "head": "hex",
+  "drive": "hex",
+  "thread": "",
+  "across_mm": 9.5,
+  "size_mm": [
+   9.5,
+   9.5,
+   3
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://boffosocko.com/2023/02/19/day-two-and-three-refinishing-the-shaw-walker-filing-cabinet/"
+  ],
+  "used": [
+   {
+    "model": "1-office/file-cabinet",
+    "as": "pull-nuts",
+    "count": 8,
+    "where": "inside the drawer fronts, seen from the gap only in the near level"
+   }
+  ]
+ },
+ {
+  "id": "ring-washer-m8-14mm",
+  "kind": "washer",
+  "type": "lock washer M8",
+  "head": "ring",
+  "drive": "none",
+  "thread": "M8",
+  "across_mm": 14.0,
+  "size_mm": [
+   14,
+   14,
+   2
+  ],
+  "finish": [
+   "zinc"
+  ],
+  "known": "photo",
+  "source": [
+   "https://www.universalmedicalinc.com/clinton-economy-twist-lock-iv-stand-economy-4-leg-2-ho",
+   "https://techincastor.com/how-to-properly-install-a-stem-caster-a-comprehensive-step-by-ste"
+  ],
+  "used": [
+   {
+    "model": "2-ward-equipment/iv-stand",
+    "as": "foot-washer",
+    "count": 4,
+    "where": "under each acorn nut"
+   }
+  ]
+ }
+]

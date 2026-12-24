@@ -54,6 +54,7 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 |---|---|
 | `python remaster.py new chair --original old.glb` | starts `props/chair`, measures and photographs the old model |
 | `python remaster.py find rubber black` | searches reference photos and 2,949 scanned materials |
+| `python remaster.py have hex bolt M8` | searches what is made already: real fasteners, parts, finishes and scans, with the model and line they are in |
 | `python remaster.py plan chair` | says what the plan still lacks |
 | `python remaster.py shape chair` | builds the grey shape and pictures in seconds |
 | `python remaster.py build chair --draft` | the whole model at half texture size |

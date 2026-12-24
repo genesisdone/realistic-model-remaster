@@ -1,0 +1,7857 @@
+[
+ {
+  "model": "1-office/computer-monitor",
+  "name": "Monitor",
+  "real": "",
+  "folder": "remakes/1-office/computer-monitor",
+  "size_mm": null,
+  "fasteners": [],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Fingerprints006",
+   "Fingerprints008",
+   "Fingerprints009",
+   "Plastic004",
+   "Plastic013B",
+   "Plastic018B",
+   "Scratches002",
+   "Scratches003",
+   "Scratches005",
+   "SurfaceImperfections008",
+   "SurfaceImperfections013",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [],
+  "parts": {
+   "menu": {
+    "made_by": "round_",
+    "at": "monitor.py:112"
+   },
+   "enter": {
+    "made_by": "round_",
+    "at": "monitor.py:112"
+   },
+   "power": {
+    "made_by": "round_",
+    "at": "monitor.py:112"
+   },
+   "shoulder": {
+    "made_by": "piece",
+    "at": "monitor.py:202"
+   },
+   "Brass": {
+    "made_by": "lathe",
+    "at": "monitor.py:318"
+   },
+   "underside": {
+    "made_by": "piece",
+    "at": "monitor.py:388"
+   },
+   "Leads": {
+    "made_by": "part",
+    "at": "monitor.py:447"
+   },
+   "foot": {
+    "made_by": "piece",
+    "at": "monitor.py:516"
+   }
+  }
+ },
+ {
+  "model": "1-office/cubicle-desks",
+  "name": "Cubicle desks",
+  "real": "Steelcase Avenir panel system, 1990s, light grey fabric with grey trim",
+  "folder": "remakes/1-office/cubicle-desks",
+  "size_mm": [
+   7701,
+   7701,
+   1603
+  ],
+  "fasteners": [
+   "hex-bolt-5-16-12.7mm",
+   "hex-washer-bolt-1-4-20-14mm",
+   "oval-screw-7mm",
+   "pan-screw-7-8-9.5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fabric036",
+   "Fabric066",
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic012A",
+   "Rubber004",
+   "Scratches002",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "alu",
+   "backer",
+   "badge",
+   "black",
+   "blacksteel",
+   "chrome",
+   "coat",
+   "edgev",
+   "fabric",
+   "ivory",
+   "laminate",
+   "pale",
+   "plategrey",
+   "pullflat",
+   "slotarm",
+   "steel",
+   "tile",
+   "zinc"
+  ],
+  "parts": {
+   "edge": {
+    "made_by": "loops",
+    "at": "shape.py:17"
+   },
+   "frame#": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "upper##": {
+    "made_by": "tile",
+    "at": "shape.py:37"
+   },
+   "trim##": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "lower##": {
+    "made_by": "tile",
+    "at": "shape.py:40"
+   },
+   "outlet##": {
+    "made_by": "outlet",
+    "at": "shape.py:40"
+   },
+   "glide###": {
+    "made_by": "glide_",
+    "at": "shape.py:44"
+   },
+   "cap#": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "post##": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "post#cap": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "capedge": {
+    "made_by": "loops",
+    "at": "shape.py:66"
+   },
+   "hole": {
+    "made_by": "loops",
+    "at": "shape.py:129"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:136"
+   },
+   "leg##": {
+    "made_by": "part",
+    "at": "shape.py:160"
+   },
+   "rod##": {
+    "made_by": "part",
+    "at": "shape.py:163"
+   },
+   "legplate#": {
+    "made_by": "part",
+    "at": "shape.py:165"
+   },
+   "lscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:167"
+   },
+   "lbolt##": {
+    "made_by": "hexbolt",
+    "at": "shape.py:168"
+   },
+   "bracket#": {
+    "made_by": "part",
+    "at": "shape.py:172"
+   },
+   "kscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:178"
+   },
+   "brace#": {
+    "made_by": "part",
+    "at": "shape.py:182"
+   },
+   "bscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:186"
+   },
+   "ped#": {
+    "made_by": "part",
+    "at": "shape.py:191"
+   },
+   "in#": {
+    "made_by": "loops",
+    "at": "shape.py:195"
+   },
+   "drawer##": {
+    "made_by": "part",
+    "at": "shape.py:205"
+   },
+   "pull##": {
+    "made_by": "part",
+    "at": "shape.py:207"
+   },
+   "bar": {
+    "made_by": "along",
+    "at": "shape.py:210"
+   },
+   "plock#": {
+    "made_by": "lock_",
+    "at": "shape.py:212"
+   },
+   "badge#": {
+    "made_by": "part",
+    "at": "shape.py:213"
+   },
+   "pglide###": {
+    "made_by": "glide_",
+    "at": "shape.py:216"
+   },
+   "bin#": {
+    "made_by": "part",
+    "at": "shape.py:228"
+   },
+   "bindoor#": {
+    "made_by": "part",
+    "at": "shape.py:235"
+   },
+   "binlock#": {
+    "made_by": "lock_",
+    "at": "shape.py:238"
+   },
+   "shelf#": {
+    "made_by": "part",
+    "at": "shape.py:242"
+   },
+   "lip": {
+    "made_by": "loops",
+    "at": "shape.py:244"
+   },
+   "slot#": {
+    "made_by": "loops",
+    "at": "shape.py:246"
+   },
+   "shelfarm##": {
+    "made_by": "part",
+    "at": "shape.py:252"
+   },
+   "endpost": {
+    "made_by": "square",
+    "at": "shape.py:256"
+   },
+   "middle": {
+    "made_by": "square",
+    "at": "shape.py:256"
+   },
+   "corner#": {
+    "made_by": "board",
+    "at": "shape.py:262"
+   },
+   "ring#": {
+    "made_by": "ring_part",
+    "at": "shape.py:262"
+   },
+   "c##": {
+    "made_by": "bracket",
+    "at": "shape.py:264"
+   },
+   "straight#": {
+    "made_by": "board",
+    "at": "shape.py:271"
+   },
+   "s##": {
+    "made_by": "bracket",
+    "at": "shape.py:272"
+   }
+  }
+ },
+ {
+  "model": "1-office/desk-pedestal",
+  "name": "Radio stand, two drawer steel pedestal with wood top",
+  "real": "HON H512C two drawer legal file with a separate laminate top",
+  "folder": "remakes/1-office/desk-pedestal",
+  "size_mm": [
+   952,
+   692,
+   882
+  ],
+  "fasteners": [
+   "pan-screw-3-4-9.5mm",
+   "pan-screw-8.5mm",
+   "round-rivet-5mm"
+  ],
+  "picture": "",
+  "scans": [],
+  "finishes": [],
+  "parts": {
+   "strap": {
+    "made_by": "along",
+    "at": "shape.py:15"
+   },
+   "edge": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "wood": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "backer": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "side#": {
+    "made_by": "pressed",
+    "at": "shape.py:26"
+   },
+   "back": {
+    "made_by": "pressed",
+    "at": "shape.py:29"
+   },
+   "foot_fold": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "pan": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "gaps": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "top_rail": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "mid_rail": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   },
+   "base_rail": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "drawer#": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "label#": {
+    "made_by": "label",
+    "at": "shape.py:41"
+   },
+   "pull#": {
+    "made_by": "pull",
+    "at": "shape.py:41"
+   },
+   "latch#": {
+    "made_by": "latch",
+    "at": "shape.py:41"
+   },
+   "lock": {
+    "made_by": "lock",
+    "at": "shape.py:42"
+   },
+   "corner_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:45"
+   },
+   "glide##": {
+    "made_by": "glide",
+    "at": "shape.py:45"
+   }
+  }
+ },
+ {
+  "model": "1-office/file-cabinet",
+  "name": "Four drawer file cabinet",
+  "real": "HON 510 series four drawer legal vertical file, charcoal and light grey",
+  "folder": "remakes/1-office/file-cabinet",
+  "size_mm": [
+   606,
+   876,
+   1696
+  ],
+  "fasteners": [
+   "hex-stud-9.5mm",
+   "pan-screw-8.5mm-2",
+   "round-other-6mm"
+  ],
+  "picture": "",
+  "scans": [
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "enamel",
+   "top",
+   "used"
+  ],
+  "parts": {
+   "strap": {
+    "made_by": "along",
+    "at": "shape.py:15"
+   },
+   "cap": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "fold": {
+    "made_by": "loops",
+    "at": "shape.py:21"
+   },
+   "skirt": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "rail": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "foot_fold": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "pan": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "gaps": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "base_rail": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "mid_rail#": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "drawer#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "label#": {
+    "made_by": "label",
+    "at": "shape.py:48"
+   },
+   "pull#": {
+    "made_by": "pull",
+    "at": "shape.py:48"
+   },
+   "latch#": {
+    "made_by": "latch",
+    "at": "shape.py:48"
+   },
+   "lock": {
+    "made_by": "lock",
+    "at": "shape.py:49"
+   },
+   "case_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:52"
+   },
+   "glide##": {
+    "made_by": "glide",
+    "at": "shape.py:52"
+   }
+  }
+ },
+ {
+  "model": "1-office/office-chair",
+  "name": "Office chair",
+  "real": "Globe-Cosco 55SCB posture chair, December 1973, with the single flat back post of the Cramer Air-Flow",
+  "folder": "remakes/1-office/office-chair",
+  "size_mm": [
+   680,
+   580,
+   1054
+  ],
+  "fasteners": [
+   "flat-rivet-7mm",
+   "folded-steel-strip-18-by-14-clip-18mm",
+   "hex-bolt-1-4-11mm",
+   "hex-bolt-5-16-12.7mm",
+   "oval-screw-8.5mm",
+   "pan-screw-11mm",
+   "pan-screw-9mm",
+   "round-rivet-14mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Leather026",
+   "Leather032",
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "Metal053C",
+   "Metal055A",
+   "PaintedMetal014",
+   "Paper001",
+   "Plastic010",
+   "Plastic013B",
+   "Rubber004",
+   "Scratches002",
+   "Scratches003",
+   "Scratches005",
+   "SurfaceImperfections008",
+   "SurfaceImperfections013",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "black",
+   "bracket",
+   "brass",
+   "cast",
+   "dark",
+   "enamel",
+   "metal",
+   "pan",
+   "paper",
+   "plastic",
+   "rubber",
+   "steel",
+   "vinyl",
+   "weld",
+   "zinc"
+  ],
+  "parts": {
+   "skin": {
+    "made_by": "fine",
+    "at": "shape.py:61"
+   },
+   "back": {
+    "made_by": "island",
+    "at": "shape.py:62"
+   },
+   "seat_cushion": {
+    "made_by": "cushion",
+    "at": "shape.py:96"
+   },
+   "seat_boxing": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "lid": {
+    "made_by": "island",
+    "at": "shape.py:102"
+   },
+   "seat_welt": {
+    "made_by": "welt",
+    "at": "shape.py:103"
+   },
+   "seat_pan": {
+    "made_by": "tray",
+    "at": "shape.py:105"
+   },
+   "pan_rib#": {
+    "made_by": "press",
+    "at": "shape.py:106"
+   },
+   "pan_rib2": {
+    "made_by": "press",
+    "at": "shape.py:107"
+   },
+   "pan_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:108"
+   },
+   "label": {
+    "made_by": "part",
+    "at": "shape.py:109"
+   },
+   "tag": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "back_cushion": {
+    "made_by": "cushion",
+    "at": "shape.py:116"
+   },
+   "back_shell": {
+    "made_by": "tray",
+    "at": "shape.py:117"
+   },
+   "shell_rib#": {
+    "made_by": "press",
+    "at": "shape.py:118"
+   },
+   "dimple#": {
+    "made_by": "part",
+    "at": "shape.py:120"
+   },
+   "corner_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:122"
+   },
+   "holder": {
+    "made_by": "part",
+    "at": "shape.py:125"
+   },
+   "holder_frame": {
+    "made_by": "part",
+    "at": "shape.py:126"
+   },
+   "holder_card": {
+    "made_by": "part",
+    "at": "shape.py:127"
+   },
+   "holder_rivet#": {
+    "made_by": "part",
+    "at": "shape.py:129"
+   },
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:134"
+   },
+   "bar": {
+    "made_by": "along",
+    "at": "shape.py:134"
+   },
+   "bracket": {
+    "made_by": "part",
+    "at": "shape.py:138"
+   },
+   "ear_screw#_#": {
+    "made_by": "screw",
+    "at": "shape.py:153"
+   },
+   "knob_washer": {
+    "made_by": "part",
+    "at": "shape.py:155"
+   },
+   "knob": {
+    "made_by": "part",
+    "at": "shape.py:156"
+   },
+   "arm_bar": {
+    "made_by": "part",
+    "at": "shape.py:160"
+   },
+   "tube": {
+    "made_by": "along",
+    "at": "shape.py:160"
+   },
+   "arm_plate#": {
+    "made_by": "part",
+    "at": "shape.py:163"
+   },
+   "arm_tray#": {
+    "made_by": "tray",
+    "at": "shape.py:164"
+   },
+   "arm_pad#": {
+    "made_by": "cushion",
+    "at": "shape.py:167"
+   },
+   "arm_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:168"
+   },
+   "bar_bolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:169"
+   },
+   "spacer#": {
+    "made_by": "part",
+    "at": "shape.py:170"
+   },
+   "housing": {
+    "made_by": "part",
+    "at": "shape.py:173"
+   },
+   "box": {
+    "made_by": "along",
+    "at": "shape.py:174"
+   },
+   "sleeve": {
+    "made_by": "part",
+    "at": "shape.py:177"
+   },
+   "sleeve_weld#": {
+    "made_by": "bead",
+    "at": "shape.py:181"
+   },
+   "shaft": {
+    "made_by": "part",
+    "at": "shape.py:182"
+   },
+   "side_rivet##": {
+    "made_by": "rivet",
+    "at": "shape.py:184"
+   },
+   "arm_ear#": {
+    "made_by": "part",
+    "at": "shape.py:186"
+   },
+   "mount_arm#": {
+    "made_by": "channel",
+    "at": "shape.py:187"
+   },
+   "pan_star#": {
+    "made_by": "part",
+    "at": "shape.py:189"
+   },
+   "pan_bolt#": {
+    "made_by": "bolt",
+    "at": "shape.py:190"
+   },
+   "spring_rod": {
+    "made_by": "part",
+    "at": "shape.py:193"
+   },
+   "spring": {
+    "made_by": "part",
+    "at": "shape.py:196"
+   },
+   "coil": {
+    "made_by": "along",
+    "at": "shape.py:196"
+   },
+   "spring_cup": {
+    "made_by": "part",
+    "at": "shape.py:199"
+   },
+   "hand_nut": {
+    "made_by": "part",
+    "at": "shape.py:200"
+   },
+   "nut_wing#": {
+    "made_by": "part",
+    "at": "shape.py:203"
+   },
+   "clamp_boss": {
+    "made_by": "part",
+    "at": "shape.py:207"
+   },
+   "clamp_stud": {
+    "made_by": "part",
+    "at": "shape.py:208"
+   },
+   "clamp_knob": {
+    "made_by": "part",
+    "at": "shape.py:209"
+   },
+   "column": {
+    "made_by": "part",
+    "at": "shape.py:213"
+   },
+   "column_cap": {
+    "made_by": "part",
+    "at": "shape.py:214"
+   },
+   "stem": {
+    "made_by": "part",
+    "at": "shape.py:215"
+   },
+   "stem_boss": {
+    "made_by": "part",
+    "at": "shape.py:216"
+   },
+   "boss_weld": {
+    "made_by": "part",
+    "at": "shape.py:217"
+   },
+   "stem_end": {
+    "made_by": "part",
+    "at": "shape.py:219"
+   },
+   "casting": {
+    "made_by": "part",
+    "at": "shape.py:280"
+   },
+   "leg#": {
+    "made_by": "fine",
+    "at": "shape.py:290"
+   },
+   "hub_boss": {
+    "made_by": "part",
+    "at": "shape.py:297"
+   },
+   "caster#_wheel": {
+    "made_by": "part",
+    "at": "shape.py:302"
+   },
+   "wheel": {
+    "made_by": "h",
+    "at": "shape.py:302"
+   },
+   "caster#_hood": {
+    "made_by": "part",
+    "at": "shape.py:303"
+   },
+   "hood": {
+    "made_by": "h",
+    "at": "shape.py:303"
+   },
+   "caster#_neckfar": {
+    "made_by": "part",
+    "at": "shape.py:318"
+   },
+   "neck": {
+    "made_by": "h",
+    "at": "shape.py:318"
+   },
+   "caster#_neck": {
+    "made_by": "part",
+    "at": "shape.py:319"
+   },
+   "caster#_studend": {
+    "made_by": "part",
+    "at": "shape.py:327"
+   },
+   "studend": {
+    "made_by": "h",
+    "at": "shape.py:327"
+   },
+   "caster#_disc#": {
+    "made_by": "part",
+    "at": "shape.py:330"
+   },
+   "disc": {
+    "made_by": "h",
+    "at": "shape.py:330"
+   },
+   "caster#_#": {
+    "made_by": "bolt",
+    "at": "shape.py:331"
+   },
+   "caster#_far": {
+    "made_by": "part",
+    "at": "shape.py:335"
+   },
+   "json": {
+    "made_by": "__import__",
+    "at": "shape.py:336"
+   }
+  }
+ },
+ {
+  "model": "1-office/power-strip",
+  "name": "Leads",
+  "real": "",
+  "folder": "remakes/1-office/power-strip",
+  "size_mm": null,
+  "fasteners": [],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal049B",
+   "Plastic004",
+   "Plastic010",
+   "Plastic013B",
+   "Plastic018B",
+   "Scratches002",
+   "Scratches003",
+   "SurfaceImperfections008",
+   "SurfaceImperfections013",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [],
+  "parts": {}
+ },
+ {
+  "model": "1-office/printer",
+  "name": "Printer",
+  "real": "",
+  "folder": "remakes/1-office/printer",
+  "size_mm": null,
+  "fasteners": [],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Fingerprints006",
+   "Fingerprints009",
+   "Metal048C",
+   "Plastic004",
+   "Plastic013B",
+   "Plastic018B",
+   "Scratches002",
+   "Scratches003",
+   "Scratches005",
+   "SurfaceImperfections008",
+   "SurfaceImperfections013",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [],
+  "parts": {}
+ },
+ {
+  "model": "10-prison-services/breaker-box",
+  "name": "Small rusty breaker box",
+  "real": "US surface load center, six breakers, about 10 by 16 in, with overlapping cover and small flip door, 1955 to 1965",
+  "folder": "remakes/10-prison-services/breaker-box",
+  "size_mm": [
+   282,
+   191,
+   449
+  ],
+  "fasteners": [
+   "round-screw-1-4-12mm"
+  ],
+  "picture": "remakes/10-prison-services/breaker-box/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Plastic004",
+   "Rust004",
+   "Scratches003"
+  ],
+  "finishes": [
+   "door",
+   "latch",
+   "rust",
+   "screw"
+  ],
+  "parts": {
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:15"
+   },
+   "cover": {
+    "made_by": "part",
+    "at": "shape.py:16"
+   },
+   "frame": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "door": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "face": {
+    "made_by": "island",
+    "at": "shape.py:27"
+   },
+   "hinge#": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "latch": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "slide": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "screw#": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   }
+  }
+ },
+ {
+  "model": "10-prison-services/cast-iron-radiator",
+  "name": "Cast iron radiator, ten sections",
+  "real": "Column type cast iron radiator, ten sections, institutional heating of the 1920s to 1950s",
+  "folder": "remakes/10-prison-services/cast-iron-radiator",
+  "size_mm": [
+   324,
+   1392,
+   752
+  ],
+  "fasteners": [
+   "round-screw-9mm"
+  ],
+  "picture": "remakes/10-prison-services/cast-iron-radiator/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "Plastic004",
+   "Rust004"
+  ],
+  "finishes": [
+   "brass",
+   "cream",
+   "iron",
+   "wheel"
+  ],
+  "parts": {
+   "sec#": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "hubu": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "hubl": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "boss#": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "plug#": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "plugb#": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "vent": {
+    "made_by": "part",
+    "at": "shape.py:53"
+   },
+   "nut": {
+    "made_by": "part",
+    "at": "shape.py:55"
+   },
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "stem": {
+    "made_by": "part",
+    "at": "shape.py:58"
+   },
+   "wheel": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "pipe": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   }
+  }
+ },
+ {
+  "model": "10-prison-services/fire-alarm-pull-station",
+  "name": "Fire alarm pull station with T handle",
+  "real": "US die cast single action pull station, T handle type, about 1965, on a surface wall box",
+  "folder": "remakes/10-prison-services/fire-alarm-pull-station",
+  "size_mm": [
+   195,
+   51,
+   239
+  ],
+  "fasteners": [
+   "pan-screw-8mm"
+  ],
+  "picture": "remakes/10-prison-services/fire-alarm-pull-station/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Plastic004",
+   "Scratches003",
+   "SurfaceImperfections014"
+  ],
+  "finishes": [
+   "chrome",
+   "dark",
+   "red",
+   "screw",
+   "white"
+  ],
+  "parts": {
+   "housing": {
+    "made_by": "part",
+    "at": "shape.py:11"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:16"
+   },
+   "step": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "handle": {
+    "made_by": "part",
+    "at": "shape.py:20"
+   },
+   "lever": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "lock": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "screw#": {
+    "made_by": "part",
+    "at": "shape.py:26"
+   }
+  }
+ },
+ {
+  "model": "10-prison-services/ventilation-fan",
+  "name": "Large five blade exhaust fan wheel",
+  "real": "US heavy sheet steel propeller wheel for a 72 in belt driven wall exhaust fan, five riveted blades, about 1950",
+  "folder": "remakes/10-prison-services/ventilation-fan",
+  "size_mm": [
+   1774,
+   85,
+   1787
+  ],
+  "fasteners": [
+   "dome-rivet-3-8-16mm",
+   "hex-bolt-3-8-14.3mm"
+  ],
+  "picture": "remakes/10-prison-services/ventilation-fan/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "Rust004",
+   "Scratches003"
+  ],
+  "finishes": [
+   "hub",
+   "rust",
+   "steel"
+  ],
+  "parts": {
+   "edge#": {
+    "made_by": "island",
+    "at": "shape.py:32"
+   },
+   "hub": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "front": {
+    "made_by": "disc",
+    "at": "shape.py:42"
+   },
+   "rear": {
+    "made_by": "disc",
+    "at": "shape.py:42"
+   },
+   "blade#": {
+    "made_by": "part",
+    "at": "shape.py:48"
+   },
+   "rivet##": {
+    "made_by": "part",
+    "at": "shape.py:51"
+   },
+   "bolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:55"
+   }
+  }
+ },
+ {
+  "model": "11-yard/barbell",
+  "name": "Yard barbell with welded plates",
+  "real": "Plain 35 mm steel bar with cast iron three-rib plates and spring collars",
+  "folder": "remakes/11-yard/barbell",
+  "size_mm": [
+   2040,
+   382,
+   377
+  ],
+  "fasteners": [],
+  "picture": "remakes/11-yard/barbell/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Plastic004",
+   "Rust004"
+  ],
+  "finishes": [
+   "bar",
+   "iron",
+   "spring"
+  ],
+  "parts": {
+   "rib###": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "bar#": {
+    "made_by": "part",
+    "at": "shape.py:26"
+   },
+   "collar#": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   }
+  }
+ },
+ {
+  "model": "11-yard/barbell-rack",
+  "name": "Yard squat rack with plate pegs",
+  "real": "Welded square tube weight rack with outer plate pegs and fixed bar hooks, the type patented in 1990 (US 4955604), in the plain welded form made by institutions in the 1980s",
+  "folder": "remakes/11-yard/barbell-rack",
+  "size_mm": [
+   1719,
+   1475,
+   2069
+  ],
+  "fasteners": [
+   "hex-bolt-m12-18mm"
+  ],
+  "picture": "remakes/11-yard/barbell-rack/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Plastic004",
+   "Rust004"
+  ],
+  "finishes": [
+   "badge",
+   "bolt",
+   "hook",
+   "iron",
+   "peg",
+   "plastic",
+   "tube",
+   "weld"
+  ],
+  "parts": {
+   "rib###": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "frame": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "hook##": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "mount##": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "gusset##": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "flap##": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "weldpost##": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "peg##": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "crosscap##": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "bolt####": {
+    "made_by": "bolt",
+    "at": "shape.py:66"
+   },
+   "nut####": {
+    "made_by": "bolt",
+    "at": "shape.py:66"
+   },
+   "crosslow": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "crosstop": {
+    "made_by": "part",
+    "at": "shape.py:69"
+   },
+   "badge": {
+    "made_by": "part",
+    "at": "shape.py:71"
+   }
+  }
+ },
+ {
+  "model": "11-yard/sit-up-bench",
+  "name": "Yard sit-up bench",
+  "real": "Institutional slant board on a two-post square tube stand",
+  "folder": "remakes/11-yard/sit-up-bench",
+  "size_mm": [
+   837,
+   1744,
+   852
+  ],
+  "fasteners": [
+   "eye-loop-pin-5mm",
+   "hex-bolt-m10-17mm",
+   "hex-bolt-m8-13mm"
+  ],
+  "picture": "remakes/11-yard/sit-up-bench/latest_front.webp",
+  "scans": [
+   "Leather026",
+   "Metal009",
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Plastic004",
+   "Rust004"
+  ],
+  "finishes": [
+   "band",
+   "board",
+   "bolt",
+   "foam",
+   "plastic",
+   "rod",
+   "tube",
+   "vinyl",
+   "weld",
+   "welt"
+  ],
+  "parts": {
+   "highfoot": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "lowfoot": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "cap##": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "weldpost##": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "spine": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "stem": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "holder": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "weldstem": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "weldtop": {
+    "made_by": "part",
+    "at": "shape.py:48"
+   },
+   "weldlow": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "weldunder": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "sleeve#": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "endwasher#": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "endbolt#": {
+    "made_by": "bolt",
+    "at": "shape.py:57"
+   },
+   "rod": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "stop": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "cotter": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "eye": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "pad": {
+    "made_by": "pad",
+    "at": "shape.py:65"
+   },
+   "strip#": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "padbolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:69"
+   }
+  }
+ },
+ {
+  "model": "12-staff-and-kitchen/coat-rack",
+  "name": "pine coat rack with five steel hooks (CoatRackA)",
+  "real": "Over-the-door five-hook wood rail with two flat steel hanger straps, board form of the Builders Ironmongery pine hook board, blades of the flat bent over-door hook",
+  "folder": "remakes/12-staff-and-kitchen/coat-rack",
+  "size_mm": [
+   823,
+   106,
+   212
+  ],
+  "fasteners": [
+   "pan-screw-3-4-7.6mm",
+   "pan-screw-8.8mm"
+  ],
+  "picture": "remakes/12-staff-and-kitchen/coat-rack/latest_front.webp",
+  "scans": [
+   "Metal055A",
+   "Scratches003",
+   "Wood051",
+   "Wood066"
+  ],
+  "finishes": [
+   "dark",
+   "pine",
+   "steel"
+  ],
+  "parts": {
+   "board": {
+    "made_by": "part",
+    "at": "shape.py:7"
+   },
+   "front": {
+    "made_by": "island",
+    "at": "shape.py:11"
+   },
+   "rear": {
+    "made_by": "island",
+    "at": "shape.py:27"
+   },
+   "hook#": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "arm": {
+    "made_by": "island",
+    "at": "shape.py:36"
+   },
+   "tip": {
+    "made_by": "island",
+    "at": "shape.py:37"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "screw##": {
+    "made_by": "screw",
+    "at": "shape.py:44"
+   },
+   "strap#": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "back##": {
+    "made_by": "screw",
+    "at": "shape.py:61"
+   }
+  }
+ },
+ {
+  "model": "12-staff-and-kitchen/hanging-shelf",
+  "name": "long grey wall shelf on two bent brackets (PI_ShelfHangA)",
+  "real": "Closed loop flat-bar shelf bracket (Hobart and similar pattern) with a high pressure laminate board on chipboard",
+  "folder": "remakes/12-staff-and-kitchen/hanging-shelf",
+  "size_mm": [
+   1678,
+   540,
+   296
+  ],
+  "fasteners": [
+   "dome-screw-1-4-10.4mm",
+   "dome-screw-10.4mm"
+  ],
+  "picture": "remakes/12-staff-and-kitchen/hanging-shelf/latest_front.webp",
+  "scans": [
+   "PaintedMetal014",
+   "Plastic010"
+  ],
+  "finishes": [
+   "laminate",
+   "screw",
+   "steel"
+  ],
+  "parts": {
+   "board": {
+    "made_by": "part",
+    "at": "shape.py:20"
+   },
+   "skin": {
+    "made_by": "island",
+    "at": "shape.py:21"
+   },
+   "below": {
+    "made_by": "island",
+    "at": "shape.py:26"
+   },
+   "loop#": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "bar": {
+    "made_by": "along",
+    "at": "shape.py:32"
+   },
+   "screw##": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   }
+  }
+ },
+ {
+  "model": "12-staff-and-kitchen/roll-cart",
+  "name": "stainless cabinet cart with power strip (PI_CartA)",
+  "real": "Small stainless hospital cabinet cart, open one side, with four-outlet metal power strip NEMA 5-15 and cord hooks",
+  "folder": "remakes/12-staff-and-kitchen/roll-cart",
+  "size_mm": [
+   449,
+   784,
+   860
+  ],
+  "fasteners": [
+   "hex-nut-3-8-16-14.4mm",
+   "pan-screw-8.4mm"
+  ],
+  "picture": "remakes/12-staff-and-kitchen/roll-cart/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "Metal055A",
+   "PaintedMetal014",
+   "Plastic010",
+   "Rubber004"
+  ],
+  "finishes": [
+   "brushed",
+   "cup",
+   "dark_",
+   "hub",
+   "inner",
+   "ivory",
+   "polish",
+   "rubber",
+   "steel",
+   "strip",
+   "zinc"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:7"
+   },
+   "shelf": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "leg#": {
+    "made_by": "part",
+    "at": "shape.py:25"
+   },
+   "cup##": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "raily#": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "railx#": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "tyre#": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "hub##": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "fork##": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "nut##": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "race#": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "handle#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "hook#": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "hs##": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "strip": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "outlet#": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "rivet#": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   }
+  }
+ },
+ {
+  "model": "12-staff-and-kitchen/tall-locker",
+  "name": "two-door steel staff locker (PI_LockerA)",
+  "real": "Two-door full height steel locker with louvers at top and bottom, institutional type of the 1970s",
+  "folder": "remakes/12-staff-and-kitchen/tall-locker",
+  "size_mm": [
+   1095,
+   665,
+   2183
+  ],
+  "fasteners": [
+   "pan-screw-8mm-2"
+  ],
+  "picture": "remakes/12-staff-and-kitchen/tall-locker/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "PaintedMetal009",
+   "Plastic004",
+   "Rust004",
+   "Scratches003"
+  ],
+  "finishes": [
+   "case",
+   "door",
+   "hinge",
+   "paintwork",
+   "steel"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "door#": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "louver##": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "pull#": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "screw##": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "hinge##": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   }
+  }
+ },
+ {
+  "model": "14-docks/life-preserver",
+  "name": "Old white life ring with three red bands (LifePreserver)",
+  "real": "Canvas covered cork or kapok life ring of a cargo ship with painted cover, three wrapped cloth bands and a grab rope, 1900s to 1960s",
+  "folder": "remakes/14-docks/life-preserver",
+  "size_mm": [
+   616,
+   618,
+   81
+  ],
+  "fasteners": [],
+  "picture": "remakes/14-docks/life-preserver/latest_front.webp",
+  "scans": [
+   "Fabric030",
+   "Metal053C",
+   "Plastic004"
+  ],
+  "finishes": [
+   "canvas",
+   "cloth",
+   "rope"
+  ],
+  "parts": {
+   "body#": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "band#": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "rope#": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   }
+  }
+ },
+ {
+  "model": "14-docks/milk-crate",
+  "name": "Grey plastic milk crate (3CrateMilk)",
+  "real": "Square 16 quart dairy crate in grey polyethylene, type sold since the 1960s",
+  "folder": "remakes/14-docks/milk-crate",
+  "size_mm": [
+   300,
+   300,
+   300
+  ],
+  "fasteners": [],
+  "picture": "remakes/14-docks/milk-crate/latest_front.webp",
+  "scans": [
+   "Plastic013A",
+   "Scratches003"
+  ],
+  "finishes": [
+   "plastic"
+  ],
+  "parts": {
+   "wall##": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "wall#hole": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "lining": {
+    "made_by": "island",
+    "at": "shape.py:40"
+   },
+   "post#": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "grid##": {
+    "made_by": "part",
+    "at": "shape.py:72"
+   },
+   "gridb#": {
+    "made_by": "part",
+    "at": "shape.py:81"
+   },
+   "gridc#": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   }
+  }
+ },
+ {
+  "model": "14-docks/steel-barrel",
+  "name": "Rusty white oil drum with hazard diamond (3BarrelD)",
+  "real": "Closed-head 55 US gallon steel drum with two rolled hoops, 2 inch and 3/4 inch bungs, in use since the 1930s",
+  "folder": "remakes/14-docks/steel-barrel",
+  "size_mm": [
+   724,
+   688,
+   895
+  ],
+  "fasteners": [
+   "round-plug-3-4-48mm",
+   "round-plug-98mm"
+  ],
+  "picture": "remakes/14-docks/steel-barrel/latest_front.webp",
+  "scans": [
+   "Metal049B",
+   "Plastic004",
+   "Rust004",
+   "Scratches003"
+  ],
+  "finishes": [
+   "drum",
+   "steel"
+  ],
+  "parts": {
+   "wall#": {
+    "made_by": "lay",
+    "at": "shape.py:25"
+   },
+   "lug": {
+    "made_by": "plate",
+    "at": "shape.py:35"
+   },
+   "drum": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "top": {
+    "made_by": "head",
+    "at": "shape.py:37"
+   },
+   "foot": {
+    "made_by": "head",
+    "at": "shape.py:37"
+   },
+   "large": {
+    "made_by": "plug",
+    "at": "shape.py:38"
+   },
+   "small": {
+    "made_by": "plug",
+    "at": "shape.py:38"
+   }
+  }
+ },
+ {
+  "model": "14-docks/wood-pallet",
+  "name": "Wood pallet, whole (3palateA, 1palateA)",
+  "real": "United States 48 x 40 in three-stringer wood pallet, two-way entry (PHS S-4840 family, solid stringers)",
+  "folder": "remakes/14-docks/wood-pallet",
+  "size_mm": [
+   1886,
+   2157,
+   231
+  ],
+  "fasteners": [
+   "round-other-12mm"
+  ],
+  "picture": "remakes/14-docks/wood-pallet/latest_front.webp",
+  "scans": [
+   "Fabric030",
+   "Rust004",
+   "Scratches003",
+   "Wood051"
+  ],
+  "finishes": [
+   "grain",
+   "nail",
+   "wood"
+  ],
+  "parts": {
+   "low": {
+    "made_by": "island",
+    "at": "shape.py:38"
+   },
+   "end#": {
+    "made_by": "island",
+    "at": "shape.py:41"
+   },
+   "nail###": {
+    "made_by": "part",
+    "at": "shape.py:51"
+   },
+   "top#": {
+    "made_by": "lumber",
+    "at": "shape.py:55"
+   },
+   "bar#": {
+    "made_by": "lumber",
+    "at": "shape.py:56"
+   },
+   "low#": {
+    "made_by": "lumber",
+    "at": "shape.py:57"
+   }
+  }
+ },
+ {
+  "model": "16-fences-gates-and-street/barrier-pole",
+  "name": "Yellow concrete filled steel guard post",
+  "real": "8 in schedule 40 steel pipe bollard, concrete filled with a hand rounded concrete dome, safety yellow enamel, set in a concrete footing, 1990s",
+  "folder": "remakes/16-fences-gates-and-street/barrier-pole",
+  "size_mm": [
+   245,
+   245,
+   1301
+  ],
+  "fasteners": [],
+  "picture": "remakes/16-fences-gates-and-street/barrier-pole/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "Rust004"
+  ],
+  "finishes": [
+   "post"
+  ],
+  "parts": {
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:20"
+   },
+   "side#": {
+    "made_by": "lay",
+    "at": "shape.py:24"
+   },
+   "dome": {
+    "made_by": "lay",
+    "at": "shape.py:28"
+   },
+   "foot": {
+    "made_by": "island",
+    "at": "shape.py:29"
+   }
+  }
+ },
+ {
+  "model": "16-fences-gates-and-street/concrete-barrier",
+  "name": "Precast concrete road barrier, with the three-board barricade of the same set",
+  "real": "Precast safety shape barrier, tall 1.34 m version, about 16 ft long, two lifting loops, dry cast with steel forms; Type III barricade with three 9 in boards on angle uprights",
+  "folder": "remakes/16-fences-gates-and-street/concrete-barrier",
+  "size_mm": [
+   4844,
+   1107,
+   1339
+  ],
+  "fasteners": [],
+  "picture": "remakes/16-fences-gates-and-street/concrete-barrier/latest_front.webp",
+  "scans": [
+   "Concrete034",
+   "Concrete047A"
+  ],
+  "finishes": [
+   "concrete"
+  ],
+  "parts": {
+   "wall": {
+    "made_by": "island",
+    "at": "shape.py:36"
+   },
+   "hole#": {
+    "made_by": "island",
+    "at": "shape.py:52"
+   },
+   "pit#": {
+    "made_by": "island",
+    "at": "shape.py:54"
+   },
+   "end#": {
+    "made_by": "island",
+    "at": "shape.py:56"
+   },
+   "slot#": {
+    "made_by": "island",
+    "at": "shape.py:60"
+   },
+   "foot": {
+    "made_by": "island",
+    "at": "shape.py:65"
+   }
+  }
+ },
+ {
+  "model": "16-fences-gates-and-street/manhole-cover",
+  "name": "Cast iron street manhole with STILWATER 1940 cover",
+  "real": "Heavy cast iron city manhole ring and solid cover, 1940 pattern, 30 in class cover in a wide flanged street ring",
+  "folder": "remakes/16-fences-gates-and-street/manhole-cover",
+  "size_mm": [
+   1060,
+   1044,
+   1
+  ],
+  "fasteners": [],
+  "picture": "remakes/16-fences-gates-and-street/manhole-cover/latest_front.webp",
+  "scans": [
+   "Rust004"
+  ],
+  "finishes": [
+   "iron"
+  ],
+  "parts": {
+   "iron": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "top": {
+    "made_by": "island",
+    "at": "shape.py:29"
+   },
+   "dot#": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   }
+  }
+ },
+ {
+  "model": "16-fences-gates-and-street/parking-block",
+  "name": "Yellow painted concrete wheel stop",
+  "real": "Precast concrete wheel stop, 7 ft class, two pin holes, two rain gaps in the lower edge, traffic yellow paint, 1990s",
+  "folder": "remakes/16-fences-gates-and-street/parking-block",
+  "size_mm": [
+   2322,
+   297,
+   226
+  ],
+  "fasteners": [],
+  "picture": "remakes/16-fences-gates-and-street/parking-block/latest_front.webp",
+  "scans": [
+   "Concrete034",
+   "Concrete047A",
+   "Rust004",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "paint",
+   "rust"
+  ],
+  "parts": {
+   "bar": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "half#": {
+    "made_by": "island",
+    "at": "shape.py:33"
+   },
+   "mouth#": {
+    "made_by": "island",
+    "at": "shape.py:49"
+   },
+   "end#": {
+    "made_by": "island",
+    "at": "shape.py:52"
+   },
+   "foot": {
+    "made_by": "island",
+    "at": "shape.py:57"
+   },
+   "pin#": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   }
+  }
+ },
+ {
+  "model": "18-coal-tunnel/steel-exterior-door",
+  "name": "Rusty flush steel door with high voltage notice and rough concrete frame",
+  "real": "Hollow metal flush door, 44 in class, 18 gauge sheet over channels with riveted cover edge, surface bolt housing, 1940s industrial building",
+  "folder": "remakes/18-coal-tunnel/steel-exterior-door",
+  "size_mm": [
+   1340,
+   126,
+   2376
+  ],
+  "fasteners": [
+   "hex-bolt-m12-20.8mm",
+   "round-bolt-m10-19mm",
+   "round-rivet-9mm"
+  ],
+  "picture": "remakes/18-coal-tunnel/steel-exterior-door/latest_front.webp",
+  "scans": [
+   "PaintedMetal009",
+   "PaintedMetal014",
+   "Rust004"
+  ],
+  "finishes": [
+   "door",
+   "iron",
+   "notice",
+   "red"
+  ],
+  "parts": {
+   "leaf": {
+    "made_by": "part",
+    "at": "shape.py:11"
+   },
+   "band##": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "bolt##": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "house#": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "lug#": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "catch#": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "hex##": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "rod#": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "grip#": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "hleaf#": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "barrel#": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "notice": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "rivet#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/air-supply",
+  "name": "Air supply",
+  "real": "Hokanson AG101 cuff inflator air source with E20 controls, gauge as on the ACI VenaPulse VP-25",
+  "folder": "remakes/2-ward-equipment/air-supply",
+  "size_mm": [
+   188.8,
+   119.8,
+   93.6
+  ],
+  "fasteners": [
+   "headless-screw-m3-3mm",
+   "pan-screw-m3-6mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal009",
+   "Metal041A",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "Plastic013B",
+   "SurfaceImperfections008",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "back",
+   "back_",
+   "base",
+   "black",
+   "brass",
+   "cover",
+   "cover_",
+   "dark",
+   "dial",
+   "front",
+   "glass",
+   "grey",
+   "hose",
+   "nickel",
+   "paintc",
+   "rubber"
+  ],
+  "parts": {
+   "cover": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "right": {
+    "made_by": "face",
+    "at": "shape.py:42"
+   },
+   "left": {
+    "made_by": "face",
+    "at": "shape.py:42"
+   },
+   "top": {
+    "made_by": "face",
+    "at": "shape.py:42"
+   },
+   "bottom": {
+    "made_by": "face",
+    "at": "shape.py:43"
+   },
+   "cover_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:51"
+   },
+   "front_plate": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "back_plate": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   },
+   "face_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:67"
+   },
+   "back_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:67"
+   },
+   "gauge_ring": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "gauge_face": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "needle": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "needle_hub": {
+    "made_by": "part",
+    "at": "shape.py:80"
+   },
+   "Clear": {
+    "made_by": "onto",
+    "at": "shape.py:81"
+   },
+   "lens": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "knob": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "ribs": {
+    "made_by": "loops",
+    "at": "shape.py:90"
+   },
+   "pointer": {
+    "made_by": "part",
+    "at": "shape.py:93"
+   },
+   "set_screw": {
+    "made_by": "part",
+    "at": "shape.py:99"
+   },
+   "inlet": {
+    "made_by": "part",
+    "at": "shape.py:104"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:105"
+   },
+   "well": {
+    "made_by": "loops",
+    "at": "shape.py:106"
+   },
+   "fuse_drawer": {
+    "made_by": "part",
+    "at": "shape.py:107"
+   },
+   "blade#": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "washer": {
+    "made_by": "part",
+    "at": "shape.py:114"
+   },
+   "port_hex": {
+    "made_by": "part",
+    "at": "shape.py:115"
+   },
+   "hose": {
+    "made_by": "part",
+    "at": "shape.py:128"
+   },
+   "coupling": {
+    "made_by": "part",
+    "at": "shape.py:132"
+   },
+   "clip": {
+    "made_by": "part",
+    "at": "shape.py:134"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:138"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/bed-trapeze",
+  "name": "Bed trapeze",
+  "real": "Invacare 7740 offset trapeze bar with two-piece post and grab bar, cream enamel",
+  "folder": "remakes/2-ward-equipment/bed-trapeze",
+  "size_mm": [
+   873,
+   1018,
+   1383
+  ],
+  "fasteners": [
+   "button-other-8mm",
+   "dome-pin-9mm",
+   "wing-nut-m8-32mm",
+   "wing-other-m10-45mm",
+   "wing-screw-m8-40mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal027",
+   "Metal041A",
+   "PaintedMetal012",
+   "Plastic010",
+   "Rubber004",
+   "Scratches002",
+   "Scratches003",
+   "Scratches005",
+   "SurfaceImperfections008",
+   "SurfaceImperfections014"
+  ],
+  "finishes": [
+   "alu",
+   "cream",
+   "load",
+   "maker",
+   "paperlabel",
+   "rubber",
+   "weld",
+   "wire",
+   "zinc"
+  ],
+  "parts": {
+   "lower": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "flare": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "upper": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "brace": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "brace_weld#": {
+    "made_by": "bead",
+    "at": "shape.py:38"
+   },
+   "button#": {
+    "made_by": "rivet",
+    "at": "shape.py:39"
+   },
+   "cap": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "wing_##": {
+    "made_by": "wing",
+    "at": "shape.py:64"
+   },
+   "low": {
+    "made_by": "clamp",
+    "at": "shape.py:74"
+   },
+   "low_pad": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "low_ring": {
+    "made_by": "band",
+    "at": "shape.py:84"
+   },
+   "ring_weld#": {
+    "made_by": "bead",
+    "at": "shape.py:85"
+   },
+   "up_fixed": {
+    "made_by": "band",
+    "at": "shape.py:88"
+   },
+   "up_ear": {
+    "made_by": "band",
+    "at": "shape.py:88"
+   },
+   "up_front": {
+    "made_by": "band",
+    "at": "shape.py:89"
+   },
+   "knuckle#": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   },
+   "hinge_pin": {
+    "made_by": "part",
+    "at": "shape.py:93"
+   },
+   "cheek_weld#": {
+    "made_by": "bead",
+    "at": "shape.py:94"
+   },
+   "thumb_shaft": {
+    "made_by": "part",
+    "at": "shape.py:96"
+   },
+   "thumb_nut": {
+    "made_by": "part",
+    "at": "shape.py:97"
+   },
+   "thumb_washer": {
+    "made_by": "part",
+    "at": "shape.py:99"
+   },
+   "thumb": {
+    "made_by": "wing",
+    "at": "shape.py:100"
+   },
+   "link#": {
+    "made_by": "part",
+    "at": "shape.py:109"
+   },
+   "carriage": {
+    "made_by": "part",
+    "at": "shape.py:121"
+   },
+   "top_knuckle#": {
+    "made_by": "part",
+    "at": "shape.py:124"
+   },
+   "top_pin": {
+    "made_by": "part",
+    "at": "shape.py:125"
+   },
+   "knob_shaft": {
+    "made_by": "part",
+    "at": "shape.py:127"
+   },
+   "knob_nut": {
+    "made_by": "bolt",
+    "at": "shape.py:128"
+   },
+   "knob": {
+    "made_by": "wing",
+    "at": "shape.py:129"
+   },
+   "pin": {
+    "made_by": "part",
+    "at": "shape.py:131"
+   },
+   "shook0": {
+    "made_by": "shook",
+    "at": "shape.py:143"
+   },
+   "grip": {
+    "made_by": "part",
+    "at": "shape.py:152"
+   },
+   "eye": {
+    "made_by": "part",
+    "at": "shape.py:154"
+   },
+   "crossbar": {
+    "made_by": "part",
+    "at": "shape.py:156"
+   },
+   "bar_weld#": {
+    "made_by": "part",
+    "at": "shape.py:160"
+   },
+   "load": {
+    "made_by": "part",
+    "at": "shape.py:167"
+   },
+   "maker": {
+    "made_by": "part",
+    "at": "shape.py:168"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/bedside-monitor",
+  "name": "Bedside monitor",
+  "real": "Valleylab Force 2 electrosurgical generator on its universal cart, c.1985 to 1998",
+  "folder": "remakes/2-ward-equipment/bedside-monitor",
+  "size_mm": [
+   795.9,
+   547.3,
+   959.5
+  ],
+  "fasteners": [
+   "flat-screw-m3-5.5mm",
+   "hex-bolt-m6-10mm",
+   "hex-bolt-m8-13mm",
+   "pan-screw-m4-8mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal012",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic013B",
+   "Plastic018B"
+  ],
+  "finishes": [
+   "backp",
+   "black",
+   "blackbutton",
+   "blackscrew",
+   "bluebutton",
+   "bluecable",
+   "bluecore",
+   "bluepen",
+   "bluerim",
+   "brass",
+   "chrome",
+   "green",
+   "ivory",
+   "knob_",
+   "knobblack",
+   "knobgrey",
+   "lit",
+   "louvre",
+   "redbutton",
+   "redknob",
+   "rubber",
+   "steel",
+   "teal",
+   "tread",
+   "under",
+   "white",
+   "yellowkey",
+   "zinc"
+  ],
+  "parts": {
+   "cap": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "top": {
+    "made_by": "skin",
+    "at": "shape.py:43"
+   },
+   "nose": {
+    "made_by": "skin",
+    "at": "shape.py:44"
+   },
+   "side#": {
+    "made_by": "flat",
+    "at": "shape.py:47"
+   },
+   "lip": {
+    "made_by": "flat",
+    "at": "shape.py:52"
+   },
+   "lipf#": {
+    "made_by": "flat",
+    "at": "shape.py:54"
+   },
+   "sillf": {
+    "made_by": "flat",
+    "at": "shape.py:58"
+   },
+   "sill": {
+    "made_by": "flat",
+    "at": "shape.py:58"
+   },
+   "bed": {
+    "made_by": "flat",
+    "at": "shape.py:59"
+   },
+   "front": {
+    "made_by": "flat",
+    "at": "shape.py:62"
+   },
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "shell": {
+    "made_by": "skin",
+    "at": "shape.py:65"
+   },
+   "louvre#": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "case_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:78"
+   },
+   "case_foot#": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "panel": {
+    "made_by": "part",
+    "at": "shape.py:88"
+   },
+   "panel_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:93"
+   },
+   "black_module": {
+    "made_by": "part",
+    "at": "shape.py:96"
+   },
+   "module_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:98"
+   },
+   "big_knob#": {
+    "made_by": "dial",
+    "at": "shape.py:101"
+   },
+   "white_knob##": {
+    "made_by": "cap_",
+    "at": "shape.py:102"
+   },
+   "green_lamp##": {
+    "made_by": "lampd",
+    "at": "shape.py:103"
+   },
+   "jack#": {
+    "made_by": "part",
+    "at": "shape.py:104"
+   },
+   "red_knob##": {
+    "made_by": "cap_",
+    "at": "shape.py:105"
+   },
+   "screen_frame": {
+    "made_by": "part",
+    "at": "shape.py:108"
+   },
+   "Lamp": {
+    "made_by": "onto",
+    "at": "shape.py:109"
+   },
+   "screen": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "screen_top": {
+    "made_by": "flat",
+    "at": "shape.py:110"
+   },
+   "screen_lamp#": {
+    "made_by": "lampd",
+    "at": "shape.py:113"
+   },
+   "digit_module": {
+    "made_by": "part",
+    "at": "shape.py:116"
+   },
+   "digit_frame#": {
+    "made_by": "part",
+    "at": "shape.py:121"
+   },
+   "digits#": {
+    "made_by": "part",
+    "at": "shape.py:123"
+   },
+   "digits#_top": {
+    "made_by": "flat",
+    "at": "shape.py:123"
+   },
+   "small_knob#": {
+    "made_by": "dial",
+    "at": "shape.py:125"
+   },
+   "green_button": {
+    "made_by": "button",
+    "at": "shape.py:126"
+   },
+   "button_module": {
+    "made_by": "part",
+    "at": "shape.py:129"
+   },
+   "button#": {
+    "made_by": "button",
+    "at": "shape.py:132"
+   },
+   "window_frame": {
+    "made_by": "part",
+    "at": "shape.py:133"
+   },
+   "window": {
+    "made_by": "part",
+    "at": "shape.py:135"
+   },
+   "window_top": {
+    "made_by": "flat",
+    "at": "shape.py:135"
+   },
+   "socket#": {
+    "made_by": "part",
+    "at": "shape.py:160"
+   },
+   "edge": {
+    "made_by": "loops",
+    "at": "shape.py:161"
+   },
+   "h#_end": {
+    "made_by": "pol",
+    "at": "shape.py:164"
+   },
+   "round_socket": {
+    "made_by": "part",
+    "at": "shape.py:167"
+   },
+   "round_core": {
+    "made_by": "part",
+    "at": "shape.py:168"
+   },
+   "round_pin#": {
+    "made_by": "part",
+    "at": "shape.py:170"
+   },
+   "rocker_frame": {
+    "made_by": "part",
+    "at": "shape.py:172"
+   },
+   "back": {
+    "made_by": "flat",
+    "at": "shape.py:172"
+   },
+   "rocker": {
+    "made_by": "part",
+    "at": "shape.py:175"
+   },
+   "plug_ring": {
+    "made_by": "part",
+    "at": "shape.py:178"
+   },
+   "plug": {
+    "made_by": "part",
+    "at": "shape.py:179"
+   },
+   "lead": {
+    "made_by": "part",
+    "at": "shape.py:191"
+   },
+   "pencil": {
+    "made_by": "part",
+    "at": "shape.py:194"
+   },
+   "pencil_keys": {
+    "made_by": "part",
+    "at": "shape.py:195"
+   },
+   "pencil_tip": {
+    "made_by": "part",
+    "at": "shape.py:196"
+   },
+   "back_plate": {
+    "made_by": "part",
+    "at": "shape.py:203"
+   },
+   "back_foot#": {
+    "made_by": "part",
+    "at": "shape.py:205"
+   },
+   "back_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:208"
+   },
+   "pedal_socket#": {
+    "made_by": "part",
+    "at": "shape.py:211"
+   },
+   "pedal_core#": {
+    "made_by": "part",
+    "at": "shape.py:212"
+   },
+   "pedal_pin##": {
+    "made_by": "part",
+    "at": "shape.py:215"
+   },
+   "ground_stud": {
+    "made_by": "part",
+    "at": "shape.py:216"
+   },
+   "volume": {
+    "made_by": "dial",
+    "at": "shape.py:217"
+   },
+   "breaker": {
+    "made_by": "part",
+    "at": "shape.py:219"
+   },
+   "breaker_key": {
+    "made_by": "part",
+    "at": "shape.py:220"
+   },
+   "inlet": {
+    "made_by": "part",
+    "at": "shape.py:223"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:224"
+   },
+   "well": {
+    "made_by": "loops",
+    "at": "shape.py:224"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:224"
+   },
+   "blade#": {
+    "made_by": "part",
+    "at": "shape.py:226"
+   },
+   "inlet_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:227"
+   },
+   "strap_ear#": {
+    "made_by": "part",
+    "at": "shape.py:230"
+   },
+   "strap_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:231"
+   },
+   "strap": {
+    "made_by": "part",
+    "at": "shape.py:232"
+   },
+   "under": {
+    "made_by": "flat",
+    "at": "shape.py:239"
+   },
+   "frame#": {
+    "made_by": "part",
+    "at": "shape.py:245"
+   },
+   "out": {
+    "made_by": "loops",
+    "at": "shape.py:249"
+   },
+   "face": {
+    "made_by": "flat",
+    "at": "shape.py:250"
+   },
+   "rear": {
+    "made_by": "flat",
+    "at": "shape.py:250"
+   },
+   "leg_bolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:253"
+   },
+   "top_bolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:254"
+   },
+   "angle##": {
+    "made_by": "part",
+    "at": "shape.py:258"
+   },
+   "angle_bolt##": {
+    "made_by": "hexb",
+    "at": "shape.py:259"
+   },
+   "base": {
+    "made_by": "part",
+    "at": "shape.py:267"
+   },
+   "channel#": {
+    "made_by": "part",
+    "at": "shape.py:276"
+   },
+   "cplate#": {
+    "made_by": "part",
+    "at": "shape.py:284"
+   },
+   "caster_bolt##": {
+    "made_by": "hexb",
+    "at": "shape.py:285"
+   },
+   "race#": {
+    "made_by": "part",
+    "at": "shape.py:286"
+   },
+   "bridge#": {
+    "made_by": "part",
+    "at": "shape.py:287"
+   },
+   "cheek##": {
+    "made_by": "part",
+    "at": "shape.py:292"
+   },
+   "wheel#": {
+    "made_by": "part",
+    "at": "shape.py:294"
+   },
+   "brake#": {
+    "made_by": "part",
+    "at": "shape.py:298"
+   },
+   "Case": {
+    "made_by": "onto",
+    "at": "shape.py:300"
+   },
+   "Cart": {
+    "made_by": "onto",
+    "at": "shape.py:301"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/bench-scale",
+  "name": "Bench scale",
+  "real": "Mettler PM30-K top-loading balance, 32 kg x 1 g, as in the manual of 1998",
+  "folder": "remakes/2-ward-equipment/bench-scale",
+  "size_mm": [
+   350.7,
+   317.1,
+   113.8
+  ],
+  "fasteners": [
+   "flat-countersunk-screw-m3-5.5mm",
+   "pan-screw-m3-5.5mm",
+   "pan-screw-m4-8mm",
+   "round-screw-5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal009",
+   "Metal041A",
+   "Plastic013B",
+   "Rubber004",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "alu",
+   "approval",
+   "black",
+   "case",
+   "footgrey",
+   "gold",
+   "lead",
+   "level",
+   "mould",
+   "nickel",
+   "pandark",
+   "panel",
+   "stainless",
+   "under",
+   "window"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "deck": {
+    "made_by": "flat",
+    "at": "shape.py:36"
+   },
+   "bay": {
+    "made_by": "loops",
+    "at": "shape.py:42"
+   },
+   "rear": {
+    "made_by": "flat",
+    "at": "shape.py:42"
+   },
+   "bay_floor": {
+    "made_by": "flat",
+    "at": "shape.py:44"
+   },
+   "under": {
+    "made_by": "flat",
+    "at": "shape.py:45"
+   },
+   "well#": {
+    "made_by": "loops",
+    "at": "shape.py:46"
+   },
+   "wellf#": {
+    "made_by": "flat",
+    "at": "shape.py:46"
+   },
+   "case_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:48"
+   },
+   "hanger_plug": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "platform": {
+    "made_by": "part",
+    "at": "shape.py:53"
+   },
+   "skirt#": {
+    "made_by": "flat",
+    "at": "shape.py:61"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:62"
+   },
+   "carrier": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "foot_wheel#": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:71"
+   },
+   "web": {
+    "made_by": "flat",
+    "at": "shape.py:71"
+   },
+   "foot_spoke##": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "foot_hub#": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "foot_button#": {
+    "made_by": "part",
+    "at": "shape.py:75"
+   },
+   "foot_stem#": {
+    "made_by": "part",
+    "at": "shape.py:76"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "panel": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "window_frame": {
+    "made_by": "part",
+    "at": "shape.py:85"
+   },
+   "Lamp": {
+    "made_by": "onto",
+    "at": "shape.py:86"
+   },
+   "window": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "window_top": {
+    "made_by": "flat",
+    "at": "shape.py:87"
+   },
+   "level": {
+    "made_by": "part",
+    "at": "shape.py:90"
+   },
+   "level_ring": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "key_bar": {
+    "made_by": "part",
+    "at": "shape.py:94"
+   },
+   "approval_plate": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "seal": {
+    "made_by": "part",
+    "at": "shape.py:99"
+   },
+   "seal_screw#": {
+    "made_by": "part",
+    "at": "shape.py:103"
+   },
+   "port_plate": {
+    "made_by": "part",
+    "at": "shape.py:113"
+   },
+   "port#": {
+    "made_by": "part",
+    "at": "shape.py:116"
+   },
+   "port_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:120"
+   },
+   "blank_cover": {
+    "made_by": "part",
+    "at": "shape.py:121"
+   },
+   "fuse_ring": {
+    "made_by": "part",
+    "at": "shape.py:123"
+   },
+   "fuse": {
+    "made_by": "part",
+    "at": "shape.py:124"
+   },
+   "inlet": {
+    "made_by": "part",
+    "at": "shape.py:128"
+   },
+   "front": {
+    "made_by": "flat",
+    "at": "shape.py:129"
+   },
+   "well": {
+    "made_by": "loops",
+    "at": "shape.py:129"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:129"
+   },
+   "blade#": {
+    "made_by": "part",
+    "at": "shape.py:131"
+   },
+   "inlet_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:132"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/centrifuge",
+  "name": "Centrifuge",
+  "real": "Clay Adams Autocrit Ultra 3 blood centrifuge, cat. 420575",
+  "folder": "remakes/2-ward-equipment/centrifuge",
+  "size_mm": [
+   271.6,
+   350.0,
+   178.5
+  ],
+  "fasteners": [
+   "flat-screw-m3-6mm",
+   "pan-screw-m3-6mm",
+   "pan-screw-m4-8mm",
+   "pan-screw-m4-9mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal041A",
+   "Metal055A",
+   "PaintedMetal014",
+   "Paper001",
+   "Plastic010",
+   "Plastic013B",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "black",
+   "button",
+   "enamel",
+   "foil",
+   "gasket",
+   "knob",
+   "latchwin",
+   "lens",
+   "mesh",
+   "meshfar",
+   "plate",
+   "platelow",
+   "ring",
+   "steel",
+   "under",
+   "white"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "end#": {
+    "made_by": "flat",
+    "at": "shape.py:39"
+   },
+   "tray": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "slot#": {
+    "made_by": "loops",
+    "at": "shape.py:50"
+   },
+   "slotb#": {
+    "made_by": "flat",
+    "at": "shape.py:50"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "foot_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:55"
+   },
+   "chain_screw": {
+    "made_by": "screw",
+    "at": "shape.py:56"
+   },
+   "gasket": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "lid": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:62"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:63"
+   },
+   "vent_ring": {
+    "made_by": "part",
+    "at": "shape.py:65"
+   },
+   "vent": {
+    "made_by": "part",
+    "at": "shape.py:66"
+   },
+   "m_top": {
+    "made_by": "pol",
+    "at": "shape.py:66"
+   },
+   "caution": {
+    "made_by": "part",
+    "at": "shape.py:67"
+   },
+   "c_top": {
+    "made_by": "pol",
+    "at": "shape.py:67"
+   },
+   "handle": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "handle_end#": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "handle_tab#": {
+    "made_by": "part",
+    "at": "shape.py:75"
+   },
+   "tab_weld##": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "latch": {
+    "made_by": "part",
+    "at": "shape.py:80"
+   },
+   "latch_push": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "latch_bolt": {
+    "made_by": "part",
+    "at": "shape.py:84"
+   },
+   "leaf_low#": {
+    "made_by": "part",
+    "at": "shape.py:88"
+   },
+   "leaf_lid#": {
+    "made_by": "part",
+    "at": "shape.py:89"
+   },
+   "barrel#": {
+    "made_by": "part",
+    "at": "shape.py:90"
+   },
+   "pin##": {
+    "made_by": "part",
+    "at": "shape.py:93"
+   },
+   "hinge_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:94"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:97"
+   },
+   "plate_low": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "knob": {
+    "made_by": "part",
+    "at": "shape.py:103"
+   },
+   "knob_button": {
+    "made_by": "part",
+    "at": "shape.py:105"
+   },
+   "knob_line": {
+    "made_by": "part",
+    "at": "shape.py:106"
+   },
+   "lamp_ring": {
+    "made_by": "part",
+    "at": "shape.py:109"
+   },
+   "lamp": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "plate_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:111"
+   },
+   "service": {
+    "made_by": "part",
+    "at": "shape.py:112"
+   },
+   "s_top": {
+    "made_by": "pol",
+    "at": "shape.py:112"
+   },
+   "rear_plate": {
+    "made_by": "part",
+    "at": "shape.py:114"
+   },
+   "relief": {
+    "made_by": "part",
+    "at": "shape.py:117"
+   },
+   "cord": {
+    "made_by": "part",
+    "at": "shape.py:118"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/compact-scale",
+  "name": "Compact scale",
+  "real": "Soehnle digital S 7701 flat electronic scale with red LED digits, on sale by 1983",
+  "folder": "remakes/2-ward-equipment/compact-scale",
+  "size_mm": [
+   327.1,
+   307.6,
+   58.9
+  ],
+  "fasteners": [
+   "pan-pin-5.5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Leather026",
+   "Leather032",
+   "Metal009",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic013B",
+   "Plastic018B"
+  ],
+  "finishes": [
+   "black",
+   "case",
+   "cover",
+   "grain",
+   "key",
+   "pan",
+   "rating",
+   "rubber",
+   "under",
+   "under2",
+   "window"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   },
+   "end#": {
+    "made_by": "flat",
+    "at": "shape.py:40"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:44"
+   },
+   "hole#": {
+    "made_by": "loops",
+    "at": "shape.py:46"
+   },
+   "pit#": {
+    "made_by": "flat",
+    "at": "shape.py:46"
+   },
+   "strip": {
+    "made_by": "flat",
+    "at": "shape.py:47"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:49"
+   },
+   "deck": {
+    "made_by": "flat",
+    "at": "shape.py:50"
+   },
+   "recess": {
+    "made_by": "loops",
+    "at": "shape.py:51"
+   },
+   "rear": {
+    "made_by": "flat",
+    "at": "shape.py:51"
+   },
+   "recess_floor": {
+    "made_by": "flat",
+    "at": "shape.py:52"
+   },
+   "carrier": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "pan": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "covering": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "key#": {
+    "made_by": "part",
+    "at": "shape.py:66"
+   },
+   "Lamp": {
+    "made_by": "onto",
+    "at": "shape.py:68"
+   },
+   "window": {
+    "made_by": "part",
+    "at": "shape.py:69"
+   },
+   "window_top": {
+    "made_by": "flat",
+    "at": "shape.py:69"
+   },
+   "base": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:76"
+   },
+   "boss#": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "base_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:79"
+   },
+   "door": {
+    "made_by": "part",
+    "at": "shape.py:80"
+   },
+   "grip#": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "tongue": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "rating": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "r_top": {
+    "made_by": "pol",
+    "at": "shape.py:86"
+   },
+   "socket": {
+    "made_by": "part",
+    "at": "shape.py:88"
+   },
+   "socket_pin": {
+    "made_by": "part",
+    "at": "shape.py:89"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/curtain-track",
+  "name": "Curtain track",
+  "real": "Modernfold No. 5 aluminium C track with ceiling guard housing, plus Cube Care classic suspended drop",
+  "folder": "remakes/2-ward-equipment/curtain-track",
+  "size_mm": [
+   3492.0,
+   148.4,
+   3564.7
+  ],
+  "fasteners": [
+   "flat-countersunk-screw-m4-8mm",
+   "hex-bolt-m6-10mm",
+   "hex-nut-m8-16mm",
+   "pan-pin-7.5mm",
+   "pan-screw-9.5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal041A",
+   "PaintedMetal014",
+   "Plastic010",
+   "Rubber004",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "mill",
+   "rubber",
+   "weld",
+   "white",
+   "zinc"
+  ],
+  "parts": {
+   "housing#": {
+    "made_by": "part",
+    "at": "shape.py:16"
+   },
+   "joint": {
+    "made_by": "part",
+    "at": "shape.py:19"
+   },
+   "side": {
+    "made_by": "loops",
+    "at": "shape.py:24"
+   },
+   "ctrack#": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "clip##": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "clip_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:38"
+   },
+   "stop": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "stop_plate": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "stop_screw": {
+    "made_by": "screw",
+    "at": "shape.py:41"
+   },
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "fish#": {
+    "made_by": "part",
+    "at": "shape.py:48"
+   },
+   "fish_screw###": {
+    "made_by": "screw",
+    "at": "shape.py:50"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:53"
+   },
+   "anchor#": {
+    "made_by": "bolt",
+    "at": "shape.py:54"
+   },
+   "anchor_end#": {
+    "made_by": "part",
+    "at": "shape.py:55"
+   },
+   "foot_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:56"
+   },
+   "rod": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/four-shelf-cart",
+  "name": "Four shelf cart",
+  "real": "White steel ward trolley of the Haeberle Variocar type with drawer box, on sale by 2003, cabinet side built like the Pedigo anesthetist cabinet",
+  "folder": "remakes/2-ward-equipment/four-shelf-cart",
+  "size_mm": [
+   1337.3,
+   684.2,
+   1061.8
+  ],
+  "fasteners": [
+   "dome-nut-m8-15mm",
+   "dome-rivet-8mm",
+   "hex-bolt-m8-13mm",
+   "pan-screw-m4-8mm",
+   "pan-screw-m6-11mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "PaintedMetal012",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "Plastic012B",
+   "Plastic013B",
+   "Scratches002",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "band",
+   "black",
+   "card1",
+   "card2",
+   "dark_en",
+   "foil",
+   "grip",
+   "inside",
+   "paper",
+   "plain",
+   "plastic",
+   "red",
+   "steel",
+   "white",
+   "zinc"
+  ],
+  "parts": {
+   "top": {
+    "made_by": "part",
+    "at": "shape.py:17"
+   },
+   "band": {
+    "made_by": "loops",
+    "at": "shape.py:19"
+   },
+   "plate": {
+    "made_by": "flat",
+    "at": "shape.py:20"
+   },
+   "plate_low": {
+    "made_by": "flat",
+    "at": "shape.py:20"
+   },
+   "hat#": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "band_rivet#": {
+    "made_by": "rivet",
+    "at": "shape.py:23"
+   },
+   "box": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "left": {
+    "made_by": "side",
+    "at": "shape.py:31"
+   },
+   "right": {
+    "made_by": "side",
+    "at": "shape.py:31"
+   },
+   "back": {
+    "made_by": "side",
+    "at": "shape.py:31"
+   },
+   "front": {
+    "made_by": "side",
+    "at": "shape.py:31"
+   },
+   "corner#": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "back_plate": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "back_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:36"
+   },
+   "front#": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "box_side#": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "slide#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "pull#": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "pull_foot##": {
+    "made_by": "part",
+    "at": "shape.py:53"
+   },
+   "frame#": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "card#": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "frame_rivet##": {
+    "made_by": "rivet",
+    "at": "shape.py:58"
+   },
+   "shelf#": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:64"
+   },
+   "collar##": {
+    "made_by": "part",
+    "at": "shape.py:67"
+   },
+   "collar_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:69"
+   },
+   "shelf_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:70"
+   },
+   "post#": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "post_foot#": {
+    "made_by": "part",
+    "at": "shape.py:75"
+   },
+   "post_head#": {
+    "made_by": "part",
+    "at": "shape.py:76"
+   },
+   "deck": {
+    "made_by": "part",
+    "at": "shape.py:79"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:83"
+   },
+   "deck_hat#": {
+    "made_by": "part",
+    "at": "shape.py:85"
+   },
+   "handle_#": {
+    "made_by": "part",
+    "at": "shape.py:95"
+   },
+   "flange_##": {
+    "made_by": "part",
+    "at": "shape.py:97"
+   },
+   "cap_nut_##": {
+    "made_by": "bolt",
+    "at": "shape.py:98"
+   },
+   "plate#": {
+    "made_by": "part",
+    "at": "shape.py:103"
+   },
+   "cbolt##": {
+    "made_by": "bolt",
+    "at": "shape.py:104"
+   },
+   "neck#": {
+    "made_by": "part",
+    "at": "shape.py:105"
+   },
+   "wheel##": {
+    "made_by": "part",
+    "at": "shape.py:108"
+   },
+   "hood#": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "web#": {
+    "made_by": "part",
+    "at": "shape.py:112"
+   },
+   "brake#": {
+    "made_by": "part",
+    "at": "shape.py:114"
+   },
+   "name": {
+    "made_by": "part",
+    "at": "shape.py:116"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/gurney",
+  "name": "Gurney",
+  "real": "Stryker Power-PRO 6500 powered ambulance cot, first version of 2006",
+  "folder": "remakes/2-ward-equipment/gurney",
+  "size_mm": [
+   2256.9,
+   776.1,
+   1161.8
+  ],
+  "fasteners": [
+   "button-screw-m6-10.5mm",
+   "button-screw-m8-14mm",
+   "cylinder-screw-m6-10mm",
+   "dome-rivet-9mm",
+   "hex-bolt-m10-17mm",
+   "hex-nut-m8-13mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fabric031",
+   "Fabric036",
+   "Leather026",
+   "Leather032",
+   "Metal027",
+   "Metal041A",
+   "PaintedMetal014",
+   "Rubber002",
+   "Rubber004",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "alu",
+   "band",
+   "blackenamel",
+   "blackzinc",
+   "chrome",
+   "enamel",
+   "foam",
+   "griptape",
+   "hose",
+   "hub",
+   "litter",
+   "manual",
+   "maroon",
+   "padunder",
+   "pinch",
+   "piping",
+   "plastic_",
+   "podlabel",
+   "rocker",
+   "rubber",
+   "serial",
+   "tape",
+   "tire",
+   "tube",
+   "vinyl",
+   "web",
+   "window",
+   "zinc"
+  ],
+  "parts": {
+   "rail_#": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "slot_#": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "cap_#": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "socket_#": {
+    "made_by": "part",
+    "at": "shape.py:65"
+   },
+   "socket_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:66"
+   },
+   "cap_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:67"
+   },
+   "saddle_##": {
+    "made_by": "part",
+    "at": "shape.py:71"
+   },
+   "rest_##": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "saddle_screw_###": {
+    "made_by": "sock",
+    "at": "shape.py:74"
+   },
+   "cross_top#": {
+    "made_by": "tube",
+    "at": "shape.py:75"
+   },
+   "litter_frame": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "litter_plate#": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "serial": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "inner_#": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "collar_#": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   },
+   "chafe_#": {
+    "made_by": "part",
+    "at": "shape.py:93"
+   },
+   "collar_screw_#": {
+    "made_by": "sock",
+    "at": "shape.py:94"
+   },
+   "sleeve_#": {
+    "made_by": "part",
+    "at": "shape.py:95"
+   },
+   "eye_##": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "neck_##": {
+    "made_by": "part",
+    "at": "shape.py:99"
+   },
+   "neck_weld_#": {
+    "made_by": "bead",
+    "at": "shape.py:100"
+   },
+   "eye_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:101"
+   },
+   "web_#": {
+    "made_by": "part",
+    "at": "shape.py:108"
+   },
+   "web_bolt_##": {
+    "made_by": "bolt",
+    "at": "shape.py:110"
+   },
+   "pivot_shaft": {
+    "made_by": "part",
+    "at": "shape.py:112"
+   },
+   "motor": {
+    "made_by": "part",
+    "at": "shape.py:118"
+   },
+   "rib#": {
+    "made_by": "part",
+    "at": "shape.py:120"
+   },
+   "valve": {
+    "made_by": "part",
+    "at": "shape.py:121"
+   },
+   "valve_plug#": {
+    "made_by": "bolt",
+    "at": "shape.py:122"
+   },
+   "pump_plate_#": {
+    "made_by": "part",
+    "at": "shape.py:126"
+   },
+   "pump_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:127"
+   },
+   "stay_#": {
+    "made_by": "part",
+    "at": "shape.py:129"
+   },
+   "stay_clip_#": {
+    "made_by": "part",
+    "at": "shape.py:130"
+   },
+   "strut_pin": {
+    "made_by": "part",
+    "at": "shape.py:133"
+   },
+   "cylinder": {
+    "made_by": "part",
+    "at": "shape.py:134"
+   },
+   "rod": {
+    "made_by": "part",
+    "at": "shape.py:135"
+   },
+   "rod_nut": {
+    "made_by": "part",
+    "at": "shape.py:136"
+   },
+   "rod_end": {
+    "made_by": "part",
+    "at": "shape.py:137"
+   },
+   "strut_foot": {
+    "made_by": "part",
+    "at": "shape.py:138"
+   },
+   "foot_screw#": {
+    "made_by": "sock",
+    "at": "shape.py:139"
+   },
+   "hose#": {
+    "made_by": "part",
+    "at": "shape.py:144"
+   },
+   "ferrule##": {
+    "made_by": "part",
+    "at": "shape.py:146"
+   },
+   "cable": {
+    "made_by": "part",
+    "at": "shape.py:149"
+   },
+   "tie#": {
+    "made_by": "part",
+    "at": "shape.py:151"
+   },
+   "pod_#": {
+    "made_by": "part",
+    "at": "shape.py:156"
+   },
+   "pod_rim_#": {
+    "made_by": "part",
+    "at": "shape.py:157"
+   },
+   "pod_label_#": {
+    "made_by": "part",
+    "at": "shape.py:158"
+   },
+   "l_top": {
+    "made_by": "disc",
+    "at": "shape.py:158"
+   },
+   "pod_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:159"
+   },
+   "bracket_##": {
+    "made_by": "part",
+    "at": "shape.py:164"
+   },
+   "cheek_###": {
+    "made_by": "part",
+    "at": "shape.py:166"
+   },
+   "leg_##": {
+    "made_by": "part",
+    "at": "shape.py:167"
+   },
+   "leg_nut_##": {
+    "made_by": "bolt",
+    "at": "shape.py:169"
+   },
+   "leg_socket_##": {
+    "made_by": "part",
+    "at": "shape.py:170"
+   },
+   "hoop_#": {
+    "made_by": "tube",
+    "at": "shape.py:172"
+   },
+   "hoop_grip_#": {
+    "made_by": "part",
+    "at": "shape.py:174"
+   },
+   "latch_#": {
+    "made_by": "part",
+    "at": "shape.py:175"
+   },
+   "low_bar_#": {
+    "made_by": "tube",
+    "at": "shape.py:177"
+   },
+   "block_##": {
+    "made_by": "part",
+    "at": "shape.py:179"
+   },
+   "block_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:180"
+   },
+   "bar_end_##": {
+    "made_by": "part",
+    "at": "shape.py:182"
+   },
+   "loop_up": {
+    "made_by": "part",
+    "at": "shape.py:186"
+   },
+   "loop_low": {
+    "made_by": "tube",
+    "at": "shape.py:188"
+   },
+   "grip_#": {
+    "made_by": "part",
+    "at": "shape.py:192"
+   },
+   "upright_#": {
+    "made_by": "part",
+    "at": "shape.py:195"
+   },
+   "box_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:196"
+   },
+   "switch#": {
+    "made_by": "part",
+    "at": "shape.py:202"
+   },
+   "rocker#": {
+    "made_by": "part",
+    "at": "shape.py:203"
+   },
+   "switch_screw#": {
+    "made_by": "sock",
+    "at": "shape.py:204"
+   },
+   "battery": {
+    "made_by": "part",
+    "at": "shape.py:205"
+   },
+   "battery_latch": {
+    "made_by": "part",
+    "at": "shape.py:206"
+   },
+   "window": {
+    "made_by": "part",
+    "at": "shape.py:207"
+   },
+   "release": {
+    "made_by": "part",
+    "at": "shape.py:208"
+   },
+   "grommet": {
+    "made_by": "part",
+    "at": "shape.py:209"
+   },
+   "control_box": {
+    "made_by": "part",
+    "at": "shape.py:211"
+   },
+   "window_frame": {
+    "made_by": "part",
+    "at": "shape.py:212"
+   },
+   "base_tube#": {
+    "made_by": "tube",
+    "at": "shape.py:214"
+   },
+   "side_#": {
+    "made_by": "tube",
+    "at": "shape.py:216"
+   },
+   "tee_##": {
+    "made_by": "part",
+    "at": "shape.py:218"
+   },
+   "tee_weld_##": {
+    "made_by": "bead",
+    "at": "shape.py:219"
+   },
+   "corner_##": {
+    "made_by": "part",
+    "at": "shape.py:220"
+   },
+   "boss_##": {
+    "made_by": "part",
+    "at": "shape.py:221"
+   },
+   "boss_cap_##": {
+    "made_by": "part",
+    "at": "shape.py:223"
+   },
+   "corner_screw_##": {
+    "made_by": "sock",
+    "at": "shape.py:224"
+   },
+   "gripband_##": {
+    "made_by": "part",
+    "at": "shape.py:227"
+   },
+   "post": {
+    "made_by": "part",
+    "at": "shape.py:229"
+   },
+   "post_clip": {
+    "made_by": "part",
+    "at": "shape.py:230"
+   },
+   "fork_#_#": {
+    "made_by": "part",
+    "at": "shape.py:236"
+   },
+   "axle_##": {
+    "made_by": "bolt",
+    "at": "shape.py:238"
+   },
+   "hood_#": {
+    "made_by": "part",
+    "at": "shape.py:239"
+   },
+   "spacer_#": {
+    "made_by": "part",
+    "at": "shape.py:241"
+   },
+   "tire_#": {
+    "made_by": "part",
+    "at": "shape.py:242"
+   },
+   "hub_##": {
+    "made_by": "part",
+    "at": "shape.py:244"
+   },
+   "sticker_##": {
+    "made_by": "part",
+    "at": "shape.py:246"
+   },
+   "s_top": {
+    "made_by": "disc",
+    "at": "shape.py:246"
+   },
+   "pedal_#": {
+    "made_by": "part",
+    "at": "shape.py:248"
+   },
+   "pedal_rib_##": {
+    "made_by": "part",
+    "at": "shape.py:251"
+   },
+   "pad_top": {
+    "made_by": "cushion",
+    "at": "shape.py:290"
+   },
+   "pad_band": {
+    "made_by": "part",
+    "at": "shape.py:292"
+   },
+   "piping": {
+    "made_by": "part",
+    "at": "shape.py:296"
+   },
+   "strap#": {
+    "made_by": "part",
+    "at": "shape.py:346"
+   },
+   "buckle#": {
+    "made_by": "part",
+    "at": "shape.py:351"
+   },
+   "buckle_case#": {
+    "made_by": "part",
+    "at": "shape.py:352"
+   },
+   "buckle_button#": {
+    "made_by": "part",
+    "at": "shape.py:353"
+   },
+   "strap_loose": {
+    "made_by": "part",
+    "at": "shape.py:359"
+   },
+   "strap_slide": {
+    "made_by": "part",
+    "at": "shape.py:361"
+   },
+   "p_top": {
+    "made_by": "disc",
+    "at": "shape.py:365"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/iv-stand",
+  "name": "IV stand",
+  "real": "Clinton Industries economy twist-lock 4-leg stand IV-40, same build as the Drive economy 4-leg pole",
+  "folder": "remakes/2-ward-equipment/iv-stand",
+  "size_mm": [
+   348.7,
+   339.6,
+   2070.6
+  ],
+  "fasteners": [
+   "button-pin-6mm",
+   "hex-bolt-m10-17mm",
+   "hex-dome-nut-m8-13mm",
+   "ring-washer-m8-14mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal041A",
+   "PaintedMetal010",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "Plastic013B",
+   "Rubber004",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "blue",
+   "brass",
+   "foil",
+   "plastic",
+   "rubber",
+   "white",
+   "zinc"
+  ],
+  "parts": {
+   "glide#": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "stem#": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "nut#": {
+    "made_by": "bolt",
+    "at": "shape.py:25"
+   },
+   "nut_dome#": {
+    "made_by": "part",
+    "at": "shape.py:26"
+   },
+   "strip_lower": {
+    "made_by": "strip",
+    "at": "shape.py:28"
+   },
+   "strip_upper": {
+    "made_by": "strip",
+    "at": "shape.py:28"
+   },
+   "washer": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "middle": {
+    "made_by": "bolt",
+    "at": "shape.py:31"
+   },
+   "lower": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "foot_weld": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "sticker": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   },
+   "collar_grip": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "collar_top": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "arrow#": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "upper": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "head": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "button#": {
+    "made_by": "rivet",
+    "at": "shape.py:45"
+   },
+   "bar": {
+    "made_by": "along",
+    "at": "shape.py:52"
+   },
+   "hook#": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   },
+   "tip#": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "hook_weld#": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/iv-stand-with-monitor",
+  "name": "IV stand with monitor",
+  "real": "BCI Capnocheck II hand-held capnograph and oximeter, model 8400 (1999), in its rubber boot 8412 on pole mount bracket 8409, on a plain 4-leg IV stand",
+  "folder": "remakes/2-ward-equipment/iv-stand-with-monitor",
+  "size_mm": [
+   444.4,
+   442.5,
+   1925.5
+  ],
+  "fasteners": [
+   "headless-screw-m6-6mm",
+   "hex-bolt-m10-17mm",
+   "hex-dome-nut-m8-13mm",
+   "pan-screw-5.6mm",
+   "round-screw-1-4-18mm",
+   "round-screw-m5-8.5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "Plastic012B",
+   "Plastic013B",
+   "Rubber004",
+   "Scratches002",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "badge",
+   "bar_floor",
+   "black",
+   "boot",
+   "case",
+   "case_dark",
+   "caster",
+   "chrome",
+   "filter",
+   "grip",
+   "guide",
+   "jack",
+   "lens",
+   "lilac",
+   "olive",
+   "plastic",
+   "plate",
+   "rubber",
+   "screen",
+   "serial",
+   "tape",
+   "thread",
+   "thread_zinc",
+   "tube",
+   "warning",
+   "zinc"
+  ],
+  "parts": {
+   "far#": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "stem#": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "neck#": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "wheel##": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "hood#": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   },
+   "web#": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "thread": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "bar_low": {
+    "made_by": "strip",
+    "at": "shape.py:44"
+   },
+   "bar_top": {
+    "made_by": "strip",
+    "at": "shape.py:44"
+   },
+   "acorn#": {
+    "made_by": "bolt",
+    "at": "shape.py:46"
+   },
+   "dome#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "washer": {
+    "made_by": "part",
+    "at": "shape.py:48"
+   },
+   "middle": {
+    "made_by": "bolt",
+    "at": "shape.py:49"
+   },
+   "sleeve": {
+    "made_by": "part",
+    "at": "shape.py:51"
+   },
+   "sleeve_weld": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "set_screw": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "Stand": {
+    "made_by": "onto",
+    "at": "shape.py:55"
+   },
+   "pole": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "cap": {
+    "made_by": "part",
+    "at": "shape.py:58"
+   },
+   "hook_": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "tip_": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "hook_weld_": {
+    "made_by": "part",
+    "at": "shape.py:72"
+   },
+   "block": {
+    "made_by": "part",
+    "at": "shape.py:101"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:109"
+   },
+   "plate_screw#": {
+    "made_by": "part",
+    "at": "shape.py:115"
+   },
+   "tab": {
+    "made_by": "part",
+    "at": "shape.py:119"
+   },
+   "tab_screw": {
+    "made_by": "part",
+    "at": "shape.py:120"
+   },
+   "bush": {
+    "made_by": "part",
+    "at": "shape.py:122"
+   },
+   "spindle": {
+    "made_by": "part",
+    "at": "shape.py:123"
+   },
+   "knob": {
+    "made_by": "part",
+    "at": "shape.py:124"
+   },
+   "slab": {
+    "made_by": "part",
+    "at": "shape.py:131"
+   },
+   "side": {
+    "made_by": "shell",
+    "at": "shape.py:132"
+   },
+   "screen": {
+    "made_by": "part",
+    "at": "shape.py:133"
+   },
+   "bar": {
+    "made_by": "hole",
+    "at": "shape.py:146"
+   },
+   "keyhole#": {
+    "made_by": "hole",
+    "at": "shape.py:147"
+   },
+   "frame": {
+    "made_by": "part",
+    "at": "shape.py:154"
+   },
+   "foot": {
+    "made_by": "part",
+    "at": "shape.py:163"
+   },
+   "door": {
+    "made_by": "hole",
+    "at": "shape.py:169"
+   },
+   "pit#": {
+    "made_by": "hole",
+    "at": "shape.py:171"
+   },
+   "door_bar": {
+    "made_by": "part",
+    "at": "shape.py:177"
+   },
+   "hump": {
+    "made_by": "part",
+    "at": "shape.py:185"
+   },
+   "grille_wall": {
+    "made_by": "hole",
+    "at": "shape.py:189"
+   },
+   "jack_wall": {
+    "made_by": "hole",
+    "at": "shape.py:189"
+   },
+   "win#": {
+    "made_by": "hole",
+    "at": "shape.py:191"
+   },
+   "grille": {
+    "made_by": "part",
+    "at": "shape.py:192"
+   },
+   "jack_pin": {
+    "made_by": "part",
+    "at": "shape.py:197"
+   },
+   "case_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:198"
+   },
+   "key_": {
+    "made_by": "part",
+    "at": "shape.py:202"
+   },
+   "lamp_": {
+    "made_by": "part",
+    "at": "shape.py:208"
+   },
+   "badge": {
+    "made_by": "lay",
+    "at": "shape.py:216"
+   },
+   "warning": {
+    "made_by": "lay",
+    "at": "shape.py:216"
+   },
+   "serial": {
+    "made_by": "lay",
+    "at": "shape.py:216"
+   },
+   "guide": {
+    "made_by": "part",
+    "at": "shape.py:219"
+   },
+   "well": {
+    "made_by": "part",
+    "at": "shape.py:223"
+   },
+   "plug": {
+    "made_by": "part",
+    "at": "shape.py:224"
+   },
+   "relief": {
+    "made_by": "part",
+    "at": "shape.py:226"
+   },
+   "filter": {
+    "made_by": "part",
+    "at": "shape.py:228"
+   },
+   "Clear": {
+    "made_by": "onto",
+    "at": "shape.py:229"
+   },
+   "luer": {
+    "made_by": "part",
+    "at": "shape.py:230"
+   },
+   "luer_wing": {
+    "made_by": "part",
+    "at": "shape.py:231"
+   },
+   "cable": {
+    "made_by": "part",
+    "at": "shape.py:240"
+   },
+   "clip#": {
+    "made_by": "part",
+    "at": "shape.py:247"
+   },
+   "clip_pin": {
+    "made_by": "part",
+    "at": "shape.py:248"
+   },
+   "clip_neck": {
+    "made_by": "part",
+    "at": "shape.py:249"
+   },
+   "flag": {
+    "made_by": "part",
+    "at": "shape.py:251"
+   },
+   "tube": {
+    "made_by": "part",
+    "at": "shape.py:255"
+   },
+   "tube_cap": {
+    "made_by": "part",
+    "at": "shape.py:257"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/privacy-screen",
+  "name": "Privacy screen",
+  "real": "Winco 364 four-panel folding ward screen on the caster legs of the same maker, bent steel tube, cloth between cross tubes",
+  "folder": "remakes/2-ward-equipment/privacy-screen",
+  "size_mm": [
+   3495.8,
+   1827.7,
+   2349.4
+  ],
+  "fasteners": [
+   "pan-screw-m5-9mm",
+   "thread-other-2.6mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fabric032",
+   "Plastic012A",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "caster",
+   "cloth",
+   "enamel",
+   "lever",
+   "maker",
+   "mark",
+   "tape"
+  ],
+  "parts": {
+   "hoop#": {
+    "made_by": "part",
+    "at": "shape.py:19"
+   },
+   "cross##": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "cloth##": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "side##": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "skin": {
+    "made_by": "island",
+    "at": "shape.py:56"
+   },
+   "mark#": {
+    "made_by": "part",
+    "at": "shape.py:79"
+   },
+   "maker": {
+    "made_by": "part",
+    "at": "shape.py:85"
+   },
+   "maker_back": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "tie###": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   },
+   "knot###": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "strap###": {
+    "made_by": "part",
+    "at": "shape.py:110"
+   },
+   "clamp_screw###": {
+    "made_by": "screw",
+    "at": "shape.py:112"
+   },
+   "pin##": {
+    "made_by": "part",
+    "at": "shape.py:115"
+   },
+   "plug#": {
+    "made_by": "part",
+    "at": "shape.py:120"
+   },
+   "ferrule#": {
+    "made_by": "part",
+    "at": "shape.py:121"
+   },
+   "stem#": {
+    "made_by": "part",
+    "at": "shape.py:122"
+   },
+   "neck#": {
+    "made_by": "part",
+    "at": "shape.py:123"
+   },
+   "wheel##": {
+    "made_by": "part",
+    "at": "shape.py:126"
+   },
+   "hood#": {
+    "made_by": "part",
+    "at": "shape.py:128"
+   },
+   "web#": {
+    "made_by": "part",
+    "at": "shape.py:130"
+   },
+   "lock#": {
+    "made_by": "part",
+    "at": "shape.py:133"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/reading-light",
+  "name": "Reading light",
+  "real": "Simkar 101 two-lamp fluorescent fixture with real wood ends and rails, used as overbed wall light with pull chains",
+  "folder": "remakes/2-ward-equipment/reading-light",
+  "size_mm": [
+   155.5,
+   1744.7,
+   186.4
+  ],
+  "fasteners": [
+   "flat-clip-18mm",
+   "flat-countersunk-screw-8mm",
+   "flat-plug-10mm",
+   "pan-screw-14mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal012",
+   "Paper004",
+   "Plastic010",
+   "Plastic013B",
+   "Rubber004",
+   "Scratches002",
+   "Scratches003",
+   "Scratches005",
+   "SurfaceImperfections003",
+   "SurfaceImperfections008",
+   "SurfaceImperfections014",
+   "Wood066"
+  ],
+  "finishes": [
+   "black",
+   "cap",
+   "cord",
+   "enamel",
+   "ivory",
+   "lens",
+   "lens_in",
+   "nickel",
+   "plastic",
+   "plug",
+   "rating",
+   "socket",
+   "spring",
+   "tag",
+   "tube",
+   "white",
+   "wood",
+   "zinc"
+  ],
+  "parts": {
+   "channel": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   },
+   "cover_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:67"
+   },
+   "tube#": {
+    "made_by": "part",
+    "at": "shape.py:72"
+   },
+   "bush#": {
+    "made_by": "part",
+    "at": "shape.py:84"
+   },
+   "chain#": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "link#": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   },
+   "cord#": {
+    "made_by": "part",
+    "at": "shape.py:95"
+   },
+   "bell#": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "knob": {
+    "made_by": "part",
+    "at": "shape.py:101"
+   },
+   "tag": {
+    "made_by": "part",
+    "at": "shape.py:102"
+   },
+   "knot": {
+    "made_by": "part",
+    "at": "shape.py:103"
+   },
+   "rating": {
+    "made_by": "part",
+    "at": "shape.py:105"
+   },
+   "clip#": {
+    "made_by": "part",
+    "at": "shape.py:107"
+   },
+   "clip_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:108"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/suspension-canopy",
+  "name": "Suspension canopy",
+  "real": "Ceiling anchor flange and drum of a ceiling operating lamp, a round rolled steel housing",
+  "folder": "remakes/2-ward-equipment/suspension-canopy",
+  "size_mm": [
+   650.3,
+   650.3,
+   166.1
+  ],
+  "fasteners": [
+   "hex-bolt-m20-30mm",
+   "hex-washer-screw-m8-17mm",
+   "pan-screw-m6-12mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "PaintedMetal014",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "black",
+   "coat",
+   "cover",
+   "iron",
+   "plain",
+   "plate"
+  ],
+  "parts": {
+   "flange": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "drum": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "neck": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "plate_bolt#": {
+    "made_by": "bolt",
+    "at": "shape.py:48"
+   },
+   "spacer#": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "cover_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:52"
+   },
+   "side_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:53"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "rivet#": {
+    "made_by": "part",
+    "at": "shape.py:58"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/utility-cart",
+  "name": "Utility cart",
+  "real": "Pedigo CDS-145 utility cart with two-end grips, rails as on a double-rail hospital instrument trolley",
+  "folder": "remakes/2-ward-equipment/utility-cart",
+  "size_mm": [
+   625.5,
+   1102.1,
+   1104.8
+  ],
+  "fasteners": [
+   "flat-countersunk-screw-m5-9mm",
+   "hex-bolt-m8-13mm",
+   "hex-washer-screw-9mm",
+   "pan-screw-m4-8mm",
+   "pan-screw-m6-11mm-2"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "PaintedMetal014",
+   "Plastic010",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "black",
+   "enamel",
+   "grip",
+   "name",
+   "offwhite",
+   "paintc",
+   "rod",
+   "steel",
+   "tread",
+   "under",
+   "zinc"
+  ],
+  "parts": {
+   "shelf#": {
+    "made_by": "part",
+    "at": "shape.py:9"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:11"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:12"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:12"
+   },
+   "cut#": {
+    "made_by": "loops",
+    "at": "shape.py:13"
+   },
+   "hat##": {
+    "made_by": "part",
+    "at": "shape.py:16"
+   },
+   "leg#": {
+    "made_by": "part",
+    "at": "shape.py:19"
+   },
+   "bracket##": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "weld##": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "shelf_screw###": {
+    "made_by": "screw",
+    "at": "shape.py:28"
+   },
+   "rail#": {
+    "made_by": "part",
+    "at": "shape.py:37"
+   },
+   "post#": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "post_foot#": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "rail_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:44"
+   },
+   "strip_rivet##": {
+    "made_by": "rivet",
+    "at": "shape.py:45"
+   },
+   "low_rail#": {
+    "made_by": "part",
+    "at": "shape.py:51"
+   },
+   "tab_screw##": {
+    "made_by": "bolt",
+    "at": "shape.py:56"
+   },
+   "grip#": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "grip_cap##": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "arm##": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "arm_foot##": {
+    "made_by": "part",
+    "at": "shape.py:72"
+   },
+   "arm_screw###": {
+    "made_by": "screw",
+    "at": "shape.py:73"
+   },
+   "grommet##": {
+    "made_by": "part",
+    "at": "shape.py:75"
+   },
+   "handle_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:76"
+   },
+   "cup#": {
+    "made_by": "part",
+    "at": "shape.py:80"
+   },
+   "race#": {
+    "made_by": "part",
+    "at": "shape.py:81"
+   },
+   "bridge#": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "cheek##": {
+    "made_by": "part",
+    "at": "shape.py:88"
+   },
+   "axle##": {
+    "made_by": "bolt",
+    "at": "shape.py:89"
+   },
+   "wheel#": {
+    "made_by": "part",
+    "at": "shape.py:90"
+   },
+   "brake#": {
+    "made_by": "part",
+    "at": "shape.py:93"
+   },
+   "name": {
+    "made_by": "part",
+    "at": "shape.py:96"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/ward-phone",
+  "name": "Ward phone",
+  "real": "Western Electric 2554BMP touch-tone wall telephone, 1977",
+  "folder": "remakes/2-ward-equipment/ward-phone",
+  "size_mm": [
+   170,
+   167,
+   517
+  ],
+  "fasteners": [
+   "dome-rivet-6mm",
+   "oval-screw-7mm-2",
+   "round-screw-m4-6.5mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal041A",
+   "Metal049B"
+  ],
+  "finishes": [
+   "bar",
+   "beige",
+   "card",
+   "chrome",
+   "clear",
+   "coil",
+   "cord",
+   "key",
+   "pan",
+   "slotscrew"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "back": {
+    "made_by": "flat",
+    "at": "shape.py:81"
+   },
+   "wall_plate": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "card": {
+    "made_by": "part",
+    "at": "shape.py:85"
+   },
+   "lever": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "lever_slot": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "cover_screw": {
+    "made_by": "part",
+    "at": "shape.py:89"
+   },
+   "jack": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "jack_plug": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   },
+   "arm#": {
+    "made_by": "part",
+    "at": "shape.py:96"
+   },
+   "yoke": {
+    "made_by": "part",
+    "at": "shape.py:97"
+   },
+   "cradle_bar": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "key##": {
+    "made_by": "part",
+    "at": "shape.py:105"
+   },
+   "handset": {
+    "made_by": "part",
+    "at": "shape.py:131"
+   },
+   "cord_boss": {
+    "made_by": "part",
+    "at": "shape.py:143"
+   },
+   "lead#": {
+    "made_by": "part",
+    "at": "shape.py:148"
+   },
+   "coil": {
+    "made_by": "part",
+    "at": "shape.py:151"
+   }
+  }
+ },
+ {
+  "model": "2-ward-equipment/x-ray-illuminator",
+  "name": "X-ray illuminator",
+  "real": "Two Maxant Techline two-film wall viewers side by side, grips and switches as on the Wolf Trimline of 1997",
+  "folder": "remakes/2-ward-equipment/x-ray-illuminator",
+  "size_mm": [
+   1824.0,
+   0.0,
+   365.5
+  ],
+  "fasteners": [
+   "pan-screw-6mm",
+   "pan-screw-8mm-3",
+   "pan-screw-m3-6mm",
+   "round-screw-no8-14mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal009",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic013B",
+   "Rubber004",
+   "SurfaceImperfections003",
+   "SurfaceImperfections014"
+  ],
+  "finishes": [
+   "back",
+   "dark",
+   "enamel",
+   "film0",
+   "film1",
+   "film2",
+   "film3",
+   "ledge",
+   "opal",
+   "rating",
+   "rocker",
+   "steel"
+  ],
+  "parts": {
+   "housing#": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "shell": {
+    "made_by": "loops",
+    "at": "shape.py:35"
+   },
+   "rear": {
+    "made_by": "flat",
+    "at": "shape.py:35"
+   },
+   "Light": {
+    "made_by": "onto",
+    "at": "shape.py:36"
+   },
+   "opal##": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "sheet": {
+    "made_by": "flat",
+    "at": "shape.py:39"
+   },
+   "joint#": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "grip#": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "rail##": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "ledge##": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "switch##": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "rocker##": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "grip_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:56"
+   },
+   "side_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:60"
+   },
+   "plate#": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "nut#": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "film#": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/alarm",
+  "name": "Alarm",
+  "real": "Edwards 872DPO-N5 AdaptaHorn double projector vibrating horn, 120 V 60 Hz",
+  "folder": "remakes/3-ward-fittings/alarm",
+  "size_mm": [
+   401,
+   751,
+   289
+  ],
+  "fasteners": [
+   "fillister-7-mm-screw-no8-32-7mm",
+   "pan-screw-no8-32-8mm",
+   "round-screw-9mm-2"
+  ],
+  "picture": "",
+  "scans": [
+   "Metal009",
+   "PaintedMetal014",
+   "Plastic010",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "aged",
+   "cast_red",
+   "grey",
+   "inner",
+   "label",
+   "plate",
+   "red",
+   "rubber"
+  ],
+  "parts": {
+   "horn#": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "out": {
+    "made_by": "flare",
+    "at": "shape.py:32"
+   },
+   "lip": {
+    "made_by": "loops",
+    "at": "shape.py:35"
+   },
+   "plate": {
+    "made_by": "flat",
+    "at": "shape.py:46"
+   },
+   "slot#": {
+    "made_by": "loops",
+    "at": "shape.py:47"
+   },
+   "behind": {
+    "made_by": "flat",
+    "at": "shape.py:48"
+   },
+   "hollow": {
+    "made_by": "loops",
+    "at": "shape.py:48"
+   },
+   "plug#": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "body": {
+    "made_by": "loops",
+    "at": "shape.py:52"
+   },
+   "face": {
+    "made_by": "loops",
+    "at": "shape.py:53"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:53"
+   },
+   "web##": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "plug_nut#": {
+    "made_by": "bolt",
+    "at": "shape.py:62"
+   },
+   "flange#": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "f_top": {
+    "made_by": "flat",
+    "at": "shape.py:65"
+   },
+   "flange_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:67"
+   },
+   "housing": {
+    "made_by": "part",
+    "at": "shape.py:76"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:82"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:84"
+   },
+   "vol": {
+    "made_by": "loops",
+    "at": "shape.py:85"
+   },
+   "vol_in": {
+    "made_by": "flat",
+    "at": "shape.py:85"
+   },
+   "volume_screw": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "cap": {
+    "made_by": "part",
+    "at": "shape.py:90"
+   },
+   "cap_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:96"
+   },
+   "gasket": {
+    "made_by": "part",
+    "at": "shape.py:99"
+   },
+   "wallbox": {
+    "made_by": "part",
+    "at": "shape.py:100"
+   },
+   "w_back": {
+    "made_by": "flat",
+    "at": "shape.py:103"
+   },
+   "ear#": {
+    "made_by": "part",
+    "at": "shape.py:106"
+   },
+   "ear_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:109"
+   },
+   "hub": {
+    "made_by": "part",
+    "at": "shape.py:111"
+   },
+   "hub_slot": {
+    "made_by": "part",
+    "at": "shape.py:113"
+   },
+   "label": {
+    "made_by": "part",
+    "at": "shape.py:114"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/backup-lighting",
+  "name": "Backup lighting",
+  "real": "H.E. Williams EMER compact twin-head battery unit as sold in 2005, white, 6 V sealed lead-acid with two 5.4 W bulbs",
+  "folder": "remakes/3-ward-fittings/backup-lighting",
+  "size_mm": [
+   664,
+   212,
+   330
+  ],
+  "fasteners": [
+   "pan-screw-9.5mm-2",
+   "pan-screw-no6-32-6mm",
+   "pan-screw-no8-32-8mm-2"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal009",
+   "PaintedMetal014",
+   "Plastic013B",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "back",
+   "black",
+   "bulb",
+   "card",
+   "ceramic",
+   "dish",
+   "glow",
+   "lens",
+   "nameplate",
+   "red",
+   "white"
+  ],
+  "parts": {
+   "head#": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "dish#": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "socket#": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "Clear": {
+    "made_by": "onto",
+    "at": "shape.py:46"
+   },
+   "bulb#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "coil#": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "tab##": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "lens#": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "ball#": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "neck#": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "clamp#": {
+    "made_by": "screw",
+    "at": "shape.py:64"
+   },
+   "backplate": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "cover": {
+    "made_by": "part",
+    "at": "shape.py:69"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:78"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:80"
+   },
+   "vent#": {
+    "made_by": "loops",
+    "at": "shape.py:81"
+   },
+   "pit#": {
+    "made_by": "flat",
+    "at": "shape.py:81"
+   },
+   "nameplate": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "plate_rivet#": {
+    "made_by": "rivet",
+    "at": "shape.py:88"
+   },
+   "bezel": {
+    "made_by": "part",
+    "at": "shape.py:89"
+   },
+   "rocker": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "Lamp": {
+    "made_by": "onto",
+    "at": "shape.py:95"
+   },
+   "charge_lamp": {
+    "made_by": "part",
+    "at": "shape.py:96"
+   },
+   "end_screwL": {
+    "made_by": "screw",
+    "at": "shape.py:99"
+   },
+   "end_screwR": {
+    "made_by": "screw",
+    "at": "shape.py:99"
+   },
+   "card": {
+    "made_by": "part",
+    "at": "shape.py:100"
+   },
+   "c_top": {
+    "made_by": "flat",
+    "at": "shape.py:100"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/base-cabinet",
+  "name": "Base cabinet",
+  "real": "Kewaunee Scientific welded steel base cabinets, drawer-over-door type, 35 in high with plastic laminate top",
+  "folder": "remakes/3-ward-fittings/base-cabinet",
+  "size_mm": [
+   3788,
+   665,
+   892
+  ],
+  "fasteners": [
+   "flat-screw-7.5mm",
+   "pan-screw-9.5mm-3",
+   "pan-screw-no8-32-7mm"
+  ],
+  "picture": "",
+  "scans": [],
+  "finishes": [],
+  "parts": {
+   "stile#a": {
+    "made_by": "shell",
+    "at": "shape.py:10"
+   },
+   "stile#b": {
+    "made_by": "shell",
+    "at": "shape.py:10"
+   },
+   "stile#m": {
+    "made_by": "rail",
+    "at": "shape.py:10"
+   },
+   "rail##t": {
+    "made_by": "rail",
+    "at": "shape.py:12"
+   },
+   "rail##b": {
+    "made_by": "rail",
+    "at": "shape.py:12"
+   },
+   "rail##m": {
+    "made_by": "rail",
+    "at": "shape.py:13"
+   },
+   "floor": {
+    "made_by": "part",
+    "at": "shape.py:14"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:16"
+   },
+   "door#": {
+    "made_by": "door",
+    "at": "shape.py:21"
+   },
+   "pull#": {
+    "made_by": "bow",
+    "at": "shape.py:21"
+   },
+   "lock": {
+    "made_by": "lock",
+    "at": "shape.py:24"
+   },
+   "drawer#": {
+    "made_by": "door",
+    "at": "shape.py:26"
+   },
+   "dpull#": {
+    "made_by": "bow",
+    "at": "shape.py:26"
+   },
+   "slot": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "drawer_box": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "edge": {
+    "made_by": "band",
+    "at": "shape.py:39"
+   },
+   "build": {
+    "made_by": "band",
+    "at": "shape.py:40"
+   },
+   "below": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "top#": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "bead": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "property": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "p_top": {
+    "made_by": "flat",
+    "at": "shape.py:47"
+   },
+   "tape#": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "t_top": {
+    "made_by": "flat",
+    "at": "shape.py:50"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/extinguisher",
+  "name": "Extinguisher",
+  "real": "Amerex model 330, 10 lb carbon dioxide extinguisher, aluminum cylinder, 10B:C",
+  "folder": "remakes/3-ward-fittings/extinguisher",
+  "size_mm": [
+   341,
+   221,
+   621
+  ],
+  "fasteners": [
+   "dome-rivet-9mm",
+   "hex-screw-1-4-20-11.1mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "Plastic012B",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "chrome",
+   "enamel",
+   "horn",
+   "horn_in",
+   "hose",
+   "oxide",
+   "red",
+   "redband",
+   "seal",
+   "steel",
+   "tag",
+   "wire",
+   "zinc"
+  ],
+  "parts": {
+   "bottle": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "under": {
+    "made_by": "lid_",
+    "at": "shape.py:36"
+   },
+   "foot": {
+    "made_by": "rev",
+    "at": "shape.py:36"
+   },
+   "front": {
+    "made_by": "rev",
+    "at": "shape.py:37"
+   },
+   "wall": {
+    "made_by": "rev",
+    "at": "shape.py:37"
+   },
+   "dome": {
+    "made_by": "rev",
+    "at": "shape.py:38"
+   },
+   "band": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "clip": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "clip_bolt": {
+    "made_by": "bolt",
+    "at": "shape.py:49"
+   },
+   "clip_nut": {
+    "made_by": "bolt",
+    "at": "shape.py:49"
+   },
+   "valve": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "low": {
+    "made_by": "lid_",
+    "at": "shape.py:56"
+   },
+   "high": {
+    "made_by": "lid_",
+    "at": "shape.py:56"
+   },
+   "block": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "disc": {
+    "made_by": "part",
+    "at": "shape.py:58"
+   },
+   "face": {
+    "made_by": "lid_",
+    "at": "shape.py:58"
+   },
+   "elbow": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "handle": {
+    "made_by": "pressed_lever",
+    "at": "shape.py:60"
+   },
+   "lever": {
+    "made_by": "pressed_lever",
+    "at": "shape.py:61"
+   },
+   "rivet##": {
+    "made_by": "rivet",
+    "at": "shape.py:63"
+   },
+   "pin": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "pin_ring": {
+    "made_by": "part",
+    "at": "shape.py:66"
+   },
+   "seal": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "flag": {
+    "made_by": "part",
+    "at": "shape.py:71"
+   },
+   "hose": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "nut": {
+    "made_by": "part",
+    "at": "shape.py:76"
+   },
+   "crimp_a": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "crimp_b": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "horn": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "top": {
+    "made_by": "lid_",
+    "at": "shape.py:84"
+   },
+   "lip": {
+    "made_by": "rev",
+    "at": "shape.py:84"
+   },
+   "deep": {
+    "made_by": "lid_",
+    "at": "shape.py:84"
+   },
+   "tag": {
+    "made_by": "part",
+    "at": "shape.py:89"
+   },
+   "card": {
+    "made_by": "along",
+    "at": "shape.py:89"
+   },
+   "tie": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "tie_link": {
+    "made_by": "part",
+    "at": "shape.py:92"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/fire-cabinet",
+  "name": "Fire cabinet",
+  "real": "JL Industries Ambassador 1013F10 surface-mounted fire extinguisher cabinet, full glazed door, white powder coat",
+  "folder": "remakes/3-ward-fittings/fire-cabinet",
+  "size_mm": [
+   432,
+   267,
+   739
+  ],
+  "fasteners": [
+   "pan-screw-9.5mm-4",
+   "pan-screw-no8-32-7mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal041A",
+   "Metal049B",
+   "PaintedMetal010",
+   "PaintedMetal014",
+   "Paper004",
+   "Plastic010",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "chrome",
+   "coat_",
+   "enamel",
+   "inner",
+   "pane",
+   "pane_in",
+   "roller",
+   "rubber",
+   "sign",
+   "zinc"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:15"
+   },
+   "side": {
+    "made_by": "loops",
+    "at": "shape.py:17"
+   },
+   "front": {
+    "made_by": "flat",
+    "at": "shape.py:19"
+   },
+   "return": {
+    "made_by": "loops",
+    "at": "shape.py:20"
+   },
+   "inside": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "walls": {
+    "made_by": "loops",
+    "at": "shape.py:23"
+   },
+   "back": {
+    "made_by": "flat",
+    "at": "shape.py:23"
+   },
+   "sill": {
+    "made_by": "part",
+    "at": "shape.py:25"
+   },
+   "door": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "face": {
+    "made_by": "flat",
+    "at": "shape.py:29"
+   },
+   "hole": {
+    "made_by": "loops",
+    "at": "shape.py:29"
+   },
+   "edge": {
+    "made_by": "loops",
+    "at": "shape.py:31"
+   },
+   "rear": {
+    "made_by": "flat",
+    "at": "shape.py:32"
+   },
+   "hole_in": {
+    "made_by": "loops",
+    "at": "shape.py:32"
+   },
+   "gasket": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "pane": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "pane_rear": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "sign": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "s_top": {
+    "made_by": "flat",
+    "at": "shape.py:46"
+   },
+   "hinge": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "pull": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "pull_foot#": {
+    "made_by": "part",
+    "at": "shape.py:58"
+   },
+   "pull_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:61"
+   },
+   "catch": {
+    "made_by": "part",
+    "at": "shape.py:63"
+   },
+   "catch_arm": {
+    "made_by": "part",
+    "at": "shape.py:67"
+   },
+   "roller": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "washer#": {
+    "made_by": "part",
+    "at": "shape.py:71"
+   },
+   "wall_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:72"
+   },
+   "mat": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/hotplate",
+  "name": "Hotplate",
+  "real": "Cadco DKR-S2 double portable range with two cast iron plates (same unit as Broil King PCR-2S), body in the black enamel of the Cadco KR-1",
+  "folder": "remakes/3-ward-fittings/hotplate",
+  "size_mm": [
+   576,
+   298,
+   78
+  ],
+  "fasteners": [
+   "hex-nut-m8-13mm",
+   "pan-screw-no6-7mm",
+   "pan-screw-no8-32-8mm-2"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "Metal041A",
+   "Metal055A",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic012B",
+   "Scratches003",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "bezel",
+   "bushing",
+   "chrome",
+   "enamel",
+   "iron",
+   "knob",
+   "lens",
+   "panel",
+   "rocker",
+   "rubber",
+   "skirt",
+   "under",
+   "zinc"
+  ],
+  "parts": {
+   "housing": {
+    "made_by": "part",
+    "at": "shape.py:13"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:14"
+   },
+   "end#": {
+    "made_by": "flat",
+    "at": "shape.py:19"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:21"
+   },
+   "louvre###": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "end_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:34"
+   },
+   "skirt#": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "plate#": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "mid": {
+    "made_by": "flat",
+    "at": "shape.py:41"
+   },
+   "knob#": {
+    "made_by": "part",
+    "at": "shape.py:48"
+   },
+   "dial#": {
+    "made_by": "part",
+    "at": "shape.py:51"
+   },
+   "grip#": {
+    "made_by": "part",
+    "at": "shape.py:52"
+   },
+   "face": {
+    "made_by": "flat",
+    "at": "shape.py:54"
+   },
+   "pilot#": {
+    "made_by": "part",
+    "at": "shape.py:57"
+   },
+   "switch_frame": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "rocker": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "foot#": {
+    "made_by": "part",
+    "at": "shape.py:69"
+   },
+   "ring": {
+    "made_by": "flat",
+    "at": "shape.py:71"
+   },
+   "deep": {
+    "made_by": "flat",
+    "at": "shape.py:71"
+   },
+   "foot_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:73"
+   },
+   "relief": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "back_screw#": {
+    "made_by": "screw",
+    "at": "shape.py:78"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/kidney-dish",
+  "name": "kidney-dish",
+  "real": "",
+  "folder": "remakes/3-ward-fittings/kidney-dish",
+  "size_mm": [
+   108.7,
+   236.9,
+   37.0
+  ],
+  "fasteners": [],
+  "picture": "remakes/3-ward-fittings/kidney-dish/latest_front.webp",
+  "scans": [
+   "Metal053C",
+   "PaintedMetal012",
+   "PaintedMetal014",
+   "Plastic010",
+   "SurfaceImperfections008",
+   "SurfaceImperfections014",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "enamel"
+  ],
+  "parts": {
+   "bowl": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/lab-desk",
+  "name": "Lab desk",
+  "real": "Kewaunee welded steel casework, inset drawers, built as a two-sided island with 25 mm grey resin top on a steel apron frame",
+  "folder": "remakes/3-ward-fittings/lab-desk",
+  "size_mm": [
+   6000,
+   1500,
+   875
+  ],
+  "fasteners": [
+   "dome-rivet-5mm",
+   "hex-bolt-17mm",
+   "pan-screw-8mm-4",
+   "truss-screw-9mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Leather032",
+   "Metal041A",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic013B",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "apron",
+   "base",
+   "base_",
+   "card",
+   "darkpaint",
+   "darkzinc",
+   "enamel2",
+   "maker",
+   "resin",
+   "satin",
+   "taupe",
+   "vent",
+   "white"
+  ],
+  "parts": {
+   "block##": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "base##": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "foot###": {
+    "made_by": "part",
+    "at": "shape.py:25"
+   },
+   "vent#": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "vent_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:29"
+   },
+   "panel##": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "panel_screw###": {
+    "made_by": "screw",
+    "at": "shape.py:36"
+   },
+   "plinth##": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "joint#": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "gap#": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "drawer#": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "pull#": {
+    "made_by": "bow",
+    "at": "shape.py:48"
+   },
+   "drawer_box": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "holder#": {
+    "made_by": "part",
+    "at": "shape.py:54"
+   },
+   "card#": {
+    "made_by": "part",
+    "at": "shape.py:55"
+   },
+   "card_top": {
+    "made_by": "flat",
+    "at": "shape.py:55"
+   },
+   "holder_rivet##": {
+    "made_by": "rivet",
+    "at": "shape.py:56"
+   },
+   "lock#": {
+    "made_by": "lock",
+    "at": "shape.py:57"
+   },
+   "under#": {
+    "made_by": "part",
+    "at": "shape.py:72"
+   },
+   "channel##": {
+    "made_by": "part",
+    "at": "shape.py:74"
+   },
+   "top#": {
+    "made_by": "part",
+    "at": "shape.py:79"
+   },
+   "maker": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "maker_rivet#": {
+    "made_by": "rivet",
+    "at": "shape.py:84"
+   },
+   "tape#": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "t_top": {
+    "made_by": "flat",
+    "at": "shape.py:86"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/scrub-station",
+  "name": "Scrub station",
+  "real": "STERIS Flexmatic two-bay scrub sink body, with wall-mounted T&S B-0330 gooseneck faucets",
+  "folder": "remakes/3-ward-fittings/scrub-station",
+  "size_mm": [
+   1794,
+   663,
+   1510
+  ],
+  "fasteners": [
+   "cap-12-mm-screw-12mm",
+   "flat-screw-no10-24-9mm",
+   "oval-screw-no6-32-7mm",
+   "pan-screw-no8-32-8mm-2"
+  ],
+  "picture": "",
+  "scans": [
+   "Leather032",
+   "Metal009",
+   "Metal041A",
+   "Metal055A",
+   "PaintedMetal014",
+   "Plastic010",
+   "Plastic012B",
+   "Plastic013A",
+   "Plastic013B",
+   "Rubber004",
+   "Scratches003",
+   "Wood066"
+  ],
+  "finishes": [
+   "black",
+   "blackzinc",
+   "blue",
+   "chrome",
+   "drain",
+   "index",
+   "notice",
+   "olive",
+   "redglass",
+   "sealant",
+   "service",
+   "soap",
+   "soap2",
+   "steel",
+   "white",
+   "wood"
+  ],
+  "parts": {
+   "side#": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "edge": {
+    "made_by": "loops",
+    "at": "shape.py:23"
+   },
+   "outer": {
+    "made_by": "flat",
+    "at": "shape.py:23"
+   },
+   "inner": {
+    "made_by": "flat",
+    "at": "shape.py:24"
+   },
+   "side_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:25"
+   },
+   "back": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "face#": {
+    "made_by": "flat",
+    "at": "shape.py:30"
+   },
+   "end#": {
+    "made_by": "flat",
+    "at": "shape.py:31"
+   },
+   "top_band": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "trough": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "front": {
+    "made_by": "extrude",
+    "at": "shape.py:39"
+   },
+   "rear": {
+    "made_by": "extrude",
+    "at": "shape.py:39"
+   },
+   "floor#": {
+    "made_by": "flat",
+    "at": "shape.py:42"
+   },
+   "skirt": {
+    "made_by": "part",
+    "at": "shape.py:43"
+   },
+   "rail": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "frame": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "bead": {
+    "made_by": "part",
+    "at": "shape.py:49"
+   },
+   "drain#": {
+    "made_by": "part",
+    "at": "shape.py:53"
+   },
+   "flange#": {
+    "made_by": "part",
+    "at": "shape.py:65"
+   },
+   "body#": {
+    "made_by": "part",
+    "at": "shape.py:66"
+   },
+   "riser#": {
+    "made_by": "part",
+    "at": "shape.py:68"
+   },
+   "spout#": {
+    "made_by": "part",
+    "at": "shape.py:70"
+   },
+   "aerator#": {
+    "made_by": "part",
+    "at": "shape.py:73"
+   },
+   "handle#": {
+    "made_by": "part",
+    "at": "shape.py:75"
+   },
+   "index#": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "arm##": {
+    "made_by": "part",
+    "at": "shape.py:81"
+   },
+   "plate#": {
+    "made_by": "part",
+    "at": "shape.py:87"
+   },
+   "window#": {
+    "made_by": "part",
+    "at": "shape.py:91"
+   },
+   "window_top": {
+    "made_by": "flat",
+    "at": "shape.py:91"
+   },
+   "plate_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:93"
+   },
+   "notice": {
+    "made_by": "part",
+    "at": "shape.py:94"
+   },
+   "n_top": {
+    "made_by": "flat",
+    "at": "shape.py:94"
+   },
+   "dispenser": {
+    "made_by": "part",
+    "at": "shape.py:98"
+   },
+   "top": {
+    "made_by": "flat",
+    "at": "shape.py:102"
+   },
+   "low": {
+    "made_by": "flat",
+    "at": "shape.py:102"
+   },
+   "slot": {
+    "made_by": "part",
+    "at": "shape.py:105"
+   },
+   "push": {
+    "made_by": "part",
+    "at": "shape.py:106"
+   },
+   "nozzle": {
+    "made_by": "part",
+    "at": "shape.py:113"
+   },
+   "door#": {
+    "made_by": "part",
+    "at": "shape.py:117"
+   },
+   "service": {
+    "made_by": "part",
+    "at": "shape.py:120"
+   },
+   "service_top": {
+    "made_by": "flat",
+    "at": "shape.py:120"
+   },
+   "latch#": {
+    "made_by": "part",
+    "at": "shape.py:122"
+   },
+   "knob#": {
+    "made_by": "part",
+    "at": "shape.py:124"
+   },
+   "thumb#": {
+    "made_by": "part",
+    "at": "shape.py:126"
+   },
+   "tongue#": {
+    "made_by": "part",
+    "at": "shape.py:127"
+   },
+   "latch_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:128"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/switch",
+  "name": "Switch",
+  "real": "Leviton 1221-2 commercial toggle switch, 20 A, with Leviton 86101 oversized one-gang plate 5.25 x 3.5 in",
+  "folder": "remakes/3-ward-fittings/switch",
+  "size_mm": [
+   123,
+   32,
+   218
+  ],
+  "fasteners": [
+   "oval-other-1-2-7mm"
+  ],
+  "picture": "",
+  "scans": [
+   "Fingerprints002",
+   "SurfaceImperfections008"
+  ],
+  "finishes": [
+   "body",
+   "dark",
+   "lever",
+   "screw",
+   "urea"
+  ],
+  "parts": {
+   "slot": {
+    "made_by": "flat",
+    "at": "shape.py:20"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "face": {
+    "made_by": "flat",
+    "at": "shape.py:34"
+   },
+   "deep": {
+    "made_by": "flat",
+    "at": "shape.py:37"
+   },
+   "collar": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "drum": {
+    "made_by": "part",
+    "at": "shape.py:46"
+   },
+   "lever": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   },
+   "tip": {
+    "made_by": "flat",
+    "at": "shape.py:55"
+   },
+   "plate_screw#": {
+    "made_by": "slotted",
+    "at": "shape.py:57"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/visitor-chair",
+  "name": "Visitor chair",
+  "real": "Royal-Chrome style cantilever side chair, Royal Metal Mfg. No. 1200 family, black channel-stitched upholstery, square tube of the Chromcraft type",
+  "folder": "remakes/3-ward-fittings/visitor-chair",
+  "size_mm": [
+   461,
+   554,
+   912
+  ],
+  "fasteners": [
+   "dome-pin-3mm",
+   "oval-screw-no10-24-9mm",
+   "pan-screw-9.5mm-5"
+  ],
+  "picture": "",
+  "scans": [
+   "Fabric030",
+   "Fabric031",
+   "Leather026",
+   "Leather032",
+   "Metal009",
+   "PaintedMetal014",
+   "Scratches003",
+   "SurfaceImperfections013",
+   "Wood066"
+  ],
+  "finishes": [
+   "band",
+   "chrome",
+   "cloth",
+   "fibre",
+   "glide",
+   "tag",
+   "vinyl",
+   "vinyl_rear",
+   "weld",
+   "welt"
+  ],
+  "parts": {
+   "frame": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   },
+   "weld": {
+    "made_by": "part",
+    "at": "shape.py:42"
+   },
+   "seat_band": {
+    "made_by": "band",
+    "at": "shape.py:80"
+   },
+   "seat_welt": {
+    "made_by": "cord",
+    "at": "shape.py:80"
+   },
+   "seat_cushion": {
+    "made_by": "pad",
+    "at": "shape.py:80"
+   },
+   "seat_under": {
+    "made_by": "part",
+    "at": "shape.py:82"
+   },
+   "back_band": {
+    "made_by": "band",
+    "at": "shape.py:84"
+   },
+   "back_welt": {
+    "made_by": "cord",
+    "at": "shape.py:84"
+   },
+   "back_cushion": {
+    "made_by": "pad",
+    "at": "shape.py:84"
+   },
+   "back_rear": {
+    "made_by": "part",
+    "at": "shape.py:86"
+   },
+   "rear_welt": {
+    "made_by": "cord",
+    "at": "shape.py:90"
+   },
+   "seat_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:94"
+   },
+   "back_screw##": {
+    "made_by": "screw",
+    "at": "shape.py:96"
+   },
+   "spacer##": {
+    "made_by": "part",
+    "at": "shape.py:97"
+   },
+   "glide##": {
+    "made_by": "part",
+    "at": "shape.py:100"
+   },
+   "sole": {
+    "made_by": "flat",
+    "at": "shape.py:103"
+   },
+   "tag": {
+    "made_by": "part",
+    "at": "shape.py:104"
+   },
+   "t_top": {
+    "made_by": "flat",
+    "at": "shape.py:104"
+   }
+  }
+ },
+ {
+  "model": "3-ward-fittings/wall-cabinet",
+  "name": "Wall cabinet",
+  "real": "Kewaunee Scientific welded steel wall cabinet, inset doors, five-knuckle hinges, three 47-3/4 in cases joined in one run",
+  "folder": "remakes/3-ward-fittings/wall-cabinet",
+  "size_mm": [
+   3640,
+   664,
+   900
+  ],
+  "fasteners": [
+   "flat-screw-7.5mm-2",
+   "hex-bolt-1-4-20-11.1mm",
+   "pan-screw-no8-32-7mm"
+  ],
+  "picture": "",
+  "scans": [],
+  "finishes": [],
+  "parts": {
+   "stile#a": {
+    "made_by": "shell",
+    "at": "shape.py:10"
+   },
+   "stile#b": {
+    "made_by": "shell",
+    "at": "shape.py:10"
+   },
+   "stile#m": {
+    "made_by": "rail",
+    "at": "shape.py:10"
+   },
+   "rail##t": {
+    "made_by": "rail",
+    "at": "shape.py:11"
+   },
+   "rail##b": {
+    "made_by": "rail",
+    "at": "shape.py:11"
+   },
+   "under#": {
+    "made_by": "part",
+    "at": "shape.py:14"
+   },
+   "step": {
+    "made_by": "loops",
+    "at": "shape.py:15"
+   },
+   "floor": {
+    "made_by": "flat",
+    "at": "shape.py:15"
+   },
+   "roof#": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "door#": {
+    "made_by": "door",
+    "at": "shape.py:21"
+   },
+   "pull#": {
+    "made_by": "bow",
+    "at": "shape.py:21"
+   },
+   "property": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "p_top": {
+    "made_by": "flat",
+    "at": "shape.py:24"
+   },
+   "tape#": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "t_top": {
+    "made_by": "flat",
+    "at": "shape.py:27"
+   }
+  }
+ },
+ {
+  "model": "37-police-rooms-and-science-museum/orange-traffic-cone",
+  "name": "Orange traffic cone with two white bands and square foot",
+  "real": "one-piece PVC highway cone, wide body, with a wide upper and a narrower lower reflective collar",
+  "folder": "remakes/37-police-rooms-and-science-museum/orange-traffic-cone",
+  "size_mm": [
+   349,
+   557,
+   365
+  ],
+  "fasteners": [],
+  "picture": "",
+  "scans": [
+   "Plastic010",
+   "Plastic012A",
+   "SurfaceImperfections008",
+   "SurfaceImperfections016"
+  ],
+  "finishes": [
+   "inside",
+   "orange",
+   "plastic",
+   "sheeting",
+   "under"
+  ],
+  "parts": {
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "wall": {
+    "made_by": "fan",
+    "at": "shape.py:34"
+   },
+   "edge": {
+    "made_by": "strip",
+    "at": "shape.py:35"
+   },
+   "lip": {
+    "made_by": "disc",
+    "at": "shape.py:38"
+   },
+   "hole": {
+    "made_by": "strip",
+    "at": "shape.py:38"
+   },
+   "inner": {
+    "made_by": "fan",
+    "at": "shape.py:38"
+   },
+   "band#": {
+    "made_by": "part",
+    "at": "shape.py:44"
+   },
+   "rib#": {
+    "made_by": "part",
+    "at": "shape.py:50"
+   }
+  }
+ },
+ {
+  "model": "8-cell-block/prison-picnic-table",
+  "name": "Walk-through picnic table with pipe frame and weathered planks",
+  "real": "Walk-through picnic table with bent pipe frame, hot dip galvanized, plank top",
+  "folder": "remakes/8-cell-block/prison-picnic-table",
+  "size_mm": [
+   2211,
+   1917,
+   747
+  ],
+  "fasteners": [
+   "dome-bolt-21mm"
+  ],
+  "picture": "remakes/8-cell-block/prison-picnic-table/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "Metal055A",
+   "Wood051"
+  ],
+  "finishes": [
+   "bolt",
+   "brushed",
+   "wood",
+   "zinc"
+  ],
+  "parts": {
+   "loop#": {
+    "made_by": "part",
+    "at": "shape.py:17"
+   },
+   "bolt#": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "top#": {
+    "made_by": "plank",
+    "at": "shape.py:25"
+   },
+   "benchin#": {
+    "made_by": "plank",
+    "at": "shape.py:26"
+   },
+   "benchout#": {
+    "made_by": "plank",
+    "at": "shape.py:26"
+   },
+   "cross#": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "ang#": {
+    "made_by": "angle",
+    "at": "shape.py:30"
+   },
+   "angb##": {
+    "made_by": "angle",
+    "at": "shape.py:31"
+   },
+   "brace#": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "batten": {
+    "made_by": "part",
+    "at": "shape.py:33"
+   },
+   "rail": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   }
+  }
+ },
+ {
+  "model": "9-security-and-visitors/alarm-keypad",
+  "name": "Sideways door keypad with two lamps",
+  "real": "Small surface-mounted access keypad with twelve framed keys and two lamps",
+  "folder": "remakes/9-security-and-visitors/alarm-keypad",
+  "size_mm": [
+   129,
+   16,
+   90
+  ],
+  "fasteners": [
+   "pan-screw-7.2mm"
+  ],
+  "picture": "remakes/9-security-and-visitors/alarm-keypad/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "Metal055A"
+  ],
+  "finishes": [
+   "brushed",
+   "case",
+   "frame",
+   "green",
+   "key",
+   "lens",
+   "red",
+   "screw"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:11"
+   },
+   "frame_": {
+    "made_by": "part",
+    "at": "shape.py:18"
+   },
+   "key_": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "ring_": {
+    "made_by": "part",
+    "at": "shape.py:30"
+   },
+   "lamp_": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "screw#": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   }
+  }
+ },
+ {
+  "model": "9-security-and-visitors/drinking-fountain",
+  "name": "Wall water cooler with push bars",
+  "real": "Halsey Taylor HAC8 barrier-free wall water cooler, vinyl clad cabinet with front and side push bars",
+  "folder": "remakes/9-security-and-visitors/drinking-fountain",
+  "size_mm": [
+   551,
+   422,
+   571
+  ],
+  "fasteners": [
+   "pan-other-9.2mm"
+  ],
+  "picture": "remakes/9-security-and-visitors/drinking-fountain/latest_front.webp",
+  "scans": [
+   "Leather032",
+   "Metal009",
+   "Metal041A",
+   "Metal049B",
+   "Metal055A",
+   "Plastic004",
+   "Plastic010",
+   "Rubber004"
+  ],
+  "finishes": [
+   "bar",
+   "brushed",
+   "chrome",
+   "drain",
+   "galv",
+   "label",
+   "rubber",
+   "screw",
+   "steel",
+   "vinyl"
+  ],
+  "parts": {
+   "top": {
+    "made_by": "part",
+    "at": "shape.py:17"
+   },
+   "lip": {
+    "made_by": "sh",
+    "at": "shape.py:19"
+   },
+   "wall": {
+    "made_by": "sh",
+    "at": "shape.py:19"
+   },
+   "drain": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "apron": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:26"
+   },
+   "panel": {
+    "made_by": "part",
+    "at": "shape.py:28"
+   },
+   "label": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "pscrew#": {
+    "made_by": "part",
+    "at": "shape.py:31"
+   },
+   "wallframe": {
+    "made_by": "part",
+    "at": "shape.py:32"
+   },
+   "louver##": {
+    "made_by": "part",
+    "at": "shape.py:36"
+   },
+   "dome##": {
+    "made_by": "part",
+    "at": "shape.py:41"
+   },
+   "frame#": {
+    "made_by": "part",
+    "at": "shape.py:55"
+   },
+   "rubber": {
+    "made_by": "pad",
+    "at": "shape.py:55"
+   },
+   "bar#": {
+    "made_by": "part",
+    "at": "shape.py:56"
+   },
+   "bar": {
+    "made_by": "pad",
+    "at": "shape.py:56"
+   },
+   "foot": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "mouth": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "guard": {
+    "made_by": "part",
+    "at": "shape.py:66"
+   }
+  }
+ },
+ {
+  "model": "9-security-and-visitors/emergency-switch",
+  "name": "Wall panel with four meters",
+  "real": "Weston round switchboard ammeters of the early 20th century in a General Electric style steel panel of about 1940",
+  "folder": "remakes/9-security-and-visitors/emergency-switch",
+  "size_mm": [
+   440,
+   150,
+   652
+  ],
+  "fasteners": [
+   "dome-screw-14mm",
+   "dome-screw-8.8mm"
+  ],
+  "picture": "remakes/9-security-and-visitors/emergency-switch/latest_front.webp",
+  "scans": [
+   "Leather032",
+   "Metal009",
+   "Metal041A",
+   "Metal055A",
+   "Plastic010"
+  ],
+  "finishes": [
+   "brushed",
+   "cast",
+   "dial",
+   "enamel",
+   "needle",
+   "plate",
+   "steel"
+  ],
+  "parts": {
+   "case": {
+    "made_by": "part",
+    "at": "shape.py:15"
+   },
+   "field#": {
+    "made_by": "part",
+    "at": "shape.py:17"
+   },
+   "scr##": {
+    "made_by": "part",
+    "at": "shape.py:19"
+   },
+   "housing": {
+    "made_by": "part",
+    "at": "shape.py:23"
+   },
+   "body": {
+    "made_by": "part",
+    "at": "shape.py:29"
+   },
+   "needle": {
+    "made_by": "part",
+    "at": "shape.py:34"
+   },
+   "stud##": {
+    "made_by": "part",
+    "at": "shape.py:39"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:40"
+   }
+  }
+ },
+ {
+  "model": "9-security-and-visitors/inmate-pay-phone",
+  "name": "Wall pay phone in an aluminum shell",
+  "real": "Western Electric 1C single slot pay phone of 1979 in an L31 aluminum shell with punched handset sides and Phone head sign",
+  "folder": "remakes/9-security-and-visitors/inmate-pay-phone",
+  "size_mm": [
+   452,
+   453,
+   1038
+  ],
+  "fasteners": [
+   "dome-screw-13mm",
+   "pan-screw-8mm-5",
+   "truss-screw-1-4-15mm"
+  ],
+  "picture": "remakes/9-security-and-visitors/inmate-pay-phone/latest_front.webp",
+  "scans": [
+   "Metal009",
+   "Metal041A",
+   "Metal055A",
+   "Plastic010"
+  ],
+  "finishes": [
+   "alu",
+   "bare",
+   "black",
+   "board",
+   "brushed",
+   "chrome",
+   "cord",
+   "door",
+   "flap",
+   "handset",
+   "key",
+   "paint",
+   "plate",
+   "shell",
+   "sign",
+   "sleeve",
+   "steel"
+  ],
+  "parts": {
+   "shell": {
+    "made_by": "part",
+    "at": "shape.py:21"
+   },
+   "out": {
+    "made_by": "wall",
+    "at": "shape.py:22"
+   },
+   "lip": {
+    "made_by": "wall",
+    "at": "shape.py:23"
+   },
+   "sign": {
+    "made_by": "part",
+    "at": "shape.py:26"
+   },
+   "soffit": {
+    "made_by": "part",
+    "at": "shape.py:27"
+   },
+   "channel": {
+    "made_by": "block",
+    "at": "shape.py:28"
+   },
+   "step": {
+    "made_by": "part",
+    "at": "shape.py:35"
+   },
+   "board": {
+    "made_by": "block",
+    "at": "shape.py:36"
+   },
+   "plate": {
+    "made_by": "part",
+    "at": "shape.py:47"
+   },
+   "slot": {
+    "made_by": "block",
+    "at": "shape.py:54"
+   },
+   "hub": {
+    "made_by": "part",
+    "at": "shape.py:55"
+   },
+   "lever": {
+    "made_by": "block",
+    "at": "shape.py:56"
+   },
+   "panel": {
+    "made_by": "block",
+    "at": "shape.py:57"
+   },
+   "key#": {
+    "made_by": "block",
+    "at": "shape.py:58"
+   },
+   "eye": {
+    "made_by": "part",
+    "at": "shape.py:59"
+   },
+   "button": {
+    "made_by": "part",
+    "at": "shape.py:60"
+   },
+   "door": {
+    "made_by": "block",
+    "at": "shape.py:61"
+   },
+   "lock": {
+    "made_by": "part",
+    "at": "shape.py:62"
+   },
+   "return": {
+    "made_by": "block",
+    "at": "shape.py:63"
+   },
+   "flap": {
+    "made_by": "block",
+    "at": "shape.py:64"
+   },
+   "screw#": {
+    "made_by": "part",
+    "at": "shape.py:67"
+   },
+   "grip": {
+    "made_by": "part",
+    "at": "shape.py:77"
+   },
+   "sleeve": {
+    "made_by": "part",
+    "at": "shape.py:78"
+   },
+   "hook#": {
+    "made_by": "part",
+    "at": "shape.py:83"
+   },
+   "cord": {
+    "made_by": "part",
+    "at": "shape.py:90"
+   }
+  }
+ },
+ {
+  "model": "9-security-and-visitors/prison-bar-stool",
+  "name": "Ladder back wooden chair",
+  "real": "Country pine plank seat side chair with back slats, tapered square legs and a box of stretchers, about 1900 style",
+  "folder": "remakes/9-security-and-visitors/prison-bar-stool",
+  "size_mm": [
+   465,
+   500,
+   1000
+  ],
+  "fasteners": [],
+  "picture": "remakes/9-security-and-visitors/prison-bar-stool/latest_front.webp",
+  "scans": [
+   "Wood051"
+  ],
+  "finishes": [
+   "wood"
+  ],
+  "parts": {
+   "board#": {
+    "made_by": "part",
+    "at": "shape.py:12"
+   },
+   "slat#": {
+    "made_by": "part",
+    "at": "shape.py:24"
+   },
+   "legf#": {
+    "made_by": "stick",
+    "at": "shape.py:27"
+   },
+   "legr#": {
+    "made_by": "stick",
+    "at": "shape.py:27"
+   },
+   "post#": {
+    "made_by": "stick",
+    "at": "shape.py:27"
+   }
+  }
+ },
+ {
+  "model": "shared/Office/Leads/R1",
+  "name": "shared/Office/Leads/R1",
+  "real": "",
+  "folder": "remakes/shared/Office/Leads/R1",
+  "size_mm": null,
+  "fasteners": [],
+  "picture": "",
+  "scans": [],
+  "finishes": [],
+  "parts": {}
+ },
+ {
+  "model": "shared/Office/System/R1",
+  "name": "shared/Office/System/R1",
+  "real": "",
+  "folder": "remakes/shared/Office/System/R1",
+  "size_mm": null,
+  "fasteners": [],
+  "picture": "",
+  "scans": [],
+  "finishes": [],
+  "parts": {
+   "edge": {
+    "made_by": "loops",
+    "at": "shape.py:17"
+   },
+   "frame#": {
+    "made_by": "part",
+    "at": "shape.py:22"
+   },
+   "upper##": {
+    "made_by": "tile",
+    "at": "shape.py:37"
+   },
+   "trim##": {
+    "made_by": "part",
+    "at": "shape.py:38"
+   },
+   "lower##": {
+    "made_by": "tile",
+    "at": "shape.py:40"
+   },
+   "outlet##": {
+    "made_by": "outlet",
+    "at": "shape.py:40"
+   },
+   "glide###": {
+    "made_by": "glide_",
+    "at": "shape.py:44"
+   },
+   "cap#": {
+    "made_by": "part",
+    "at": "shape.py:45"
+   },
+   "post##": {
+    "made_by": "part",
+    "at": "shape.py:61"
+   },
+   "post#cap": {
+    "made_by": "part",
+    "at": "shape.py:64"
+   },
+   "capedge": {
+    "made_by": "loops",
+    "at": "shape.py:66"
+   },
+   "hole": {
+    "made_by": "loops",
+    "at": "shape.py:129"
+   },
+   "rim": {
+    "made_by": "loops",
+    "at": "shape.py:136"
+   },
+   "leg##": {
+    "made_by": "part",
+    "at": "shape.py:160"
+   },
+   "rod##": {
+    "made_by": "part",
+    "at": "shape.py:163"
+   },
+   "legplate#": {
+    "made_by": "part",
+    "at": "shape.py:165"
+   },
+   "lscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:167"
+   },
+   "lbolt##": {
+    "made_by": "hexbolt",
+    "at": "shape.py:168"
+   },
+   "bracket#": {
+    "made_by": "part",
+    "at": "shape.py:172"
+   },
+   "kscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:178"
+   },
+   "brace#": {
+    "made_by": "part",
+    "at": "shape.py:182"
+   },
+   "bscrew##": {
+    "made_by": "wscrew",
+    "at": "shape.py:186"
+   },
+   "ped#": {
+    "made_by": "part",
+    "at": "shape.py:191"
+   },
+   "in#": {
+    "made_by": "loops",
+    "at": "shape.py:195"
+   },
+   "drawer##": {
+    "made_by": "part",
+    "at": "shape.py:205"
+   },
+   "pull##": {
+    "made_by": "part",
+    "at": "shape.py:207"
+   },
+   "bar": {
+    "made_by": "along",
+    "at": "shape.py:210"
+   },
+   "plock#": {
+    "made_by": "lock_",
+    "at": "shape.py:212"
+   },
+   "badge#": {
+    "made_by": "part",
+    "at": "shape.py:213"
+   },
+   "pglide###": {
+    "made_by": "glide_",
+    "at": "shape.py:216"
+   },
+   "bin#": {
+    "made_by": "part",
+    "at": "shape.py:228"
+   },
+   "bindoor#": {
+    "made_by": "part",
+    "at": "shape.py:235"
+   },
+   "binlock#": {
+    "made_by": "lock_",
+    "at": "shape.py:238"
+   },
+   "shelf#": {
+    "made_by": "part",
+    "at": "shape.py:242"
+   },
+   "lip": {
+    "made_by": "loops",
+    "at": "shape.py:244"
+   },
+   "slot#": {
+    "made_by": "loops",
+    "at": "shape.py:246"
+   },
+   "shelfarm##": {
+    "made_by": "part",
+    "at": "shape.py:252"
+   },
+   "endpost": {
+    "made_by": "square",
+    "at": "shape.py:256"
+   },
+   "middle": {
+    "made_by": "square",
+    "at": "shape.py:256"
+   },
+   "corner#": {
+    "made_by": "board",
+    "at": "shape.py:262"
+   },
+   "ring#": {
+    "made_by": "ring_part",
+    "at": "shape.py:262"
+   },
+   "c##": {
+    "made_by": "bracket",
+    "at": "shape.py:264"
+   },
+   "straight#": {
+    "made_by": "board",
+    "at": "shape.py:271"
+   },
+   "s##": {
+    "made_by": "bracket",
+    "at": "shape.py:272"
+   }
+  }
+ }
+]
