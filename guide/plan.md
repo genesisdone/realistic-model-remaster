@@ -6,6 +6,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 
 1. Name what you see on the original: features, counts, places, color family.
 2. Find the exact product: make, model, year. Good sources are service manuals, parts lists, patents, catalogs, museum pages, Wikimedia Commons and sale listings.
+   Then get its drawings before you shape anything: blueprint with dimensions, exploded parts drawing, assembly plan, parts list. Go down the parts list line by line: every part is built, or `drawings` says why nobody can see it.
 3. Find it from the front, back, side, top and underside, then each part close up. Search at least four different ways before writing that no photo exists.
 4. Look at each photo, then keep it:
 
@@ -24,6 +25,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 | `limits` | what the old model could not show: `feature`, `original`, `real`, `photos`, `build` |
 | `earlier` | what an earlier remake does better, as `better` and `kept`, or `{"none": why}` |
 | `shared` | `{"places": []}`, or `{"single": why it can only stand here}` |
+| `drawings` | blueprints, exploded parts drawings, assembly plans, parts lists and service manuals: `documents`, and `parts`, the whole real parts list with the pieces of the model that are that part, or why it is left out. See `checks/drawings_check.py` |
 | `dimensions` | 6 or more: `what`, `mm`, `from` (measured, manual page, or scaled from which photo) |
 | `views` | photo ids for `front`, `back`, `side`, `top`, `underside`; without a photo: `none`, `tried`, `instead` |
 | `parts` | `id`, `shape` (how it is made), `size_mm`, `joins`, `photos`, `material`, `details` |
