@@ -3,6 +3,7 @@ Look here before you make one again. finish adds your model by itself.
 
 python remaster.py have <words>                    search fasteners, parts, finishes and scans in use
 python library/parts_list.py add-model FOLDER      list a finished model and its fasteners
+python library/parts_list.py enter FOLDER [--as NAME]  the same, and fail unless every part, fastener, finish and scan of it arrived
 python library/parts_list.py collect FOLDER        list every model below a folder, such as a shared project's remakes
 python library/parts_list.py check | --test        nothing double, every entry has a source
 """
@@ -36,7 +37,7 @@ def twin(q,rows=None):return next((r for r in (load(FAST) if rows is None else r
 def name_of(q):
  return re.sub(r'[^a-z0-9.]+','-',f"{head(q)} {kind(q)} {thread(q).replace('/','-').replace('#','no')} {across(q):g}mm".lower()).strip('-')
 def add_fastener(q,model,rows,photos=None):
- r=twin(q,rows)
+ r=twin(q,rows) or next((r for r in rows if key(r)==key(q) and abs(across(r)-across(q))<.05 and any((u['model'],u['as'])==(model,q['id']) for u in r['used'])),None) # without a known thread only the model itself finds it again
  if r is None:
   i=b=name_of(q);n=2
   while any(x['id']==i for x in rows):i=f'{b}-{n}';n+=1
@@ -62,39 +63,80 @@ CALL=re.compile(r"(?<![\w.])([a-z_]\w*)\(\s*(f?)'([A-Za-z][\w{}+*%/. -]{1,40}?)'
 SKIP=set('open read text exec compile stamp kind scan print join on S isin dict int str float getattr replace split endswith startswith get group sheet poly turn'.split())
 def pieces_of(d):
  "Piece names with the line they are made on, from shape.py and the files it reads its shapes from."
- out={}
- for p in [d/'shape.py',*sorted(q for q in d.glob('*.py') if q.name in('form.py','monitor.py'))]:
+ out={};F=[d/'shape.py',*sorted(q for q in d.glob('*.py') if q.name in('form.py','monitor.py','printer.py','strip.py','plugs.py','leads.py','cords.py'))]
+ if F[0].is_file(): # shapes that several models share stand in a file further up
+  for n in re.findall(r"['\"/]([\w-]+\.py)['\"]",F[0].read_text(encoding='utf8',errors='ignore')):F+=[q for q in(d.parent/n,d.parent.parent/n) if q.is_file()][:1]
+ for p in dict.fromkeys(F):
   if not p.is_file():continue
   for i,l in enumerate(p.read_text(encoding='utf8',errors='ignore').splitlines(),1):
    for m in CALL.finditer(l):
     n=re.sub(r'\{[^}]*\}','#',m[3]).strip()
-    if m[1] in SKIP or not re.fullmatch(r'[A-Za-z][\w#-]*',n) or len(n)<3:continue
+    if m[1] in SKIP or not re.fullmatch(r'[A-Za-z][\w#-]*'+r'( [\w#-]+){0,2}'*(m[1] in('part','tag','label')),n) or len(n)<3:continue
     out.setdefault(n,dict(made_by=m[1],at=f'{p.name}:{i}'))
+ real=built(d)
+ if real:
+  out={n:q for n,q in out.items() if any(like(n,r) for r in real)}|{} # only what this model really has
+  for r in real:
+   if not any(like(n,r) for n in out):out[re.sub(r'\d+','#',END.sub('',r))]=dict(made_by='',at='shape.py')
  return out
+END=re.compile(r'(_hex|_pt12)$')
+def like(n,r):return re.fullmatch(re.escape(n).replace(r'\#','[-\\w]*').replace('#','[-\\w]*'),END.sub('',r)) is not None
+def built(d):
+ "The pieces the closest level has, as the build wrote them down."
+ p=d/'art/pieces.json';return json.loads(p.read_text(encoding='utf8')).get('0',[]) if p.is_file() else []
+def listed(d,rows=None,parts=None,slug=None):
+ "What of this model is missing on the list: nothing may be, or the next model cannot reuse it."
+ d=Path(d).resolve();rows=load(FAST) if rows is None else rows;parts=load(PARTS) if parts is None else parts;bad=[]
+ C=json.loads((d/'model.json').read_text(encoding='utf8')) if (d/'model.json').is_file() else {};S={slug} if slug else {C.get('slug'),C.get('name'),d.name,'/'.join(d.parts[-2:])}
+ for f in(d/'plan.json',d/C.get('plan','-')):
+  if f.is_file():S.add(json.loads(f.read_text(encoding='utf8')).get('slug'))
+ m=entry(d,C,parts,S)
+ if m is None:return ['the model itself']
+ bad+=['part '+r for r in built(d) if not any(like(n,r) for n in m['parts'])]
+ if not m['parts']:bad.append('its parts')
+ s,f=scans_of(d);bad+=['scan '+q for q in s if q not in m['scans']]+['finish '+q for q in f if q not in m['finishes']]
+ for q in table(d) or []:
+  if q.get('type') and across(q):
+   if not any(key(r)==key(q) and abs(across(r)-across(q))<=max(.3,.04*across(q)) and any(u['model']==m['model'] and u['as']==q['id'] for u in r['used']) for r in rows):bad.append('fastener '+str(q.get('id')))
+ return bad
+def enter(d,slug=None):
+ "Last step of a finished model: put it on the list, read the list back from the disk, and say whether all of it arrived."
+ q=add_model(d,slug);b=listed(d,slug=slug)
+ print(f"FAIL not on the parts list: {', '.join(b[:12])}" if b else f"Parts list: {len(q['parts'])} parts, {len(q['fasteners'])} fasteners, {len(q['finishes'])} finishes and {len(q['scans'])} scans of {q['model']} can be reused now");return not b
 def scans_of(d):
  p=d/'paint.py'
  if not p.is_file():return [],[]
  t=p.read_text(encoding='utf8',errors='ignore');return sorted(set(re.findall(r"'([A-Z][A-Za-z]+\d{3}[A-Z]?)'",t))),sorted(n for n in set(re.findall(r'^\s*def ([a-z]\w+)\(p,w',t,re.M))|set(re.findall(r'^([a-z]\w+)=lambda p,w',t,re.M)))
+def entry(d,C,parts,S=()):
+ "The model as the list knows it: by its own name in the list, or by the name it is built under together with most of its parts, since other people build a Chair too."
+ S=set(S or [C.get('slug')])-{None};m=next((q for q in parts if q['model'] in S),None)
+ if m or not C.get('name'):return m
+ pc=set(pieces_of(d));return next((q for q in parts if q.get('build')==C['name'] and 2*len(pc&set(q['parts']))>=max(1,min(len(pc),len(q['parts'])))),None)
 def add_model(d,slug=None,plan=None,photos=None,where=None,rows=None,parts=None,save=True):
  d=Path(d).resolve();C=json.loads((d/'model.json').read_text(encoding='utf8')) if (d/'model.json').is_file() else {};rows=load(FAST) if rows is None else rows;parts=load(PARTS) if parts is None else parts
- P=plan or (json.loads((d/'plan.json').read_text(encoding='utf8')) if (d/'plan.json').is_file() else {});slug=slug or P.get('slug') or C.get('slug') or C.get('name') or d.name
+ P=plan or (json.loads((d/'plan.json').read_text(encoding='utf8')) if (d/'plan.json').is_file() else {});slug=slug or P.get('slug') or (entry(d,C,parts) or {}).get('model') or C.get('slug') or C.get('name') or d.name
  if photos is None and (d/'photos.json').is_file():
   j=json.loads((d/'photos.json').read_text(encoding='utf8'));photos={q['id']:q.get('source') or q.get('url','') for q in j if isinstance(q,dict) and 'id' in q} if isinstance(j,list) else {}
- F=(table(d) if not plan else None) or P.get('fasteners') or [];ids=[add_fastener(q,slug,rows,photos)['id'] for q in F if q.get('type') and across(q)]
+ F=(table(d) if not plan else None) or P.get('fasteners') or [];now={q['id']:add_fastener(q,slug,rows,photos)['id'] for q in F if q.get('type') and across(q)};ids=list(now.values())
+ for r in rows:r['used']=[u for u in r['used'] if u['model']!=slug or now.get(u['as'])==r['id']] # what the model had before and has no more
+ rows[:]=[r for r in rows if r['used']]
  s,f=scans_of(d);W={}
  if (d/'art/widths.json').is_file():W=json.loads((d/'art/widths.json').read_text()).get('0',{})
  pc=pieces_of(d)
  for n,q in pc.items():
   r=re.compile(re.escape(n).replace(r'\#','[-\\w]*')+r'(_hex|_pt12)?$');w=[x for k,x in W.items() if r.match(k)]
   if w:q['wide_mm']=round(max(w),1)
- rec=dict(model=slug,name=P.get('object') or C.get('name') or slug,real=(P.get('counterpart') or {}).get('variant',''),folder=where or d.name,size_mm=(P.get('original') or {}).get('size_mm'),fasteners=sorted(set(ids)),picture=next((f'{where}/{q}' for q in('proof/latest_front.webp','latest_front.webp') if where and (d/q).is_file()),''),scans=s,finishes=f,parts=pc)
+ old=next((q for q in parts if q['model']==slug),None)
+ rec=dict(model=slug,build=C.get('name') or '',name=P.get('object') or C.get('name') or slug,real=(P.get('counterpart') or {}).get('variant',''),folder=where or (old or {}).get('folder') or d.name,size_mm=(P.get('original') or {}).get('size_mm'),fasteners=sorted(set(ids)),picture=next((f'{where}/{q}' for q in('proof/latest_front.webp','latest_front.webp') if where and (d/q).is_file()),''),scans=s,finishes=f,parts=pc)
  parts[:]=[q for q in parts if q['model']!=slug]+[rec];parts.sort(key=lambda q:q['model']);rows.sort(key=lambda r:(r['kind'],r['across_mm'],r['id']))
  if save:store(FAST,rows);store(PARTS,parts)
  return rec
 def collect(root):
  root=Path(root).resolve();rows=load(FAST);parts=load(PARTS);top=root if root.name!='remakes' else root.parent
  for p in sorted((root/'remakes' if (root/'remakes').is_dir() else root).rglob('shape.py')):
-  d=p.parent;where=d.relative_to(top).as_posix();slug=where.removeprefix('remakes/');q=top/f'plans/{slug}.json';ph=None;plan=None
+  d=p.parent
+  if not pieces_of(d):continue
+  where=d.relative_to(top).as_posix();slug=where.removeprefix('remakes/');q=top/f'plans/{slug}.json';ph=None;plan=None
   if not (d/'plan.json').is_file() and q.is_file():plan=json.loads(q.read_text(encoding='utf8'))
   add_model(d,slug,plan,ph,where,rows,parts,False)
  store(FAST,rows);store(PARTS,parts);print(len(parts),'models,',sum(len(q['parts']) for q in parts),'parts,',len(rows),'fasteners')
@@ -153,13 +195,27 @@ def test():
  a=dict(id='a',type='bolt M8 x 20',head='hex flange 13 mm',drive='hex 13 mm',finish='zinc',size_mm=[13,13,7],count=4,where='x',source='http://a');rows=[]
  r=add_fastener(a,'one',rows);assert add_fastener(dict(a,id='b',finish='black',type='bolt M8 x 45'),'two',rows) is r and len(rows)==1 and len(r['used'])==2,'another length is the same bolt head'
  for k,v in(('type','bolt M10 x 20'),('head','pan'),('size_mm',[15,15,7]),('type','nut M8')):add_fastener(dict(a,**{k:v}),'three',rows)
- assert len(rows)==5,'another thread, head, width or kind is another fastener';add_fastener(a,'one',rows);assert len(rows[0]['used'])==2,'listing a model again must not count it twice';print('self test ok')
+ assert len(rows)==5,'another thread, head, width or kind is another fastener';add_fastener(a,'one',rows);assert len(rows[0]['used'])==2,'listing a model again must not count it twice'
+ import tempfile
+ with tempfile.TemporaryDirectory() as t:
+  d=Path(t)/'Lamp/R1';(d/'art').mkdir(parents=True);w=lambda n,s:(d/n).write_text(s,encoding='utf8')
+  w('model.json','{"name":"Lamp"}');w('shape.py',"tube('arm',1)\nbolt(f'foot_bolt{j}',2)\nbox(name,3)\n");w('paint.py',"def enamel(p,w):return p.S('Metal049B')\n");w('art/pieces.json','{"0":["arm","foot_bolt0","foot_bolt1_hex","shade"]}');w('fasteners.json',json.dumps([a]))
+  R=[];M=[];assert listed(d,R,M);add_model(d,rows=R,parts=M,save=False);assert not listed(d,R,M),listed(d,R,M);assert M[0]['parts']['arm']['at']=='shape.py:1' and 'shade' in M[0]['parts']
+  import copy
+  w('fasteners.json',json.dumps([a,dict(a,id='hose-nut',type='knurled hose nut',head='round knurled',drive='by hand',size_mm=[24,24,14])]));assert listed(d,R,M)
+  for _ in(0,1):add_model(d,rows=R,parts=M,save=False);assert not listed(d,R,M) and len(R)==2,'a nut without a known thread must be found again and stand there once'
+  w('fasteners.json',json.dumps([a]));add_model(d,rows=R,parts=M,save=False);assert len(R)==1,'what the model has no more must leave the list'
+  for f in(lambda r,m:m[0]['parts'].pop('shade'),lambda r,m:m[0]['parts'].pop('foot_bolt#'),lambda r,m:m[0]['scans'].clear(),lambda r,m:m[0]['finishes'].clear(),lambda r,m:r[0]['used'].clear(),lambda r,m:m.clear()):
+   r,m=copy.deepcopy(R),copy.deepcopy(M);f(r,m);assert listed(d,r,m),'something left off the list must be noticed'
+ print('self test ok')
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');A=sys.argv[1:]
  if A==['--test']:test()
  elif A[:1]==['find']:print('\n'.join(find(' '.join(A[1:]))) or 'Nothing like this has been made yet')
  elif A[:1]==['add-model']:
   for d in A[1:]:q=add_model(d);print('Listed',q['model'],'with',len(q['parts']),'parts and',len(q['fasteners']),'fasteners')
+ elif A[:1]==['enter']:
+  s=A[A.index('--as')+1] if '--as' in A else None;sys.exit(not all([enter(d,s) for d in A[1:] if d not in('--as',s)]))
  elif A[:1]==['collect']:collect(A[1])
  elif A[:1]==['links']:links(A[1])
  elif A[:1]==['suggest']:print('\n'.join(suggest(A[1])))

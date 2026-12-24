@@ -1,6 +1,7 @@
 [
  {
   "model": "1-office/computer-monitor",
+  "build": "Monitor",
   "name": "Monitor",
   "real": "",
   "folder": "remakes/1-office/computer-monitor",
@@ -25,6 +26,10 @@
   ],
   "finishes": [],
   "parts": {
+   "Front bezel": {
+    "made_by": "part",
+    "at": "monitor.py:78"
+   },
    "menu": {
     "made_by": "round_",
     "at": "monitor.py:112"
@@ -37,13 +42,29 @@
     "made_by": "round_",
     "at": "monitor.py:112"
    },
+   "Front controls": {
+    "made_by": "part",
+    "at": "monitor.py:163"
+   },
+   "Curved glass": {
+    "made_by": "part",
+    "at": "monitor.py:196"
+   },
    "shoulder": {
     "made_by": "piece",
     "at": "monitor.py:202"
    },
+   "Side walls": {
+    "made_by": "part",
+    "at": "monitor.py:257"
+   },
    "Brass": {
     "made_by": "lathe",
     "at": "monitor.py:318"
+   },
+   "Rear panel": {
+    "made_by": "part",
+    "at": "monitor.py:322"
    },
    "underside": {
     "made_by": "piece",
@@ -53,6 +74,10 @@
     "made_by": "part",
     "at": "monitor.py:447"
    },
+   "Tilt base": {
+    "made_by": "part",
+    "at": "monitor.py:516"
+   },
    "foot": {
     "made_by": "piece",
     "at": "monitor.py:516"
@@ -61,6 +86,7 @@
  },
  {
   "model": "1-office/cubicle-desks",
+  "build": "System",
   "name": "Cubicle desks",
   "real": "Steelcase Avenir panel system, 1990s, light grey fabric with grey trim",
   "folder": "remakes/1-office/cubicle-desks",
@@ -291,6 +317,7 @@
  },
  {
   "model": "1-office/desk-pedestal",
+  "build": "Pedestal",
   "name": "Radio stand, two drawer steel pedestal with wood top",
   "real": "HON H512C two drawer legal file with a separate laminate top",
   "folder": "remakes/1-office/desk-pedestal",
@@ -392,6 +419,7 @@
  },
  {
   "model": "1-office/file-cabinet",
+  "build": "Records",
   "name": "Four drawer file cabinet",
   "real": "HON 510 series four drawer legal vertical file, charcoal and light grey",
   "folder": "remakes/1-office/file-cabinet",
@@ -491,6 +519,7 @@
  },
  {
   "model": "1-office/office-chair",
+  "build": "Chair",
   "name": "Office chair",
   "real": "Globe-Cosco 55SCB posture chair, December 1973, with the single flat back post of the Cramer Air-Flow",
   "folder": "remakes/1-office/office-chair",
@@ -862,6 +891,7 @@
  },
  {
   "model": "1-office/power-strip",
+  "build": "Leads",
   "name": "Leads",
   "real": "",
   "folder": "remakes/1-office/power-strip",
@@ -883,10 +913,72 @@
    "SurfaceImperfections016"
   ],
   "finishes": [],
-  "parts": {}
+  "parts": {
+   "strip": {
+    "made_by": "in",
+    "at": "cords.py:6"
+   },
+   "Nickel": {
+    "made_by": "front",
+    "at": "leads.py:45"
+   },
+   "vga": {
+    "made_by": "molded",
+    "at": "leads.py:62"
+   },
+   "Wall plates": {
+    "made_by": "part",
+    "at": "leads.py:121"
+   },
+   "Ferrite": {
+    "made_by": "part",
+    "at": "leads.py:122"
+   },
+   "Mains plugs": {
+    "made_by": "part",
+    "at": "leads.py:131"
+   },
+   "monitor_power": {
+    "made_by": "end",
+    "at": "leads.py:135"
+   },
+   "pc_power": {
+    "made_by": "end",
+    "at": "leads.py:135"
+   },
+   "PC connectors": {
+    "made_by": "part",
+    "at": "leads.py:137"
+   },
+   "video": {
+    "made_by": "end",
+    "at": "leads.py:137"
+   },
+   "Monitor connector": {
+    "made_by": "part",
+    "at": "leads.py:141"
+   },
+   "c13w": {
+    "made_by": "kettle",
+    "at": "leads.py:141"
+   },
+   "Power strip": {
+    "made_by": "part",
+    "at": "leads.py:144"
+   },
+   "ULTOR": {
+    "made_by": "word",
+    "at": "plugs.py:42"
+   },
+   "Brass": {
+    "made_by": "box",
+    "at": "strip.py:59"
+   }
+  }
  },
  {
   "model": "1-office/printer",
+  "build": "Printer",
   "name": "Printer",
   "real": "",
   "folder": "remakes/1-office/printer",
@@ -910,10 +1002,172 @@
    "SurfaceImperfections016"
   ],
   "finishes": [],
-  "parts": {}
+  "parts": {
+   "Case": {
+    "made_by": "in",
+    "at": "printer.py:13"
+   },
+   "Housing": {
+    "made_by": "tag",
+    "at": "printer.py:156"
+   },
+   "Label": {
+    "made_by": "tag",
+    "at": "printer.py:164"
+   },
+   "Rolled edge": {
+    "made_by": "tag",
+    "at": "printer.py:169"
+   },
+   "Side": {
+    "made_by": "tag",
+    "at": "printer.py:182"
+   },
+   "Dark backing": {
+    "made_by": "tag",
+    "at": "printer.py:198"
+   },
+   "Ink": {
+    "made_by": "cut",
+    "at": "printer.py:201"
+   },
+   "Output tray door": {
+    "made_by": "tag",
+    "at": "printer.py:202"
+   },
+   "Tray hinge": {
+    "made_by": "tag",
+    "at": "printer.py:208"
+   },
+   "Lid": {
+    "made_by": "tag",
+    "at": "printer.py:211"
+   },
+   "Sheet feeder frame": {
+    "made_by": "tag",
+    "at": "printer.py:216"
+   },
+   "Feeder well": {
+    "made_by": "tag",
+    "at": "printer.py:223"
+   },
+   "Rollers": {
+    "made_by": "tag",
+    "at": "printer.py:229"
+   },
+   "Nickel": {
+    "made_by": "lathe",
+    "at": "printer.py:229"
+   },
+   "Carbon": {
+    "made_by": "lathe",
+    "at": "printer.py:230"
+   },
+   "Paper shaft": {
+    "made_by": "tag",
+    "at": "printer.py:238"
+   },
+   "Edge guide": {
+    "made_by": "tag",
+    "at": "printer.py:242"
+   },
+   "Paper support": {
+    "made_by": "tag",
+    "at": "printer.py:264"
+   },
+   "Paper stack": {
+    "made_by": "tag",
+    "at": "printer.py:294"
+   },
+   "Loose sheets": {
+    "made_by": "tag",
+    "at": "printer.py:295"
+   },
+   "Control panel": {
+    "made_by": "tag",
+    "at": "printer.py:300"
+   },
+   "Power button": {
+    "made_by": "tag",
+    "at": "printer.py:309"
+   },
+   "Detail": {
+    "made_by": "lathe",
+    "at": "printer.py:311"
+   },
+   "Button": {
+    "made_by": "tag",
+    "at": "printer.py:313"
+   },
+   "Lamp": {
+    "made_by": "tag",
+    "at": "printer.py:316"
+   },
+   "Mains switch": {
+    "made_by": "tag",
+    "at": "printer.py:323"
+   },
+   "Printer port plate": {
+    "made_by": "tag",
+    "at": "printer.py:341"
+   },
+   "Printer port shell": {
+    "made_by": "tag",
+    "at": "printer.py:342"
+   },
+   "Printer port insulator": {
+    "made_by": "tag",
+    "at": "printer.py:349"
+   },
+   "Port contacts": {
+    "made_by": "tag",
+    "at": "printer.py:350"
+   },
+   "Port end block": {
+    "made_by": "tag",
+    "at": "printer.py:363"
+   },
+   "Bail latch": {
+    "made_by": "tag",
+    "at": "printer.py:365"
+   },
+   "Frame strip": {
+    "made_by": "tag",
+    "at": "printer.py:379"
+   },
+   "Power inlet": {
+    "made_by": "tag",
+    "at": "printer.py:386"
+   },
+   "Inlet frame": {
+    "made_by": "tag",
+    "at": "printer.py:391"
+   },
+   "Moulded rating": {
+    "made_by": "tag",
+    "at": "printer.py:395"
+   },
+   "Inlet pins": {
+    "made_by": "tag",
+    "at": "printer.py:397"
+   },
+   "Underside": {
+    "made_by": "tag",
+    "at": "printer.py:418"
+   },
+   "Rubber foot": {
+    "made_by": "tag",
+    "at": "printer.py:447"
+   },
+   "Case screw": {
+    "made_by": "tag",
+    "at": "printer.py:451"
+   }
+  }
  },
  {
   "model": "10-prison-services/breaker-box",
+  "build": "BreakerBox",
   "name": "Small rusty breaker box",
   "real": "US surface load center, six breakers, about 10 by 16 in, with overlapping cover and small flip door, 1955 to 1965",
   "folder": "remakes/10-prison-services/breaker-box",
@@ -980,6 +1234,7 @@
  },
  {
   "model": "10-prison-services/cast-iron-radiator",
+  "build": "Radiator",
   "name": "Cast iron radiator, ten sections",
   "real": "Column type cast iron radiator, ten sections, institutional heating of the 1920s to 1950s",
   "folder": "remakes/10-prison-services/cast-iron-radiator",
@@ -1064,6 +1319,7 @@
  },
  {
   "model": "10-prison-services/fire-alarm-pull-station",
+  "build": "FireAlarmPullStation",
   "name": "Fire alarm pull station with T handle",
   "real": "US die cast single action pull station, T handle type, about 1965, on a surface wall box",
   "folder": "remakes/10-prison-services/fire-alarm-pull-station",
@@ -1124,6 +1380,7 @@
  },
  {
   "model": "10-prison-services/ventilation-fan",
+  "build": "VentilationFan",
   "name": "Large five blade exhaust fan wheel",
   "real": "US heavy sheet steel propeller wheel for a 72 in belt driven wall exhaust fan, five riveted blades, about 1950",
   "folder": "remakes/10-prison-services/ventilation-fan",
@@ -1180,6 +1437,7 @@
  },
  {
   "model": "11-yard/barbell",
+  "build": "Barbell",
   "name": "Yard barbell with welded plates",
   "real": "Plain 35 mm steel bar with cast iron three-rib plates and spring collars",
   "folder": "remakes/11-yard/barbell",
@@ -1218,6 +1476,7 @@
  },
  {
   "model": "11-yard/barbell-rack",
+  "build": "BarbellRack",
   "name": "Yard squat rack with plate pegs",
   "real": "Welded square tube weight rack with outer plate pegs and fixed bar hooks, the type patented in 1990 (US 4955604), in the plain welded form made by institutions in the 1980s",
   "folder": "remakes/11-yard/barbell-rack",
@@ -1312,6 +1571,7 @@
  },
  {
   "model": "11-yard/sit-up-bench",
+  "build": "SitUpBench",
   "name": "Yard sit-up bench",
   "real": "Institutional slant board on a two-post square tube stand",
   "folder": "remakes/11-yard/sit-up-bench",
@@ -1439,6 +1699,7 @@
  },
  {
   "model": "12-staff-and-kitchen/coat-rack",
+  "build": "CoatRack",
   "name": "pine coat rack with five steel hooks (CoatRackA)",
   "real": "Over-the-door five-hook wood rail with two flat steel hanger straps, board form of the Builders Ironmongery pine hook board, blades of the flat bent over-door hook",
   "folder": "remakes/12-staff-and-kitchen/coat-rack",
@@ -1508,6 +1769,7 @@
  },
  {
   "model": "12-staff-and-kitchen/hanging-shelf",
+  "build": "HangingShelf",
   "name": "long grey wall shelf on two bent brackets (PI_ShelfHangA)",
   "real": "Closed loop flat-bar shelf bracket (Hobart and similar pattern) with a high pressure laminate board on chipboard",
   "folder": "remakes/12-staff-and-kitchen/hanging-shelf",
@@ -1559,6 +1821,7 @@
  },
  {
   "model": "12-staff-and-kitchen/roll-cart",
+  "build": "RollCart",
   "name": "stainless cabinet cart with power strip (PI_CartA)",
   "real": "Small stainless hospital cabinet cart, open one side, with four-outlet metal power strip NEMA 5-15 and cord hooks",
   "folder": "remakes/12-staff-and-kitchen/roll-cart",
@@ -1665,6 +1928,7 @@
  },
  {
   "model": "12-staff-and-kitchen/tall-locker",
+  "build": "TallLocker",
   "name": "two-door steel staff locker (PI_LockerA)",
   "real": "Two-door full height steel locker with louvers at top and bottom, institutional type of the 1970s",
   "folder": "remakes/12-staff-and-kitchen/tall-locker",
@@ -1720,6 +1984,7 @@
  },
  {
   "model": "14-docks/life-preserver",
+  "build": "LifePreserver",
   "name": "Old white life ring with three red bands (LifePreserver)",
   "real": "Canvas covered cork or kapok life ring of a cargo ship with painted cover, three wrapped cloth bands and a grab rope, 1900s to 1960s",
   "folder": "remakes/14-docks/life-preserver",
@@ -1757,6 +2022,7 @@
  },
  {
   "model": "14-docks/milk-crate",
+  "build": "MilkCrate",
   "name": "Grey plastic milk crate (3CrateMilk)",
   "real": "Square 16 quart dairy crate in grey polyethylene, type sold since the 1960s",
   "folder": "remakes/14-docks/milk-crate",
@@ -1807,6 +2073,7 @@
  },
  {
   "model": "14-docks/steel-barrel",
+  "build": "SteelBarrel",
   "name": "Rusty white oil drum with hazard diamond (3BarrelD)",
   "real": "Closed-head 55 US gallon steel drum with two rolled hoops, 2 inch and 3/4 inch bungs, in use since the 1930s",
   "folder": "remakes/14-docks/steel-barrel",
@@ -1863,6 +2130,7 @@
  },
  {
   "model": "14-docks/wood-pallet",
+  "build": "WoodPallet",
   "name": "Wood pallet, whole (3palateA, 1palateA)",
   "real": "United States 48 x 40 in three-stringer wood pallet, two-way entry (PHS S-4840 family, solid stringers)",
   "folder": "remakes/14-docks/wood-pallet",
@@ -1915,6 +2183,7 @@
  },
  {
   "model": "16-fences-gates-and-street/barrier-pole",
+  "build": "BarrierPole",
   "name": "Yellow concrete filled steel guard post",
   "real": "8 in schedule 40 steel pipe bollard, concrete filled with a hand rounded concrete dome, safety yellow enamel, set in a concrete footing, 1990s",
   "folder": "remakes/16-fences-gates-and-street/barrier-pole",
@@ -1953,6 +2222,7 @@
  },
  {
   "model": "16-fences-gates-and-street/concrete-barrier",
+  "build": "ConcreteBarrier",
   "name": "Precast concrete road barrier, with the three-board barricade of the same set",
   "real": "Precast safety shape barrier, tall 1.34 m version, about 16 ft long, two lifting loops, dry cast with steel forms; Type III barricade with three 9 in boards on angle uprights",
   "folder": "remakes/16-fences-gates-and-street/concrete-barrier",
@@ -1999,6 +2269,7 @@
  },
  {
   "model": "16-fences-gates-and-street/manhole-cover",
+  "build": "ManholeCover",
   "name": "Cast iron street manhole with STILWATER 1940 cover",
   "real": "Heavy cast iron city manhole ring and solid cover, 1940 pattern, 30 in class cover in a wide flanged street ring",
   "folder": "remakes/16-fences-gates-and-street/manhole-cover",
@@ -2032,6 +2303,7 @@
  },
  {
   "model": "16-fences-gates-and-street/parking-block",
+  "build": "ParkingBlock",
   "name": "Yellow painted concrete wheel stop",
   "real": "Precast concrete wheel stop, 7 ft class, two pin holes, two rain gaps in the lower edge, traffic yellow paint, 1990s",
   "folder": "remakes/16-fences-gates-and-street/parking-block",
@@ -2081,6 +2353,7 @@
  },
  {
   "model": "18-coal-tunnel/steel-exterior-door",
+  "build": "SteelExteriorDoor",
   "name": "Rusty flush steel door with high voltage notice and rough concrete frame",
   "real": "Hollow metal flush door, 44 in class, 18 gauge sheet over channels with riveted cover edge, surface bolt housing, 1940s industrial building",
   "folder": "remakes/18-coal-tunnel/steel-exterior-door",
@@ -2163,6 +2436,7 @@
  },
  {
   "model": "2-ward-equipment/air-supply",
+  "build": "AirSupply",
   "name": "Air supply",
   "real": "Hokanson AG101 cuff inflator air source with E20 controls, gauge as on the ACI VenaPulse VP-25",
   "folder": "remakes/2-ward-equipment/air-supply",
@@ -2334,6 +2608,7 @@
  },
  {
   "model": "2-ward-equipment/bed-trapeze",
+  "build": "BedTrapeze",
   "name": "Bed trapeze",
   "real": "Invacare 7740 offset trapeze bar with two-piece post and grab bar, cream enamel",
   "folder": "remakes/2-ward-equipment/bed-trapeze",
@@ -2527,6 +2802,7 @@
  },
  {
   "model": "2-ward-equipment/bedside-monitor",
+  "build": "Electrosurgery",
   "name": "Bedside monitor",
   "real": "Valleylab Force 2 electrosurgical generator on its universal cart, c.1985 to 1998",
   "folder": "remakes/2-ward-equipment/bedside-monitor",
@@ -2963,6 +3239,7 @@
  },
  {
   "model": "2-ward-equipment/bench-scale",
+  "build": "BenchScale",
   "name": "Bench scale",
   "real": "Mettler PM30-K top-loading balance, 32 kg x 1 g, as in the manual of 1998",
   "folder": "remakes/2-ward-equipment/bench-scale",
@@ -3189,6 +3466,7 @@
  },
  {
   "model": "2-ward-equipment/centrifuge",
+  "build": "Centrifuge",
   "name": "Centrifuge",
   "real": "Clay Adams Autocrit Ultra 3 blood centrifuge, cat. 420575",
   "folder": "remakes/2-ward-equipment/centrifuge",
@@ -3405,6 +3683,7 @@
  },
  {
   "model": "2-ward-equipment/compact-scale",
+  "build": "CompactScale",
   "name": "Compact scale",
   "real": "Soehnle digital S 7701 flat electronic scale with red LED digits, on sale by 1983",
   "folder": "remakes/2-ward-equipment/compact-scale",
@@ -3561,6 +3840,7 @@
  },
  {
   "model": "2-ward-equipment/curtain-track",
+  "build": "PartitionTrack",
   "name": "Curtain track",
   "real": "Modernfold No. 5 aluminium C track with ceiling guard housing, plus Cube Care classic suspended drop",
   "folder": "remakes/2-ward-equipment/curtain-track",
@@ -3664,6 +3944,7 @@
  },
  {
   "model": "2-ward-equipment/four-shelf-cart",
+  "build": "ShelfCart",
   "name": "Four shelf cart",
   "real": "White steel ward trolley of the Haeberle Variocar type with drawer box, on sale by 2003, cabinet side built like the Pedigo anesthetist cabinet",
   "folder": "remakes/2-ward-equipment/four-shelf-cart",
@@ -3891,6 +4172,7 @@
  },
  {
   "model": "2-ward-equipment/gurney",
+  "build": "Gurney",
   "name": "Gurney",
   "real": "Stryker Power-PRO 6500 powered ambulance cot, first version of 2006",
   "folder": "remakes/2-ward-equipment/gurney",
@@ -4384,6 +4666,7 @@
  },
  {
   "model": "2-ward-equipment/iv-stand",
+  "build": "IVStand",
   "name": "IV stand",
   "real": "Clinton Industries economy twist-lock 4-leg stand IV-40, same build as the Drive economy 4-leg pole",
   "folder": "remakes/2-ward-equipment/iv-stand",
@@ -4508,6 +4791,7 @@
  },
  {
   "model": "2-ward-equipment/iv-stand-with-monitor",
+  "build": "IVMonitor",
   "name": "IV stand with monitor",
   "real": "BCI Capnocheck II hand-held capnograph and oximeter, model 8400 (1999), in its rubber boot 8412 on pole mount bracket 8409, on a plain 4-leg IV stand",
   "folder": "remakes/2-ward-equipment/iv-stand-with-monitor",
@@ -4839,6 +5123,7 @@
  },
  {
   "model": "2-ward-equipment/privacy-screen",
+  "build": "PrivacyScreen",
   "name": "Privacy screen",
   "real": "Winco 364 four-panel folding ward screen on the caster legs of the same maker, bent steel tube, cloth between cross tubes",
   "folder": "remakes/2-ward-equipment/privacy-screen",
@@ -4956,6 +5241,7 @@
  },
  {
   "model": "2-ward-equipment/reading-light",
+  "build": "ReadingLight",
   "name": "Reading light",
   "real": "Simkar 101 two-lamp fluorescent fixture with real wood ends and rails, used as overbed wall light with pull chains",
   "folder": "remakes/2-ward-equipment/reading-light",
@@ -5068,6 +5354,7 @@
  },
  {
   "model": "2-ward-equipment/suspension-canopy",
+  "build": "SuspensionCanopy",
   "name": "Suspension canopy",
   "real": "Ceiling anchor flange and drum of a ceiling operating lamp, a round rolled steel housing",
   "folder": "remakes/2-ward-equipment/suspension-canopy",
@@ -5138,6 +5425,7 @@
  },
  {
   "model": "2-ward-equipment/utility-cart",
+  "build": "UtilityCart",
   "name": "Utility cart",
   "real": "Pedigo CDS-145 utility cart with two-end grips, rails as on a double-rail hospital instrument trolley",
   "folder": "remakes/2-ward-equipment/utility-cart",
@@ -5307,6 +5595,7 @@
  },
  {
   "model": "2-ward-equipment/ward-phone",
+  "build": "WardPhone",
   "name": "Ward phone",
   "real": "Western Electric 2554BMP touch-tone wall telephone, 1977",
   "folder": "remakes/2-ward-equipment/ward-phone",
@@ -5411,6 +5700,7 @@
  },
  {
   "model": "2-ward-equipment/x-ray-illuminator",
+  "build": "XrayViewer",
   "name": "X-ray illuminator",
   "real": "Two Maxant Techline two-film wall viewers side by side, grips and switches as on the Wolf Trimline of 1997",
   "folder": "remakes/2-ward-equipment/x-ray-illuminator",
@@ -5523,6 +5813,7 @@
  },
  {
   "model": "3-ward-fittings/alarm",
+  "build": "AlarmHorn",
   "name": "Alarm",
   "real": "Edwards 872DPO-N5 AdaptaHorn double projector vibrating horn, 120 V 60 Hz",
   "folder": "remakes/3-ward-fittings/alarm",
@@ -5686,6 +5977,7 @@
  },
  {
   "model": "3-ward-fittings/backup-lighting",
+  "build": "EmergencyLight",
   "name": "Backup lighting",
   "real": "H.E. Williams EMER compact twin-head battery unit as sold in 2005, white, 6 V sealed lead-acid with two 5.4 W bulbs",
   "folder": "remakes/3-ward-fittings/backup-lighting",
@@ -5837,6 +6129,7 @@
  },
  {
   "model": "3-ward-fittings/base-cabinet",
+  "build": "BaseCabinet",
   "name": "Base cabinet",
   "real": "Kewaunee Scientific welded steel base cabinets, drawer-over-door type, 35 in high with plastic laminate top",
   "folder": "remakes/3-ward-fittings/base-cabinet",
@@ -5954,6 +6247,7 @@
  },
  {
   "model": "3-ward-fittings/extinguisher",
+  "build": "Extinguisher",
   "name": "Extinguisher",
   "real": "Amerex model 330, 10 lb carbon dioxide extinguisher, aluminum cylinder, 10B:C",
   "folder": "remakes/3-ward-fittings/extinguisher",
@@ -6143,6 +6437,7 @@
  },
  {
   "model": "3-ward-fittings/fire-cabinet",
+  "build": "FireCabinet",
   "name": "Fire cabinet",
   "real": "JL Industries Ambassador 1013F10 surface-mounted fire extinguisher cabinet, full glazed door, white powder coat",
   "folder": "remakes/3-ward-fittings/fire-cabinet",
@@ -6299,6 +6594,7 @@
  },
  {
   "model": "3-ward-fittings/hotplate",
+  "build": "Hotplate",
   "name": "Hotplate",
   "real": "Cadco DKR-S2 double portable range with two cast iron plates (same unit as Broil King PCR-2S), body in the black enamel of the Cadco KR-1",
   "folder": "remakes/3-ward-fittings/hotplate",
@@ -6431,6 +6727,7 @@
  },
  {
   "model": "3-ward-fittings/kidney-dish",
+  "build": "kidney-dish",
   "name": "kidney-dish",
   "real": "",
   "folder": "remakes/3-ward-fittings/kidney-dish",
@@ -6462,6 +6759,7 @@
  },
  {
   "model": "3-ward-fittings/lab-desk",
+  "build": "LabDesk",
   "name": "Lab desk",
   "real": "Kewaunee welded steel casework, inset drawers, built as a two-sided island with 25 mm grey resin top on a steel apron frame",
   "folder": "remakes/3-ward-fittings/lab-desk",
@@ -6605,6 +6903,7 @@
  },
  {
   "model": "3-ward-fittings/scrub-station",
+  "build": "ScrubStation",
   "name": "Scrub station",
   "real": "STERIS Flexmatic two-bay scrub sink body, with wall-mounted T&S B-0330 gooseneck faucets",
   "folder": "remakes/3-ward-fittings/scrub-station",
@@ -6841,6 +7140,7 @@
  },
  {
   "model": "3-ward-fittings/switch",
+  "build": "LightSwitch",
   "name": "Switch",
   "real": "Leviton 1221-2 commercial toggle switch, 20 A, with Leviton 86101 oversized one-gang plate 5.25 x 3.5 in",
   "folder": "remakes/3-ward-fittings/switch",
@@ -6905,6 +7205,7 @@
  },
  {
   "model": "3-ward-fittings/visitor-chair",
+  "build": "VisitorChair",
   "name": "Visitor chair",
   "real": "Royal-Chrome style cantilever side chair, Royal Metal Mfg. No. 1200 family, black channel-stitched upholstery, square tube of the Chromcraft type",
   "folder": "remakes/3-ward-fittings/visitor-chair",
@@ -7019,6 +7320,7 @@
  },
  {
   "model": "3-ward-fittings/wall-cabinet",
+  "build": "WallCabinet",
   "name": "Wall cabinet",
   "real": "Kewaunee Scientific welded steel wall cabinet, inset doors, five-knuckle hinges, three 47-3/4 in cases joined in one run",
   "folder": "remakes/3-ward-fittings/wall-cabinet",
@@ -7100,6 +7402,7 @@
  },
  {
   "model": "37-police-rooms-and-science-museum/orange-traffic-cone",
+  "build": "TrafficCone",
   "name": "Orange traffic cone with two white bands and square foot",
   "real": "one-piece PVC highway cone, wide body, with a wide upper and a narrower lower reflective collar",
   "folder": "remakes/37-police-rooms-and-science-museum/orange-traffic-cone",
@@ -7160,6 +7463,7 @@
  },
  {
   "model": "8-cell-block/prison-picnic-table",
+  "build": "PrisonPicnicTable",
   "name": "Walk-through picnic table with pipe frame and weathered planks",
   "real": "Walk-through picnic table with bent pipe frame, hot dip galvanized, plank top",
   "folder": "remakes/8-cell-block/prison-picnic-table",
@@ -7234,6 +7538,7 @@
  },
  {
   "model": "9-security-and-visitors/alarm-keypad",
+  "build": "AlarmKeypad",
   "name": "Sideways door keypad with two lamps",
   "real": "Small surface-mounted access keypad with twelve framed keys and two lamps",
   "folder": "remakes/9-security-and-visitors/alarm-keypad",
@@ -7289,6 +7594,7 @@
  },
  {
   "model": "9-security-and-visitors/drinking-fountain",
+  "build": "DrinkingFountain",
   "name": "Wall water cooler with push bars",
   "real": "Halsey Taylor HAC8 barrier-free wall water cooler, vinyl clad cabinet with front and side push bars",
   "folder": "remakes/9-security-and-visitors/drinking-fountain",
@@ -7404,6 +7710,7 @@
  },
  {
   "model": "9-security-and-visitors/emergency-switch",
+  "build": "EmergencySwitch",
   "name": "Wall panel with four meters",
   "real": "Weston round switchboard ammeters of the early 20th century in a General Electric style steel panel of about 1940",
   "folder": "remakes/9-security-and-visitors/emergency-switch",
@@ -7470,6 +7777,7 @@
  },
  {
   "model": "9-security-and-visitors/inmate-pay-phone",
+  "build": "InmatePayPhone",
   "name": "Wall pay phone in an aluminum shell",
   "real": "Western Electric 1C single slot pay phone of 1979 in an L31 aluminum shell with punched handset sides and Phone head sign",
   "folder": "remakes/9-security-and-visitors/inmate-pay-phone",
@@ -7590,6 +7898,10 @@
     "made_by": "block",
     "at": "shape.py:64"
    },
+   "side lock": {
+    "made_by": "part",
+    "at": "shape.py:65"
+   },
    "screw#": {
     "made_by": "part",
     "at": "shape.py:67"
@@ -7614,6 +7926,7 @@
  },
  {
   "model": "9-security-and-visitors/prison-bar-stool",
+  "build": "PrisonBarStool",
   "name": "Ladder back wooden chair",
   "real": "Country pine plank seat side chair with back slats, tapered square legs and a box of stretchers, about 1900 style",
   "folder": "remakes/9-security-and-visitors/prison-bar-stool",
@@ -7655,6 +7968,7 @@
  },
  {
   "model": "shared/Office/Leads/R1",
+  "build": "",
   "name": "shared/Office/Leads/R1",
   "real": "",
   "folder": "remakes/shared/Office/Leads/R1",
@@ -7667,6 +7981,7 @@
  },
  {
   "model": "shared/Office/System/R1",
+  "build": "",
   "name": "shared/Office/System/R1",
   "real": "",
   "folder": "remakes/shared/Office/System/R1",

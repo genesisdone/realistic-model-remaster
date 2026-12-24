@@ -5,12 +5,13 @@ python remaster.py new NAME [--original FILE] [--scale S] [--turn DEGREES]   sta
 python remaster.py find WORDS          real photos and scanned textures that suit
 python remaster.py photo FILE --source URL --object ".." --shows "a; b" --tags "x y" --view front   keep a reference photo
 python remaster.py texture ID          download one ambientCG or Poly Haven texture set
+python remaster.py have WORDS          fasteners, parts and finishes that were made already and can be reused
 python remaster.py plan NAME           is the plan complete?
 python remaster.py shape NAME [VIEWS]  build the plain grey shape of all four levels and take pictures (seconds)
 python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, export four levels, check, take pictures
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
 python remaster.py check NAME          every check on the finished files
-python remaster.py finish NAME [--keep]   the last step: every check once more, then the leftovers of the build are deleted (--keep only lists them)
+python remaster.py finish NAME [--keep]   the last step: every check once more, all its parts onto the list for reuse, then the leftovers of the build are deleted (--keep only lists them)
                                          and, if rules.json names a "hand_in" script, the finished model is handed in there with its build scripts and pictures
 python remaster.py compare NAME [--earlier FILE]   original beside new, same camera and light
 python remaster.py review NAME [build|status|verify]   part by part beside the real photos (guide/checks.md)
@@ -108,9 +109,11 @@ def check(f):
  return good
 def finish(f,keep):
  import finish_check
- ok=finish_check.finish(f,not keep,lambda d,n:[] if check(f) else ['a check'])
- if ok:say(python(ROOT/'library/parts_list.py','add-model',f)[1].strip()) # the next model can reuse its parts
+ ok=finish_check.finish(f,not keep,lambda d,n:[] if check(f) and on_list(f) else ['a check'])
  return ok and (keep or hand_in(f))
+def on_list(f):
+ "A model is only finished when all it is made of stands on the parts list, so that the next one can reuse it."
+ c,t=python(ROOT/'library/parts_list.py','enter',f);say('   '+t.strip());return not c
 def hand_in(f):
  "A shared project can take finished models by script: its path stands in rules.json as hand_in. It gets the prop folder and whatever that model needs, from model.json."
  h=json.loads((ROOT/'rules.json').read_text(encoding='utf8')).get('hand_in') if (ROOT/'rules.json').is_file() else None
