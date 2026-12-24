@@ -37,7 +37,7 @@ def judge(J,names,plan=False):
  for q in L:
   w=q.get('part','?')
   if len(str(q.get('drawing','')))<3:out.append(f'{w}: which drawing or page shows it?')
-  if plan:names=[k.replace('*','0') for z in L for k in z.get('pieces',[])]
+  if plan:names=[re.sub(r'\[(.)[^]]*\]',r'\1',k).replace('*','0') for z in L for k in z.get('pieces',[])]
   hit=[n for n in names if any(fnmatch.fnmatchcase(n,k) for k in q.get('pieces',[]))];use|=set(hit)
   lost=[k for k in q.get('pieces',[]) if not fnmatch.filter(names,k)]
   if lost:out.append(f"{w}: the model has no piece {', '.join(lost)}")

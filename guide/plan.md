@@ -8,7 +8,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 2. Find the exact product: make, model, year. Good sources are service manuals, parts lists, patents, catalogs, museum pages, Wikimedia Commons and sale listings.
    Then get its drawings before you shape anything: blueprint with dimensions, exploded parts drawing, assembly plan, parts list. Go down the parts list line by line: every part is built, or `drawings` says why nobody can see it.
    Work out every joint now, not while shaping: for each part write in `joins` how it meets its neighbours and what closes the corners, and in `seen_in` the photo or page that shows that joint. Parts that are one pressing on the real thing are one piece on the model. `build` refuses a new model without this.
-   Small parts get the same care as big ones. For every handle, switch, button, speaker, lock, latch, lamp or gauge find a close-up and write down at least three things it shows (`features`): the keyhole, the seam round the flap, the dished rocker, the arrows, the grille holes. `build` refuses a plan without them.
+   Small parts get the same care as big ones. For every handle, switch, button, speaker, lock, latch, lamp or gauge find a close-up and write down at least three things it shows (`features`): the keyhole, the seam round the flap, the dished rocker, the arrows, the grille holes. `build` refuses a plan without them. Anything a key, coin or card goes into gets its own line, with the opening of the real one: `slot` (`shape`, `mm`, `depth`). It is cut into the part, never drawn on.
 3. Find it from the front, back, side, top and underside, then each part close up. Search at least four different ways before writing that no photo exists.
 4. Look at each photo, then keep it:
 
