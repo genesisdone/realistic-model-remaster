@@ -161,14 +161,17 @@ def picture(F,q,m,out,line=None):
   a=cv.imdecode(np.fromfile(p,np.uint8),cv.IMREAD_COLOR);x0,y0,x1,y1=[int(v) for v in m['box']];a=a[max(0,y0):y1,max(0,x0):x1]
   if a.size:a=cv.resize(a,None,fx=2*w/a.shape[1],fy=2*w/a.shape[1],interpolation=cv.INTER_CUBIC);S=[a,im]
  out.parent.mkdir(parents=True,exist_ok=True);o=np.vstack([cv.copyMakeBorder(v,0,12,0,max(0,2*w-v.shape[1]),cv.BORDER_CONSTANT,value=(255,255,255))[:,:2*w] for v in S]);cv.imencode('.png',o)[1].tofile(str(out));return len(S)>1
-def slot(T,N,k,panel,front,mm):
- """Looks straight at one button: how wide the opening round it is, how deep one sees into it, and over how much of its edge it is open."""
+def slot(T,N,k,panel,front,mm,turned=0):
+ """Looks straight at one button, square to the face it stands in: how wide the opening round it is, how deep one sees into it, and over how much of its edge it is open."""
  from scipy import ndimage as nd
  F=Front(T,N,np.isin(N,[k]),front,res=240,pad=.0+.35);a=F.K==k;b=F.mask(panel)
  if a.sum()<30 or b.sum()<30:return None
  h=F.h;d=nd.distance_transform_edt(~a)*h;s=b&(d>mm+.8)&(d<mm+7)
  if s.sum()<20:return None
- y,x=np.nonzero(s);z=F.Z[s];hi=z>np.percentile(z,30)-1.5;C=np.c_[x,y,np.ones(len(x))];c=np.linalg.lstsq(C[hi],z[hi],rcond=None)[0];Y,X=np.mgrid[:a.shape[0],:a.shape[1]];deep=c[0]*X+c[1]*Y+c[2]-F.Z
+ y,x=np.nonzero(s);z=F.Z[s];hi=z>np.percentile(z,30)-1.5;C=np.c_[x,y,np.ones(len(x))];c=np.linalg.lstsq(C[hi],z[hi],rcond=None)[0]
+ if turned<3 and np.hypot(c[0],c[1])/h>.06: # the panel slopes: a view from the side hides one flank of the slot, so look again square to it
+  return slot(T,N,k,panel,F.B@np.array([-c[0]/h,-c[1]/h,1.]),mm,turned+1)
+ Y,X=np.mgrid[:a.shape[0],:a.shape[1]];deep=c[0]*X+c[1]*Y+c[2]-F.Z
  g=(~a)&(d<3*mm+1.5)&(deep>.5)&(F.Z>-1e8);rim=nd.binary_dilation(a)&~a;near=nd.distance_transform_edt(~g)*h<max(.35,1.6*h);open_=float(near[rim].mean());wide=float(g.sum()*h*h/max(rim.sum()*h*1.12*max(open_,.05),1e-6));return wide,float(np.percentile(deep[g],75)) if g.any() else 0.,open_
 def key(T,N,own):v=np.round(np.sort(T[np.isin(N,own)].reshape(-1,3),axis=0),1);return hashlib.sha1(v.tobytes()).hexdigest()[:10]
 def measure(J,T,N,folder=None,looked=None):
@@ -198,14 +201,18 @@ def measure(J,T,N,folder=None,looked=None):
    a,b=side(l['a']),side(l['b']);v=F.gap(a,b) if a.any() and b.any() else None
    if v is None or abs(v-l['mm'])>l.get('tol',max(.8,.4*l['mm'])):out.append(f"{w}: gap between {l['a']} and {l['b']} is {'missing' if v is None else f'{v:.1f} mm'}, the photo shows {l['mm']:g} mm")
   for l in m.get('size',[]):
-   a=side(l['on'])
+   V=F
+   if 'of' in l: # the part it is compared with may reach far beyond this one: look at both whole
+    big=[k for k in names if fits(k,l['of']) and (not m.get('side') or fits(k,m['side']))]
+    if set(big)-set(own):V=Front(T,N,np.isin(N,own+big),m['front'],res=420)
+   side_=lambda z:V.mask(z)&(V.mask(m['side']) if m.get('side') else True);a=side_(l['on'])
    if not a.any():out.append(f"{w}: {l['on']} cannot be seen from the side the photo looks at");continue
-   e=np.ptp(hull(F,a),axis=0)+F.h
+   e=np.ptp(hull(V,a),axis=0)+V.h
    if 'mm' in l:
     r=np.asarray(l['mm'],float);t=l.get('tol',.08)
     if (np.abs(e-r)>np.maximum(t*r,1.)).any():out.append(f"{w}: {l['on']} is {e[0]:.0f} x {e[1]:.0f} mm, the real one {r[0]:g} x {r[1]:g} mm")
    if 'of' in l:
-    b=side(l['of']);d=np.ptp(hull(F,b),axis=0)+F.h if b.any() else e*0+1e-9
+    b=side_(l['of']);d=np.ptp(hull(V,b),axis=0)+V.h if b.any() else e*0+1e-9
     for i,z in enumerate(('wide','high')):
      if z in l and abs(e[i]/d[i]-l[z])>l.get('tol',.12)*l[z]+.01:out.append(f"{w}: {l['on']} is {e[i]/d[i]:.2f} of the {'width' if i<1 else 'height'} of {', '.join(lst(l['of']))}, on the photo {l[z]:g}")
   for l in m['buttons'] if isinstance(m.get('buttons'),list) else ():
@@ -271,13 +278,15 @@ def test():
   return model(plate=hole(g) if kind=='cut' else box(-40,40,-30,30,-1,0),key1=box(-10,10,-5,5,-deep,3))
  B=lambda **k:dict(parts=[dict(part='window switch',pieces=['key*','plate'],match=dict(photo='https://x/y.jpg',front=[0,0,1],level=[dict(a='key*',b='plate',mm=3,seen='stands a little proud of the plate')],size=[{'on':'key1','of':['plate'],'wide':.25},{'on':'key1','of':['plate'],'high':.167}],**k))])
  sl=[dict(on='key*',mm=1.,deep=3.,**{'in':'plate'})];assert not plan(B(buttons=sl))[0],plan(B(buttons=sl))[0];assert not bad(B(buttons=sl),key_('cut')),bad(B(buttons=sl),key_('cut'))
+ tilt=[dict(sl[0],front=[.45,.3,1])];assert not bad(B(buttons=tilt),key_('cut')),bad(B(buttons=tilt),key_('cut'));assert bad(B(buttons=tilt),key_('closed'))
  for k,M_ in dict(closed=key_('closed'),wide=key_('cut',3.),shallow=key_('cut',1.,1.)).items():assert bad(B(buttons=sl),M_),'button '+k
  assert plan(B())[0] and plan(B(buttons='no'))[0],'a button without a word about its slot'
  U=dict(source='https://shop.com/part/123',shows='handle 123, front');o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,crop_of='car.jpg',box=[0,0,50,50],looked=['parts shop one','repair page two'])
  assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50]))
  L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,looked=[]),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
- print(f'buttons: 1 true slot passes, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
+ strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
+ print(f'buttons: 1 true slot passes, also seen from a slant, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');a=sys.argv[1:]
  if a==['--test']:test()
