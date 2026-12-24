@@ -11,6 +11,8 @@ In drawings.json, on every part that has pieces:
   "gap":     [{"a": "grip*", "b": "frame*", "mm": 1.6, "tol": 0.7}],
   "size":    [{"on": "keyhole*", "of": ["frame*", "grip*"], "wide": 0.08, "high": 0.33}],   share of the other's width and height, or "mm": [w, h] from a drawing
   "outline": [{"on": ["frame*", "grip*"], "px": [[x, y], ...]}]}   traced on the photo, any scale
+Every button, key and switch moves, so there is an open slot round it that goes down into the panel - never a painted line, a ridge or a button standing on a closed face:
+  "buttons": [{"on": "key*", "in": "plate*", "mm": 0.8, "deep": 2}]   slot width read off its photo, and how far down one sees at least; "front" if one looks straight at it from another side. "buttons": "none: why" for a sealed foil keypad.
 A small part (handle, switch, lock, lamp ...) needs an outline or two sizes, and a level for every pair of pieces that meet in view. Every other part needs one size or outline.
 "match": {"same_as": "other part"} for a mirrored twin, {"hidden": "why no photo can show it, and what it was read from"} for the rest.
 While building the tool finds by itself which pieces meet and fails when the plan says nothing about them. It writes proof/match/PART.png, photo and model side by side with the traced outline on both. Look at each one and write in match.json {"part": {"key": as printed, "same": [three or more things compared], "differs": [{"what", "why"}]}}: a new shape asks for a new look."""
@@ -24,9 +26,19 @@ kind=lambda k:re.sub(r'(_hex|_pt12)$','',re.sub(r'[LR]?\d*$','',k))
 lst=lambda v:v if isinstance(v,list) else [v]
 fits=lambda k,z:any(fnmatch.fnmatchcase(k,q) for q in lst(z))
 def small(q):return bool(SMALL.search(q.get('part','')) or KEYED.search(q.get('part','')) or q.get('features'))
+BUTTON=re.compile(r'\b(push.?button|button|switch|rocker|key ?pad|toggle|window control|call unit)',re.I)
+NOBUTTON=re.compile(r'(blank|plug|without|hole of)',re.I)
 SEARCH=re.compile(r'(google|bing|duckduckgo|yahoo|pinterest)\.[a-z.]+/|/images?/search|[?&](q|_nkw|query|k)=',re.I)
 def share(a,b):
  w=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]));s=lambda c:max(1e-9,(c[2]-c[0])*(c[3]-c[1]));return w/min(s(a),s(b)),max(s(a),s(b))/min(s(a),s(b))
+def whole(f,root):
+ "The whole picture as a box, so that a crop of one small part of it is told apart from the picture of the assembly."
+ for p in (Path(f),Path(root)/f) if f else ():
+  if p.is_file():
+   try:
+    from PIL import Image
+    with Image.open(p) as i:return [0,0,*i.size]
+   except Exception:return None
 def own_photos(J,root='.'):
  "Every part on its own picture; a crop of a wider one only after looking for it alone."
  out=[];used=[]
@@ -43,7 +55,7 @@ def own_photos(J,root='.'):
    if len([x for x in o.get('looked',[]) if len(str(x))>7])<2:out.append(f'{w}: only a crop of a wider photo: name two places where you looked for the part alone (looked)')
   f=o.get('file')
   if f and not Path(f).is_file() and not (Path(root)/f).is_file():out.append(f'{w}: its own photo {f} is not there')
-  me=(c or f or s+'|'+str(o.get('shows','')).strip().lower(),b if c else None)
+  me=(c or f or s+'|'+str(o.get('shows','')).strip().lower(),b if c else whole(f,root))
   for v,(k,d) in used:
    if k==me[0] and (d is None or me[1] is None or (lambda z:z[0]>.7 and z[1]<2.5)(share(d,me[1]))):out.append(f'{w}: shows the same picture as {v}; each part gets its own');break
   used.append((w,me))
@@ -74,6 +86,12 @@ def plan(J,root='.'):
   nz=sum(('wide' in l)+('high' in l)+2*('mm' in l) for l in m.get('size',[]))
   if small(q) and not (m.get('outline') or nz>1):out.append(f'{w}: trace its outline on the photo, or read two sizes off it')
   if not small(q) and not (m.get('outline') or nz or m.get('level')):out.append(f'{w}: read at least one size, level or outline off the photo or drawing')
+  bt=m.get('buttons');moves=BUTTON.search(w) and not NOBUTTON.search(w)
+  if moves and not bt:out.append(f'{w}: a button has an open slot round it: read its width off the photo (buttons: on, in, mm, deep)')
+  if isinstance(bt,str) and len(bt)<20:out.append(f'{w}: buttons: say why there is no slot')
+  if isinstance(bt,list):
+   for l in bt:
+    if not {'on','in','mm'}<=set(l) or not 0<float(l.get('mm',0))<=6:out.append(f'{w}: a button needs on, in and the width of its slot in mm')
   if small(q) and len(q['pieces'])>1 and not m.get('level'):out.append(f'{w}: say how its pieces stand to each other: level, proud or sunk, in mm (level)')
  return out,n
 class Front:
@@ -143,6 +161,15 @@ def picture(F,q,m,out,line=None):
   a=cv.imdecode(np.fromfile(p,np.uint8),cv.IMREAD_COLOR);x0,y0,x1,y1=[int(v) for v in m['box']];a=a[max(0,y0):y1,max(0,x0):x1]
   if a.size:a=cv.resize(a,None,fx=2*w/a.shape[1],fy=2*w/a.shape[1],interpolation=cv.INTER_CUBIC);S=[a,im]
  out.parent.mkdir(parents=True,exist_ok=True);o=np.vstack([cv.copyMakeBorder(v,0,12,0,max(0,2*w-v.shape[1]),cv.BORDER_CONSTANT,value=(255,255,255))[:,:2*w] for v in S]);cv.imencode('.png',o)[1].tofile(str(out));return len(S)>1
+def slot(T,N,k,panel,front,mm):
+ """Looks straight at one button: how wide the opening round it is, how deep one sees into it, and over how much of its edge it is open."""
+ from scipy import ndimage as nd
+ F=Front(T,N,np.isin(N,[k]),front,res=240,pad=.0+.35);a=F.K==k;b=F.mask(panel)
+ if a.sum()<30 or b.sum()<30:return None
+ h=F.h;d=nd.distance_transform_edt(~a)*h;s=b&(d>mm+.8)&(d<mm+7)
+ if s.sum()<20:return None
+ y,x=np.nonzero(s);z=F.Z[s];hi=z>np.percentile(z,30)-1.5;C=np.c_[x,y,np.ones(len(x))];c=np.linalg.lstsq(C[hi],z[hi],rcond=None)[0];Y,X=np.mgrid[:a.shape[0],:a.shape[1]];deep=c[0]*X+c[1]*Y+c[2]-F.Z
+ g=(~a)&(d<3*mm+1.5)&(deep>.5)&(F.Z>-1e8);rim=nd.binary_dilation(a)&~a;near=nd.distance_transform_edt(~g)*h<max(.35,1.6*h);open_=float(near[rim].mean());wide=float(g.sum()*h*h/max(rim.sum()*h*1.12*max(open_,.05),1e-6));return wide,float(np.percentile(deep[g],75)) if g.any() else 0.,open_
 def key(T,N,own):v=np.round(np.sort(T[np.isin(N,own)].reshape(-1,3),axis=0),1);return hashlib.sha1(v.tobytes()).hexdigest()[:10]
 def measure(J,T,N,folder=None,looked=None):
  out=[];n=0;said={};names=sorted(set(N)-{''});parts=[q for q in J.get('parts',[]) if q.get('pieces')]
@@ -181,6 +208,16 @@ def measure(J,T,N,folder=None,looked=None):
     b=side(l['of']);d=np.ptp(hull(F,b),axis=0)+F.h if b.any() else e*0+1e-9
     for i,z in enumerate(('wide','high')):
      if z in l and abs(e[i]/d[i]-l[z])>l.get('tol',.12)*l[z]+.01:out.append(f"{w}: {l['on']} is {e[i]/d[i]:.2f} of the {'width' if i<1 else 'height'} of {', '.join(lst(l['of']))}, on the photo {l[z]:g}")
+  for l in m['buttons'] if isinstance(m.get('buttons'),list) else ():
+   on=[k for k in own if fits(k,l['on'])]
+   if not on:out.append(f"{w}: button {l['on']} is not on the model")
+   for k in on:
+    r=slot(T,N,k,l['in'],l.get('front',m['front']),float(l['mm']))
+    if r is None:out.append(f"{w}: {k} is not seen in {l['in']} from the front");continue
+    a,b,c=r;d=l.get('deep',1.)
+    if c<.85:out.append(f"{w}: {k} has no open slot over {100*(1-c):.0f}% of its edge; a button never grows out of a closed panel")
+    elif b<d:out.append(f"{w}: the slot round {k} is only {b:.1f} mm deep, one sees at least {d:g} mm into it")
+    elif abs(a-l['mm'])>l.get('tol',max(.4,.5*l['mm'])):out.append(f"{w}: the slot round {k} is {a:.1f} mm wide, on the photo {l['mm']:g} mm")
   line=None
   for l in m.get('outline',[]):
    from scipy import ndimage as nd
@@ -229,16 +266,23 @@ def test():
  lean=[[x+.10*y,y+.08*x] for x,y in o];assert not bad(J(outline=[dict(on=['frame*','grip*'],px=lean)]),handle())
  for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
  assert measure(J(),*handle(),None,{})[0]==[]
+ def key_(kind,g=1.,deep=4.,panel=None):
+  hole=lambda g:np.concatenate([box(-40,-10-g,-30,30,-1,0),box(10+g,40,-30,30,-1,0),box(-10-g,10+g,-30,-5-g,-1,0),box(-10-g,10+g,5+g,30,-1,0),box(-40,40,-30,30,-deep-1,-deep)])
+  return model(plate=hole(g) if kind=='cut' else box(-40,40,-30,30,-1,0),key1=box(-10,10,-5,5,-deep,3))
+ B=lambda **k:dict(parts=[dict(part='window switch',pieces=['key*','plate'],match=dict(photo='https://x/y.jpg',front=[0,0,1],level=[dict(a='key*',b='plate',mm=3,seen='stands a little proud of the plate')],size=[{'on':'key1','of':['plate'],'wide':.25},{'on':'key1','of':['plate'],'high':.167}],**k))])
+ sl=[dict(on='key*',mm=1.,deep=3.,**{'in':'plate'})];assert not plan(B(buttons=sl))[0],plan(B(buttons=sl))[0];assert not bad(B(buttons=sl),key_('cut')),bad(B(buttons=sl),key_('cut'))
+ for k,M_ in dict(closed=key_('closed'),wide=key_('cut',3.),shallow=key_('cut',1.,1.)).items():assert bad(B(buttons=sl),M_),'button '+k
+ assert plan(B())[0] and plan(B(buttons='no'))[0],'a button without a word about its slot'
  U=dict(source='https://shop.com/part/123',shows='handle 123, front');o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,crop_of='car.jpg',box=[0,0,50,50],looked=['parts shop one','repair page two'])
  assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50]))
  L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,looked=[]),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
- print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
+ print(f'buttons: 1 true slot passes, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');a=sys.argv[1:]
  if a==['--test']:test()
  elif not a:print(__doc__)
  else:
   shape=a[a.index('--shape')+1] if '--shape' in a else None;bad=0
-  for q in [q for q in a if not q.startswith('--') and q!=shape]:b,n=run(q,'--plan' in a,shape);bad+=bool(b);print('\n'.join('MATCH '+x for x in b) or f'ok   {n} parts measure like their photos')
+  for q in [q for q in a if not q.startswith('--') and q!=shape]:b,n=run(q,'--plan' in a,shape);bad+=bool(b);print('\n'.join('MATCH '+x for x in b) or (f'ok   {n} parts have their own photo and are measured, ready to shape' if '--plan' in a else f'ok   {n} parts measure like their photos'))
   sys.exit(bad>0)
