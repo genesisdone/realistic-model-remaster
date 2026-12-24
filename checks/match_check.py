@@ -1,0 +1,244 @@
+"""python match_check.py --plan MODEL_FOLDER          before shaping: is every part measured off its photo?
+python match_check.py MODEL_FOLDER [--shape F.npz]    while shaping and at the end: does the model measure the same? (--shape: grey triangles, T in metres and N piece names)
+python match_check.py --test
+Every part has its OWN photo: one that shows this part alone (a parts shop, a teardown, a repair page, looked up by the part number from the parts drawing), never one picture of the whole thing for all of them.
+ "own_photo": {"source": "page it is on", "shows": "part number or name, which side", "file": "local copy, if there is one"}
+ Only when nobody shows it alone, a close crop of the built-in part: {"crop_of": "photo", "box": [x0, y0, x1, y1], "source": "page", "looked": ["two or more places searched for it alone"]}. No two parts may share a picture or a crop.
+A list of features says that a part is there, not that it is right: a grip that stands proud of its frame passes it although the photo shows the two level. So every part is measured off its close-up BEFORE it is shaped, and the finished shape is measured the same way and laid beside the photo.
+In drawings.json, on every part that has pieces:
+ "match": {"photo": "file or page address", "box": [x0, y0, x1, y1] of the part in it, "front": [x, y, z] the side the photo looks at, "side": "*L" to measure one of two mirrored copies,
+  "level":   [{"a": "grip*", "b": "frame*", "mm": 0, "tol": 0.7, "seen": "one smooth face, only a gap line between them"}],   a stands out from b by mm, minus = sunk
+  "gap":     [{"a": "grip*", "b": "frame*", "mm": 1.6, "tol": 0.7}],
+  "size":    [{"on": "keyhole*", "of": ["frame*", "grip*"], "wide": 0.08, "high": 0.33}],   share of the other's width and height, or "mm": [w, h] from a drawing
+  "outline": [{"on": ["frame*", "grip*"], "px": [[x, y], ...]}]}   traced on the photo, any scale
+A small part (handle, switch, lock, lamp ...) needs an outline or two sizes, and a level for every pair of pieces that meet in view. Every other part needs one size or outline.
+"match": {"same_as": "other part"} for a mirrored twin, {"hidden": "why no photo can show it, and what it was read from"} for the rest.
+While building the tool finds by itself which pieces meet and fails when the plan says nothing about them. It writes proof/match/PART.png, photo and model side by side with the traced outline on both. Look at each one and write in match.json {"part": {"key": as printed, "same": [three or more things compared], "differs": [{"what", "why"}]}}: a new shape asks for a new look."""
+import sys,json,re,fnmatch,hashlib
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from drawings_check import load,pieces
+from detail_check import SMALL,KEYED
+kind=lambda k:re.sub(r'(_hex|_pt12)$','',re.sub(r'[LR]?\d*$','',k))
+lst=lambda v:v if isinstance(v,list) else [v]
+fits=lambda k,z:any(fnmatch.fnmatchcase(k,q) for q in lst(z))
+def small(q):return bool(SMALL.search(q.get('part','')) or KEYED.search(q.get('part','')) or q.get('features'))
+SEARCH=re.compile(r'(google|bing|duckduckgo|yahoo|pinterest)\.[a-z.]+/|/images?/search|[?&](q|_nkw|query|k)=',re.I)
+def share(a,b):
+ w=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]));s=lambda c:max(1e-9,(c[2]-c[0])*(c[3]-c[1]));return w/min(s(a),s(b)),max(s(a),s(b))/min(s(a),s(b))
+def own_photos(J,root='.'):
+ "Every part on its own picture; a crop of a wider one only after looking for it alone."
+ out=[];used=[]
+ for q in J.get('parts',[]):
+  if not q.get('pieces'):continue
+  w=q['part'];o=q.get('own_photo')
+  if not o:out.append(f'{w}: no photo of this part by itself (own_photo: source and shows, looked up by its part number)');continue
+  s=str(o.get('source',''))
+  if not s.startswith('http') or SEARCH.search(s):out.append(f'{w}: own_photo needs the address of the page the photo is on, not of a search')
+  if len(str(o.get('shows','')))<6:out.append(f'{w}: say what its own photo shows (part number or name, which side)')
+  c=o.get('crop_of');b=o.get('box')
+  if c:
+   if not b or len(b)!=4 or b[2]<=b[0] or b[3]<=b[1]:out.append(f'{w}: a crop needs its box in the photo');continue
+   if len([x for x in o.get('looked',[]) if len(str(x))>7])<2:out.append(f'{w}: only a crop of a wider photo: name two places where you looked for the part alone (looked)')
+  f=o.get('file')
+  if f and not Path(f).is_file() and not (Path(root)/f).is_file():out.append(f'{w}: its own photo {f} is not there')
+  me=(c or f or s+'|'+str(o.get('shows','')).strip().lower(),b if c else None)
+  for v,(k,d) in used:
+   if k==me[0] and (d is None or me[1] is None or (lambda z:z[0]>.7 and z[1]<2.5)(share(d,me[1]))):out.append(f'{w}: shows the same picture as {v}; each part gets its own');break
+  used.append((w,me))
+ return out
+def plan(J,root='.'):
+ out=[];n=0;all_={q.get('part') for q in J.get('parts',[])}
+ for q in J.get('parts',[]):
+  if not q.get('pieces'):continue
+  n+=1;w=q['part'];m=q.get('match')
+  if not m:out.append(f'{w}: not measured off its photo yet (match: photo, box, front, level, gap, size, outline)');continue
+  if 'same_as' in m:
+   if m['same_as'] not in all_-{w}:out.append(f"{w}: same_as names no other part of the list")
+   continue
+  if 'hidden' in m:
+   if len(str(m['hidden']))<25 or small(q):out.append(f'{w}: '+('a small part one can see is measured off a photo, not hidden' if small(q) else 'say why no photo can show it, and what it was read from'))
+   continue
+  if not m.get('photo'):out.append(f'{w}: match names no photo')
+  if len(m.get('front',[]))!=3:out.append(f'{w}: which side does the photo look at? (front)')
+  if not str(m.get('photo','')).startswith('http') and m.get('photo') and len(m.get('box',[]))!=4:out.append(f'{w}: where is the part in the photo? (box)')
+  for l in m.get('level',[]):
+   if not {'a','b','mm'}<=set(l) or len(str(l.get('seen','')))<8:out.append(f'{w}: a level needs a, b, mm and what the photo shows (seen)')
+  for l in m.get('gap',[]):
+   if not {'a','b','mm'}<=set(l):out.append(f'{w}: a gap needs a, b and mm')
+  for l in m.get('size',[]):
+   if 'on' not in l or not ('mm' in l or 'of' in l and ({'wide','high'}&set(l))):out.append(f'{w}: a size needs on, and mm or of with wide or high')
+  for l in m.get('outline',[]):
+   if len(l.get('px',[]))<4 or 'on' not in l:out.append(f'{w}: an outline needs on and at least four points (px)')
+  nz=sum(('wide' in l)+('high' in l)+2*('mm' in l) for l in m.get('size',[]))
+  if small(q) and not (m.get('outline') or nz>1):out.append(f'{w}: trace its outline on the photo, or read two sizes off it')
+  if not small(q) and not (m.get('outline') or nz or m.get('level')):out.append(f'{w}: read at least one size, level or outline off the photo or drawing')
+  if small(q) and len(q['pieces'])>1 and not m.get('level'):out.append(f'{w}: say how its pieces stand to each other: level, proud or sunk, in mm (level)')
+ return out,n
+class Front:
+ "The model seen from one side without perspective: for every point the height of the nearest surface, its piece and its slope."
+ def __init__(s,T,N,own,front,res=260,pad=.12):
+  w=np.asarray(front,float);w/=np.linalg.norm(w);u=np.cross((0,0,1) if abs(w[2])<.9 else (0,1,0),w);u/=np.linalg.norm(u);s.B=np.stack([u,np.cross(w,u),w],1);Q=T@s.B;q=Q[own].reshape(-1,3);lo,hi=q.min(0),q.max(0);e=(hi-lo)[:2].max();h=s.h=max(e/res,.05);lo=lo[:2]-e*pad;hi_=hi[:2]+e*pad;s.lo=lo;W,H=(np.ceil((hi_-lo)/h).astype(int)+1)
+  Z=np.full((H,W),-1e9);I=np.full((H,W),-1);a,b=Q[...,:2].min(1),Q[...,:2].max(1);k=np.flatnonzero((b>=lo).all(1)&(a<=hi_).all(1)&(Q[...,2].min(1)<hi[2]+60))
+  for i in k:
+   t=Q[i];i0,j0=np.maximum(np.ceil((a[i]-lo)/h).astype(int),0);i1,j1=np.minimum(np.floor((b[i]-lo)/h).astype(int),(W-1,H-1))+1
+   if i0>=i1 or j0>=j1:continue
+   x=lo[0]+np.arange(i0,i1)*h;y=(lo[1]+np.arange(j0,j1)*h)[:,None];A_,B_,C_=t;d=(B_[1]-C_[1])*(A_[0]-C_[0])+(C_[0]-B_[0])*(A_[1]-C_[1])
+   if abs(d)<1e-9:continue
+   p=((B_[1]-C_[1])*(x-C_[0])+(C_[0]-B_[0])*(y-C_[1]))/d;r=((C_[1]-A_[1])*(x-C_[0])+(A_[0]-C_[0])*(y-C_[1]))/d;z=p*A_[2]+r*B_[2]+(1-p-r)*C_[2];S=Z[j0:j1,i0:i1];m=(p>=-1e-6)&(r>=-1e-6)&(p+r<=1+1e-6)&(z>S);S[m]=z[m];I[j0:j1,i0:i1][m]=i
+  s.Z,s.I=Z,I;s.K=np.where(I>=0,N[I],'');n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])@s.B;s.n=n/np.maximum(np.linalg.norm(n,axis=1),1e-12)[:,None]
+ def mask(s,z):
+  g=set(k for k in np.unique(s.K) if k and fits(k,z));return np.isin(s.K,list(g)) if g else np.zeros(s.K.shape,bool)
+ def level(s,a,b):
+  "How far a stands out from b where they meet: the faces a little way in from the seam, not its rounded edges."
+  from scipy import ndimage as nd
+  h=s.h;db,ib=nd.distance_transform_edt(~b,return_indices=True);da=nd.distance_transform_edt(~a);seam=max(3.,4*h)
+  near=a&(db*h<seam)
+  if near.sum()<4:return None
+  deep=lambda m:float(np.percentile(nd.distance_transform_edt(m)[m],95))*h
+  ra,rb=min(2.5,.5*deep(a)),min(2.5,.5*deep(b));ds=nd.distance_transform_edt(~near)*h;reach=2.5*seam;fa,fb=[m&(nd.distance_transform_edt(m)*h>=r)&(ds<reach) for m,r in((a,ra),(b,rb))]
+  if not fa.any() or not fb.any():fa,fb=a&(ds<reach),b&(ds<reach)
+  i=nd.distance_transform_edt(~fb,return_indices=True)[1];return float(np.median((s.Z-s.Z[tuple(i)])[fa]))
+ def gap(s,a,b):
+  from scipy import ndimage as nd
+  h=s.h;d=nd.distance_transform_edt(~b)*h;rim=a&~nd.binary_erosion(a);v=d[rim];v=v[v<max(8.,6*v.min())];return float(max(0,np.median(v)-h)) if len(v) else None
+ def meets(s,own):
+  "Pairs of pieces that border each other in view over a good part of the smaller one's edge."
+  from scipy import ndimage as nd
+  g={}
+  for k in np.unique(s.K[s.K!='']):g.setdefault(kind(k),[]).append(k)
+  M={q:np.isin(s.K,v) for q,v in g.items()};R={q:m&~nd.binary_erosion(m) for q,m in M.items()};out=[];mine={kind(k) for k in own}
+  for a in sorted(mine&set(M)):
+   d=nd.distance_transform_edt(~M[a])*s.h
+   for b in M:
+    if b==a or b in mine and b<a or M[a].sum()<12 or M[b].sum()<12:continue
+    t=(R[b]&(d<max(2.6,2.5*s.h))).sum();l=min(R[a].sum(),R[b].sum())
+    if t>max(6,.22*l):out.append((a,b))
+  return out,M
+def hull(s,m):
+ y,x=np.nonzero(m);return s.lo+np.stack([x,y],1)*s.h
+def overlay(px,m):
+ "Lays a traced outline over a silhouette: only moved, turned, scaled, a little leaned or squeezed. Returns the share both have in common, how much it was squeezed, and the outline in the picture."
+ import cv2 as cv
+ from scipy.optimize import minimize
+ P=np.asarray(px,float)*[1,-1];P=P-P.mean(0);H,W=m.shape
+ def raster(Q):o=np.zeros((H,W),np.uint8);cv.fillPoly(o,[np.round(Q*16).astype(np.int32)],1,shift=4);return o>0
+ A=raster((P-P.min(0))/np.ptp(P,axis=0).max()*min(H,W)*.8+min(H,W)*.05);ya,xa=np.nonzero(m);c=np.array([xa.mean(),ya.mean()]);sc=np.sqrt(m.sum()/max(cv.contourArea(P.astype('f')),1e-9));best=(0,1,None)
+ def place(v,f):a,k,l,t=v[2],np.exp(v[3]),v[4],np.exp(v[5]);M=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])@np.array([[k*t,l],[0,k/t]]);return (P*[f,1]*sc)@M.T+c+v[:2]*10
+ def cost(v,f):r=raster(place(v,f));u=(r|m).sum();return 1-(r&m).sum()/max(u,1)+.25*max(0,abs(v[5])-.05)+.12*max(0,abs(v[4])-.12)
+ for f in(1,-1):
+  for a0 in(0,.18,-.18):
+   r=minimize(cost,np.array([0,0,a0,0,0,0.]),args=(f,),method='Nelder-Mead',options=dict(maxiter=500,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([[0,0,a0,0,0,0]]+[[(q==i)*e+(i==2)*a0 for i,e in enumerate((.6,.6,.12,.1,.12,.08))] for q in range(6)])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
+   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q)
+ return best
+def picture(F,q,m,out,line=None):
+ import cv2 as cv
+ w=520;n=F.n[F.I];L=np.clip(.35+.65*(n@np.array([-.45,.55,.7])),0,1);g=np.where(F.I>=0,L*225+15,60).astype(np.uint8);k=np.zeros(F.K.shape,np.int32)
+ for i,z in enumerate(np.unique(F.K)):k[F.K==z]=i
+ e=(np.abs(np.diff(k,axis=0,prepend=k[:1]))+np.abs(np.diff(k,axis=1,prepend=k[:,:1])))>0;g[e]=g[e]//2;im=cv.cvtColor(g,cv.COLOR_GRAY2BGR);f=w/im.shape[1]*2;im=cv.resize(im,None,fx=f,fy=f,interpolation=cv.INTER_LINEAR)
+ if line is not None:cv.polylines(im,[np.round(line*f).astype(np.int32)],True,(40,60,235),1,cv.LINE_AA)
+ im=im[::-1].copy();S=[im];p=str(m.get('photo',''))
+ if p and not p.startswith('http') and Path(p).is_file():
+  a=cv.imdecode(np.fromfile(p,np.uint8),cv.IMREAD_COLOR);x0,y0,x1,y1=[int(v) for v in m['box']];a=a[max(0,y0):y1,max(0,x0):x1]
+  if a.size:a=cv.resize(a,None,fx=2*w/a.shape[1],fy=2*w/a.shape[1],interpolation=cv.INTER_CUBIC);S=[a,im]
+ out.parent.mkdir(parents=True,exist_ok=True);o=np.vstack([cv.copyMakeBorder(v,0,12,0,max(0,2*w-v.shape[1]),cv.BORDER_CONSTANT,value=(255,255,255))[:,:2*w] for v in S]);cv.imencode('.png',o)[1].tofile(str(out));return len(S)>1
+def key(T,N,own):v=np.round(np.sort(T[np.isin(N,own)].reshape(-1,3),axis=0),1);return hashlib.sha1(v.tobytes()).hexdigest()[:10]
+def measure(J,T,N,folder=None,looked=None):
+ out=[];n=0;said={};names=sorted(set(N)-{''});parts=[q for q in J.get('parts',[]) if q.get('pieces')]
+ for q in parts:
+  for l in (q.get('match') or {}).get('level',[]):said.setdefault(q['part'],[]).append((l['a'],l['b']))
+ every=[p for v in said.values() for p in v];tiny=[z for q in parts if small(q) for z in q['pieces']];ask=set()
+ link={}
+ def group(k):
+  while link.get(k,k)!=k:k=link[k]
+  return k
+ for x,y in every: # pieces whose standing to each other is told, straight or through a third one
+  g=sorted({group(kind(k)) for k in names if fits(k,x) or fits(k,y)})
+  for k in g[1:]:link[k]=g[0]
+ for q in parts:
+  m=q.get('match') or {}
+  if not m or 'same_as' in m or 'hidden' in m or len(m.get('front',[]))!=3:continue
+  w=q['part'];own=[k for k in names if fits(k,q['pieces']) and (not m.get('side') or fits(k,m['side']))];hang=[z for k in('level','gap') for l in m.get(k,[]) for z in(*lst(l['a']),*lst(l['b']))]+[z for l in m.get('outline',[]) for z in lst(l['on'])]
+  if not own:out.append(f'{w}: none of its pieces is on the model');continue
+  n+=1;F=Front(T,N,np.isin(N,own),m['front']);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
+  for l in m.get('level',[]):
+   a,b=side(l['a']),side(l['b']);v=F.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
+   if v is None:out.append(f"{w}: {l['a']} and {l['b']} do not meet in view, the photo shows them side by side")
+   elif abs(v-l['mm'])>t:
+    say=lambda x:'level' if abs(x)<.25 else f"{abs(x):.1f} mm {'proud' if x>0 else 'sunk'}";out.append(f"{w}: {l['a']} is {say(v)} against {l['b']}, the photo shows {say(l['mm'])} ({l.get('seen','')})")
+  for l in m.get('gap',[]):
+   a,b=side(l['a']),side(l['b']);v=F.gap(a,b) if a.any() and b.any() else None
+   if v is None or abs(v-l['mm'])>l.get('tol',max(.8,.4*l['mm'])):out.append(f"{w}: gap between {l['a']} and {l['b']} is {'missing' if v is None else f'{v:.1f} mm'}, the photo shows {l['mm']:g} mm")
+  for l in m.get('size',[]):
+   a=side(l['on'])
+   if not a.any():out.append(f"{w}: {l['on']} cannot be seen from the side the photo looks at");continue
+   e=np.ptp(hull(F,a),axis=0)+F.h
+   if 'mm' in l:
+    r=np.asarray(l['mm'],float);t=l.get('tol',.08)
+    if (np.abs(e-r)>np.maximum(t*r,1.)).any():out.append(f"{w}: {l['on']} is {e[0]:.0f} x {e[1]:.0f} mm, the real one {r[0]:g} x {r[1]:g} mm")
+   if 'of' in l:
+    b=side(l['of']);d=np.ptp(hull(F,b),axis=0)+F.h if b.any() else e*0+1e-9
+    for i,z in enumerate(('wide','high')):
+     if z in l and abs(e[i]/d[i]-l[z])>l.get('tol',.12)*l[z]+.01:out.append(f"{w}: {l['on']} is {e[i]/d[i]:.2f} of the {'width' if i<1 else 'height'} of {', '.join(lst(l['of']))}, on the photo {l[z]:g}")
+  line=None
+  for l in m.get('outline',[]):
+   from scipy import ndimage as nd
+   a=nd.binary_fill_holes(nd.binary_closing(np.pad(side(l['on']),8),iterations=max(1,int(1.6/F.h/2))))[8:-8,8:-8]
+   if not a.any():out.append(f"{w}: nothing of {', '.join(lst(l['on']))} to be seen");continue
+   j,sq,Q=overlay(l['px'],a);line=Q if line is None else line
+   if j<l.get('same',.93):out.append(f"{w}: only {100*j:.0f}% of its outline is that of the photo")
+   elif sq>l.get('squeeze',1.15):out.append(f"{w}: its outline fits the photo only when pulled {100*(sq-1):.0f}% longer one way")
+  if small(q):
+   for a,b in F.meets(own)[0]:
+    if group(a)!=group(b) and tuple(sorted((a,b))) not in ask:
+     ask.add(tuple(sorted((a,b))));v=F.level(*[np.isin(F.K,[k for k in names if kind(k)==c]) for c in(a,b)])
+     if v is not None and abs(v)<25:out.append(f"{w}: {a} and {b} meet in view, but nobody read off the photo how they stand to each other (the model has {v:+.1f} mm)")
+  if folder is not None:
+   f=re.sub(r'\W+','_',w);both=picture(F,q,m,Path(folder)/f'proof/match/{f}.png',line)
+   if looked is not None:
+    h=key(T,N,own);g=looked.get(w) or {}
+    if g.get('key')!=h:out.append(f'{w}: look at proof/match/{f}.png beside the photo and write down what you compared (match.json, key {h})')
+    elif len([x for x in g.get('same',[]) if len(str(x))>7])<3 or any(len(str(x.get('why','')))<15 for x in g.get('differs',[])):out.append(f'{w}: match.json needs three things compared, and a reason for every difference left')
+ return out,n
+def run(d,planning=False,shape=None):
+ d=Path(d).resolve();J=load(d)
+ if not J:return ['no drawings.json: measure the parts off their photos first'],0
+ out,n=plan(J,d)
+ out=own_photos(J,d)+out
+ if planning:return out,n
+ if shape:z=np.load(shape,allow_pickle=True);G=(z['T'].astype(float)*1000,np.array([kindname(k) for k in z['N'].astype(str)],dtype=object))
+ else:
+  from assembly_check import named
+  G=named(d)
+ if not G:return out+['no finished model to measure: export it, or give --shape'],n
+ f=d/'match.json';L=json.loads(f.read_text(encoding='utf8')) if f.is_file() else {};o,k=measure(J,G[0],G[1],d,None if shape else L);return out+o,k
+kindname=lambda k:k.split('/')[0]
+def test():
+ def box(x0,x1,y0,y1,z0,z1):
+  v=np.array([[x,y,z] for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)],float);return v[np.array([(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)])]
+ def model(**P):return np.concatenate(list(P.values())),np.concatenate([np.full(len(v),k,dtype=object) for k,v in P.items()])
+ def handle(up=0.,gap=1.5,long=100.,extra=None):
+  P=dict(frameL=np.concatenate([box(0,long,30,45,0,12),box(0,30,0,30,0,12),box(long-10,long,0,30,0,12)]),gripL=box(30+gap,long-10-gap,0,30-gap,2,12+up),skin=box(-60,long+60,-60,100,-3,0));P.update(extra or {});return model(**P)
+ o=[[0,0],[500,0],[500,225],[0,225]];m=dict(photo='https://x/y.jpg',front=[0,0,1],level=[dict(a='grip*',b='frame*',mm=0,seen='one smooth face'),dict(a='frame*',b='skin',mm=12,tol=1.5,seen='stands out a finger')],gap=[dict(a='grip*',b='frame*',mm=1.5)],size=[{'on':'grip*','of':['frame*','grip*'],'wide':.57}],outline=[dict(on=['frame*','grip*'],px=o)])
+ J=lambda **k:dict(parts=[dict(part='door handle',pieces=['frame*','grip*'],features=[1],match={**m,**k})]);bad=lambda J_,M:measure(J_,*M)[0]
+ assert not plan(J())[0] and not bad(J(),handle()),bad(J(),handle())
+ W=dict(proud=(J(),handle(up=5.)),sunk=(J(),handle(up=-4.)),wide_gap=(J(),handle(gap=5.)),longer=(J(),handle(long=140.)),forgotten=(J(level=m['level'][:1]),handle()),unasked=(J(),handle(extra=dict(keyringL=box(5,20,10,25,12,15)))))
+ W['unasked'][0]['parts'][0]['pieces'].append('keyring*')
+ for k,v in W.items():assert bad(*v),k
+ lean=[[x+.10*y,y+.08*x] for x,y in o];assert not bad(J(outline=[dict(on=['frame*','grip*'],px=lean)]),handle())
+ for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
+ assert measure(J(),*handle(),None,{})[0]==[]
+ U=dict(source='https://shop.com/part/123',shows='handle 123, front');o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,crop_of='car.jpg',box=[0,0,50,50],looked=['parts shop one','repair page two'])
+ assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50]))
+ L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,looked=[]),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
+ for k,v in L.items():assert o(*v),k
+ print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
+if __name__=='__main__':
+ sys.stdout.reconfigure(encoding='utf8');a=sys.argv[1:]
+ if a==['--test']:test()
+ elif not a:print(__doc__)
+ else:
+  shape=a[a.index('--shape')+1] if '--shape' in a else None;bad=0
+  for q in [q for q in a if not q.startswith('--') and q!=shape]:b,n=run(q,'--plan' in a,shape);bad+=bool(b);print('\n'.join('MATCH '+x for x in b) or f'ok   {n} parts measure like their photos')
+  sys.exit(bad>0)
