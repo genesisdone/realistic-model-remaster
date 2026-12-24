@@ -30,7 +30,7 @@ def heads_of(d):
   a=np.array(q['z'],float);a/=np.linalg.norm(a);p=np.array(q['o'],float);x=np.array(q['x'],float);y=np.cross(a,x);t=(mid-p)@a;off=np.linalg.norm(mid-p-t[:,None]*a,axis=1);best=None
   for k in np.where((off<.35*q['r'])&(np.abs(t)<4*q['r']+20))[0]: # the last point of a ring stands twice, which pulls its middle a little to one side
    w=v[o[cut[k]:cut[k+1]]]-p;h=np.unique(np.round(np.stack([w@x,w@y],1),2),axis=0);r=np.linalg.norm(h,axis=1);R=r.max()
-   if len(h) in(6,12,24) and .5*q['r']<R<2*q['r'] and np.ptp(w@a)>.8:
+   if len(h) in(6,12,24) and .5*q['r']<R<2*q['r'] and np.ptp(w@a)>.8 and (w@a).max()>.6: # a head that ends where this one begins belongs to the nut below it
     u=h[r>.985*R];corners=len(u);g_=np.sort(np.degrees(np.arctan2(u[:,1],u[:,0])));step=np.diff(np.concatenate([g_,g_[:1]+360]))
     if corners in(6,12) and np.ptp(step)<4 and not(corners==12 and len(h)==12):best=max(best or (0,0),(corners,round(float(2*R*np.cos(np.pi/6)),2)),key=lambda q:q[1])
   if best:out[q['name']]=best
