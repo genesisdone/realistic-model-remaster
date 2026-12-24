@@ -3,6 +3,8 @@ python far_check.py game/NAME_LOD0.glb [fit.json]
 Catches: a part poking through the band round it, paint of one part on another, a belt or cable that sank out of sight, dark gaps, a part that is gone, a hose or post that
 no longer runs in the middle of where it should.
 Clear glass and plastic is looked through. A side nobody can ever see, such as a back that is fixed to a wall, goes in fit.json as "away": [{"side": "back", "why": "..."}].
+Stickers, dials and printed words ("prints" in fit.json) must keep their shape: at no level may any spot of them slide or bend. A label wrapped round a curved wall lists
+its true size as "whole": [width, height] beside the narrow "size" that the other check uses.
 A real exception goes in fit.json as "far": [{"at": [x,y,z] metres, "within": metres, "why": "..."}]."""
 import json,struct,sys
 from pathlib import Path
@@ -59,12 +61,59 @@ def seen(S):
  for q in S.get('away',[]):
   assert q.get('side') in AWAY and len(q.get('why',''))>9,'"away" needs a side (right, left, back, front, top, bottom) and a reason';u.append(AWAY[q['side']])
  return [(d,s) for d,s in zip(VIEWS,SIDE) if not any(np.dot(d,a)>.05 for a in u)]
+BEND={1:.03,2:.045,3:.07}      # how far a spot of a print may slide, as a share of its shorter side
+SLIDE={1:(.0008,0),2:(.0012,.0006),3:(.0018,.0015)} # and what nobody can see at the distance of that level: metres, or this share of the model's size
+LARGE=25                      # a print bigger than 1/25 of the model must still be there at the farthest level
+def cast(G,O,d,reach):
+ "Every triangle each ray meets within reach: (ray, distance, triangle, texture place, 3D place)."
+ T=G['T'];lo=np.minimum(O,O+d*reach).min(0)-1e-6;hi=np.maximum(O,O+d*reach).max(0)+1e-6;F=np.flatnonzero((T.min(1)<=hi).all(1)&(T.max(1)>=lo).all(1));a=T[F,0];e,f=T[F,1]-a,T[F,2]-a;h=np.cross(d,f);q=(e*h).sum(1);ok=np.abs(q)>1e-14;F,a,e,f,h,q=(v[ok] for v in(F,a,e,f,h,q));U=G['uv'];out=[]
+ for i,o in enumerate(O):
+  s=o-a;u=(s*h).sum(1)/q;k=np.cross(s,e);v=(k@d)/q;t=(f*k).sum(1)/q
+  for j in np.flatnonzero((u>=-1e-6)&(v>=-1e-6)&(u+v<=1+1e-6)&(t>0)&(t<reach)):out.append((i,t[j],F[j],U[F[j]].T@np.array((1-u[j]-v[j],u[j],v[j])),o+d*t[j]))
+ return out
+def bent(G,L,p,l,n=(11,7)):
+ "How far, in metres, the spots of one print have moved over its surface at a far level, and the share of them that is no longer there."
+ un=lambda v:np.asarray(v,float)/np.linalg.norm(v);c=np.array(p['at'],float);z=un(p['normal']);y=un(p['up']);x=np.cross(y,z);W,H=p.get('whole',p['size']);up=min(.03,max(W,H)*.6+.004)
+ if H>W:n=n[::-1]
+ P_=c+z*up;O=np.array([P_+x*W*i+y*H*j for i in np.linspace(-.47,.47,n[0]) for j in np.linspace(-.47,.47,n[1])]);A={}
+ def front(M,i,t,k,want): # the face that is seen where the print should be, not what lies a hair behind it
+  T=M['T'][k];return np.cross(T[1]-T[0],T[2]-T[0])@z>0 and (abs(t-want)>.002,t if abs(t-want)<=.002 else abs(t-want))
+ for i,t,f,uv,X in cast(G,O,-z,2*up):
+  q=front(G,i,t,f,up)
+  if q and (i not in A or q<A[i][4]):A[i]=(t,f,uv,X,q)
+ if not A:return 0.,0.
+ r=max(W,H)*.75+.01;near=np.flatnonzero((np.linalg.norm(G['T']-c,axis=2).min(1)<r)|((G['T'].min(1)<c+r).all(1)&(G['T'].max(1)>c-r).all(1)));U=G['uv'][near];M=G['mat'][near];a=U[:,0];e,f=U[:,1]-a,U[:,2]-a;D=e[:,0]*f[:,1]-e[:,1]*f[:,0];D=np.where(np.abs(D)<1e-16,np.inf,D);S={}
+ B={}
+ for i,t,k,uv,_ in cast(L,O,-z,2*up):
+  if i in A and abs(t-A[i][0])<.012:
+   q=front(L,i,t,k,A[i][0])
+   if q and (i not in B or q<B[i][3]):B[i]=(t,k,uv,q)
+ for i,(t,k,uv,_) in B.items(): # which spot of the closest level wears the paint seen here
+  s=uv-a;u=(s[:,0]*f[:,1]-s[:,1]*f[:,0])/D;v=(e[:,0]*s[:,1]-e[:,1]*s[:,0])/D;ok=np.flatnonzero((u>=-.02)&(v>=-.02)&(u+v<=1.02)&(M==L['mat'][k]))
+  for j in ok:
+   T=G['T'][near[j]];Y=T[0]*(1-u[j]-v[j])+T[1]*u[j]+T[2]*v[j];X=Y-A[i][3];w=np.hypot(X@x,X@y)
+   if i not in S or (round(w,5),-(Y@z))<(round(S[i][0],5),-(S[i][1]@z)):S[i]=(w,Y)
+ K=list(S);top={} # paint that lies under the print on the closest level: the label itself is gone here and only what it stuck on is left
+ if K:
+  Y=np.array([S[i][1] for i in K]);Q=Y+(up-(Y-c)@z)[:,None]*z
+  for i,t,*_ in cast(G,Q,-z,2*up):
+   if t>up-(Y[i]-c)@z-.003:top[i]=min(top.get(i,9.),t)
+  S={k:S[k][0] for i,k in enumerate(K) if top.get(i,9.)>up-(Y[i]-c)@z-6e-5}
+ return (float(np.percentile(list(S.values()),95)) if S else 0.),1-len(S)/len(A)
+def bends(G,L,S,l):
+ out=[];size=np.ptp(G['T'].reshape(-1,3),axis=0).max()
+ for p in S.get('prints',[]):
+  W,H=p.get('whole',p['size']);w,gone=bent(G,L,p,l)
+  if excused(p['at'],S.get('far',[])):continue
+  if gone<.6 and w>max(SLIDE[l][0],SLIDE[l][1]*size,BEND[l]*min(W,H)):out.append(f"LOD{l} print {p['name']} is bent or shifted: its spots lie up to {w*1000:.1f} mm from where LOD0 has them. Give the surface straight columns and rows along the edges of the print, the same at every level")
+  if gone>.25 and (l<3 or np.sqrt(W*H)>=size/LARGE):out.append(f"LOD{l} print {p['name']}: {100*gone:.0f}% of it is not there")
+ return out
 def faults(glb,spec=None,levels=(1,2,3)):
  glb=Path(glb);S=json.loads(Path(spec).read_text(encoding='utf8')) if spec and Path(spec).is_file() else {};G=solid(glb,load(glb));far={}
  for l in levels:
   f=glb.with_name(glb.name.replace('LOD0',f'LOD{l}'))
   if f.is_file():far[l]=(lambda f=f:(lambda L:(L,paint(f,L)))(solid(f,load(f))))
- return compare(G,paint(glb,G),far,S)
+ return compare(G,paint(glb,G),far,S)+[b for l in far for b in bends(G,far[l]()[0],S,l)]
 def compare(G,tex,far,S={}):
  P=G['T'].reshape(-1,3);size=np.ptp(P,axis=0).max();step=size/FINE;out=[];near=[]
  blur=lambda c,on:cv.GaussianBlur(c*on[...,None],(0,0),1.)/np.maximum(cv.GaussianBlur(on.astype(np.float32),(0,0),1.),1e-3)[...,None]
@@ -115,6 +164,21 @@ def test():
  pad=slab((-.25,-.9,0),(.25,.9,.08),0);belt=lambda z:slab((-.24,-.025,z),(.24,.025,z+.002),1)
  for l in range(4):assert not sunk(model(pad,belt(.08))['T'],l) and sunk(model(pad,belt(.06))['T'],l),f'a belt under the mattress, level {l}'
  bar=lambda x:slab((x,-.02,.2),(x+.3,.02,.24),1);f=lambda x:floating(model(bottle,bar(x))['T'],span=.0024);assert not f(.08) and f(.09),'a handle that nothing holds'
+ def grip_(rows,cols,edge): # a handle that gets narrower in the middle, with a sticker down its back
+  Y=np.linspace(0,.2,21);w=.018+.012*np.abs(np.linspace(-1,1,21))**2;X=np.array([[(-w_ if not k else w_ if k==6 else (edge if edge else w_*2/3)*(k-3)/2) for k in range(7)] for w_ in w]);P_=np.stack([X,np.repeat(Y[:,None],7,1),.03-X**2*9],-1);u_=np.stack([(X+.04)/.08,np.repeat(Y[:,None],7,1)/.2],-1);r_,c_=list(rows),list(cols);T_=[];V_=[]
+  for a_,b_ in zip(r_,r_[1:]):
+   for p_,q_ in zip(c_,c_[1:]):
+    for t_ in(((a_,p_),(a_,q_),(b_,q_)),((a_,p_),(b_,q_),(b_,p_))):T_.append([P_[i] for i in t_]);V_.append([u_[i] if edge else ((u_[i][0]*.08-.04)*.03/w[i[0]]/.08+.5,u_[i][1]) for i in t_])
+  return dict(T=np.array(T_),uv=np.array(V_),mat=np.zeros(len(T_),int),names=['a'])
+ st=dict(prints=[dict(name='sticker',at=[0,.1,.03],normal=[0,0,1],up=[0,1,0],size=[.024,.16],why='test')]);full=(range(21),range(7));few=((0,10,20),(0,1,5,6))
+ assert not bends(grip_(*full,.012),grip_(*few,.012),st,3),'a sticker between two straight edges keeps its shape'
+ assert any('bent' in q for q in bends(grip_(*full,0),grip_((0,5,20),(0,3,6),0),st,3)),'a sticker over columns that run in and out with the handle gets mangled'
+ back=slab((-.1,-.1,0),(.1,.1,.02),0);tag=slab((-.04,-.02,.02),(.04,.02,.0203),1)
+ def two(*A):
+  g=model(*A);n=0
+  for a,m in A:g['uv'][n:n+len(a)]=(a[...,:2]+.1)/.2;n+=len(a)
+  return g
+ st=dict(prints=[dict(name='plate',at=[0,0,.0203],normal=[0,0,1],up=[0,1,0],size=[.07,.036],why='test')]);assert not bends(two(back,tag),two(back,tag),st,3) and any('not there' in q for q in bends(two(back,tag),two(back),st,3)),'a big label that is gone far away'
  z=good['T'].copy();assert not crumbs(z)[1];z[4,2]=z[4,1];assert crumbs(z)[1]==1,'a triangle without any size'
  print('self test ok')
 if __name__=='__main__':

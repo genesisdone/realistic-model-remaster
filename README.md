@@ -105,6 +105,8 @@ A new prop should end with every check passing.
 
 ## Changes
 
+**23 December 2026, night.** `far` now fails a model whose labels bend, slide or disappear at a distance, and the kit keeps flat pieces from sliding when their outline gets fewer corners. In `fit.json`, a label wrapped round a curved part can name its true size as `whole`. `pieces` fails parts that get too thin to see far away, and the curve check no longer flags real nuts and folds.
+
 **23 December 2026, evening.** Seams between texture pieces of one material are blended by the painter, and the new check `joins` fails a model where the pattern still breaks off. Far levels are also compared by tint. `finish` hands a model in with its build scripts, if `rules.json` names a `hand_in` script.
 
 **23 December 2026.** Far levels keep the outline, corners and paint of the near one: the kit no longer blunts turned ends or moves paint when a level uses fewer rows, thins turned parts and bolts better, and warns with `WRONG SIZE` and `WRONG PAINT`. New: Allen screws, a `plain` finish for lit and clear surfaces, and [rules for far levels, curves, print and light](guide/shape.md#far-levels). The build now stops when the kit or a shape changed after baking, because every mark would land in the wrong place. The gurney, extinguisher and centrifuge examples are rebuilt.

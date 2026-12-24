@@ -30,6 +30,8 @@ def curves(path,limit=LIMIT):
   if x!=y:J.setdefault((min(x,y),max(x,y)),[]).append((p,q))
  area=np.bincount(R,A,len(F));near={};L={}
  mid=np.stack([np.bincount(R,A*P[F].mean(1)[:,k],len(F)) for k in range(3)],1)/np.maximum(area,1e-30)[:,None]
+ own=np.argsort(R,kind='stable');first=np.searchsorted(R[own],np.arange(len(F)));count=np.bincount(R,minlength=len(F))
+ def span(q,d):return float(np.ptp(P[F[own[first[q]:first[q]+count[q]]].ravel()]@d))
  for (x,y),E in J.items():
   t=np.degrees(np.arccos(np.clip(N[x]@N[y],-1,1)))
   if not .8<=t<=62:continue
@@ -38,7 +40,9 @@ def curves(path,limit=LIMIT):
   ax=np.cross(N[x],N[y]);ax/=np.linalg.norm(ax)
   if abs(ax@d)<.97:continue
   k=np.sign((mid[y]-c)@N[x])
-  for u,v in((x,y),(y,x)):near.setdefault(u,[]).append((v,t,d,area[u]/l,area[v]/l,k,c,l))
+  # a strip is as wide as its area over its own length: the shared edge can be only a piece of that length
+  wide=lambda q:area[q]/max(l,span(q,d))
+  for u,v in((x,y),(y,x)):near.setdefault(u,[]).append((v,t,d,wide(u),wide(v),k,c,l))
  for x in near:
   for y,t,d,w,wy,k,c,l in near[x]: # a small bend radius between two flats is crossed strip by strip
    back=x;n=0
@@ -53,9 +57,9 @@ def curves(path,limit=LIMIT):
   if s in seen:continue
   grp=[];stack=[s];seen.add(s);d0=L[s][0][2];k0=L[s][0][4]
   while stack:
-   x=stack.pop()
-   for y,t,d,w,k,c in L[x]:
-    if abs(d@d0)<.985 or k!=k0:continue
+   x=stack.pop();M=[q for q in L[x] if abs(q[2]@d0)>=.985 and q[4]==k0]
+   if len(M)>2:continue # a strip has two neighbours in its curve; more means a whole ring or plate, not a strip
+   for y,t,d,w,k,c in M:
     grp.append((min(x,y),max(x,y),t,min(w),c))
     if y not in seen and y in L:seen.add(y);stack.append(y)
   u={(g[0],g[1]):g for g in grp}.values()
@@ -96,7 +100,13 @@ def test():
    return V,F+[(k,k+i,k+i+1) for i in range(1,k-1)]+[(0,i+1,i) for i in range(1,k-1)]
   assert run(*soft(6,.0155,.009,.001)),'a six-sided knob with softened corners must fail'
   assert not run(*soft(4,.05,.03,.004)),'a box with rounded corners must pass'
- print('facet rule: 4 good shapes pass, 4 bad ones fail')
+  def lathe(prof,n): # a round part from (radius, height) pairs
+   a=2*np.pi*np.arange(n)/n;V=np.vstack([np.c_[r*np.cos(a),r*np.sin(a),0*a+z] for r,z in prof]);F=[]
+   for k in range(len(prof)-1):
+    for i in range(n):j=(i+1)%n;F+=[(k*n+i,k*n+j,k*n+n+j),(k*n+i,k*n+n+j,k*n+n+i)]
+   return V,F
+  assert not run(*lathe([(.092,.004),(.072,.006),(.062,.007),(.042,.017),(.036,.0184),(.012,.0154)],48)),'a dished wheel with a nearly flat ring must pass'
+ print('facet rule: 5 good shapes pass, 4 bad ones fail')
 if __name__=='__main__':
  A=sys.argv[1:]
  if A==['--test']:test();sys.exit()
