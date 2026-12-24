@@ -105,6 +105,7 @@ def check(f):
  J.append(('assembly','assembly_check.py',[f],'bolts sit whole and can be reached, no cut pipe ends, nothing through glass, a real photo for every piece'))
  J.append(('drawings','drawings_check.py',[f],"built from blueprints and the maker's parts list, every part there or explained"))
  J.append(('detail','detail_check.py',[f],'handles, switches, speakers and the like have what their close-ups show'))
+ J.append(('nothing skipped','listed_check.py',[f],'everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'))
  J.append(('photo match','match_check.py',[f],'every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
  if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
@@ -163,7 +164,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','detail_check.py --test','match_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','detail_check.py --test','match_check.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
