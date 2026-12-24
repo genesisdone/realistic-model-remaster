@@ -87,6 +87,10 @@ def paint(f,draft,views):
  with step('Pictures'):blender('scene.py','wear',0,'soft',*v,cwd=f,makes=f'proof/{v[-1]}_soft_wear0.png');sheet([f/f'proof/{q}_soft_wear0.png' for q in v],f/'proof/all.jpg',3,labels=v)
  say(f"{'All checks pass' if ok else 'Some checks FAILED, see above'}. Files: {f/'game'}");return ok
 def build(f,draft,views):
+ # nothing is shaped before the drawings, the parts list and every joint are worked out
+ if not any((f/'game').glob('*_LOD0.glb')):
+  code,o=python(CHECKS/'drawings_check.py','--plan',f)
+  if code:say(o);raise SystemExit('Plan first: write down the drawings, the parts and how each one joins its neighbours (see guide/plan.md), then build.')
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)
  with step('Bake places, directions and shading'):blender('bake.py',cwd=f,makes=f"art/{list(config(f)['sheets'])[-1]}_on.npy",env=env)
  ok=paint(f,draft,views);say(f'Finished in {time.time()-t:.0f} s');return ok

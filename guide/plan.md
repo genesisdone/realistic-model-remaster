@@ -7,6 +7,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 1. Name what you see on the original: features, counts, places, color family.
 2. Find the exact product: make, model, year. Good sources are service manuals, parts lists, patents, catalogs, museum pages, Wikimedia Commons and sale listings.
    Then get its drawings before you shape anything: blueprint with dimensions, exploded parts drawing, assembly plan, parts list. Go down the parts list line by line: every part is built, or `drawings` says why nobody can see it.
+   Work out every joint now, not while shaping: for each part write in `joins` how it meets its neighbours and what closes the corners, and in `seen_in` the photo or page that shows that joint. Parts that are one pressing on the real thing are one piece on the model. `build` refuses a new model without this.
 3. Find it from the front, back, side, top and underside, then each part close up. Search at least four different ways before writing that no photo exists.
 4. Look at each photo, then keep it:
 
