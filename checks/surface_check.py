@@ -54,14 +54,21 @@ def materials(path,colors=None):
   if colors is not None:colors[name]=c
   out[name]=None if c is None or o is None or n is None else measure(c,o[...,1],n)
  return out
-def failure(name,row,note):
+OWN_RELIEF=2.
+def part_by_part(d):
+ "True when every part that can be seen has its own texture run (drawings.json: paint). paint_check then holds each skin against its photo, and a sheet of smooth castings need not be lumpy."
+ f=Path(d)/'drawings.json'
+ if not f.is_file():return False
+ P=[q for q in json.loads(f.read_text(encoding='utf8')).get('parts',[]) if q.get('pieces') and not {'hidden','same_as'}&set(q.get('match') or {})];return bool(P) and all(q.get('paint') for q in P)
+def failure(name,row,note,own=False):
  """note = {finish:'textured'|'smooth', scan:[library ids]} or {plain: reason} for a lens, a contact or an unlit void."""
  if note is None:return 'Material not described: '+name
  if str(note.get('plain','')).strip():return ''
  if not note.get('scan') and not str(note.get('custom','')).strip():return name+': no scanned material recorded. Name the library texture it came from'
  if note.get('finish') not in FINISH:return name+': say whether the real finish is textured, smooth or bare metal'
  if row is None:return name+': flat color, it has no color, roughness and relief maps'
- low=[f'{k} {row[k]:.3g} under {v:g}' for k,v in zip(('relief','rough','broad','tone'),FINISH[note['finish']]) if row[k]<v]
+ need=FINISH[note['finish']];need=(min(need[0],OWN_RELIEF),*need[1:]) if own else need
+ low=[f'{k} {row[k]:.3g} under {v:g}' for k,v in zip(('relief','rough','broad','tone'),need) if row[k]<v]
  return name+': reads as flat color ('+', '.join(low)+')' if low else ''
 def acc(doc,blob,i):
  a=doc['accessors'][i];v=doc['bufferViews'][a['bufferView']];t=np.dtype({5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']]);n={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']];o=v.get('byteOffset',0)+a.get('byteOffset',0);w=v.get('byteStride') or n*t.itemsize
@@ -97,12 +104,13 @@ def screens(path,most=.015,said=None):
 def test():
  g=np.zeros((300,400,3),np.uint8);full=g.copy();full[2:-2,2:-2]=(120,90,40);full[60:200,30:370:9]=0;small=g.copy();small[12:-12,15:-15]=(200,200,200);small[40:260:8,30:370]=0;small[60:200,30:370:9]=0;side=g.copy();side[:,14:]=200;side[60:200,30:370:9]=0;lamp=g.copy();lamp[140:160,180:220]=255;glow=np.repeat(np.repeat(np.uint8(np.minimum(200,np.arange(400)*4))[None,:,None],300,0),3,2);assert screen_gap(glow) is None;text=full.copy();text[40:260:8,30:370]=0
  assert max(screen_gap(full))<.015 and max(screen_gap(text))<.015 and screen_gap(lamp) is None;half=np.zeros((300,400),bool);half[:240,:320]=1;q=g.copy();q[:240,:320]=200;q[40:200,30:280:9]=0;assert max(screen_gap(q))>.15 and max(screen_gap(q,half))<.015 # an unused part of the sheet is not a border
- assert min(screen_gap(small))>.015 and screen_gap(side)[0]>.015;print('self test ok')
+ assert min(screen_gap(small))>.015 and screen_gap(side)[0]>.015;row=dict(relief=5.,rough=.07,broad=.04,tone=3.);n=dict(finish='textured',scan=['a']);assert failure('x',row,n) and not failure('x',row,n,True) and failure('x',{**row,'relief':1.},n,True) and failure('x',{**row,'tone':1.},n,True);print('self test ok')
 if __name__=='__main__':
  if '--test' in sys.argv:test();sys.exit()
  bad=0;note=json.loads(Path(sys.argv[2]).read_text(encoding='utf8')).get('finish',{}) if len(sys.argv)>2 else {} # model.json: "finish": {material: textured | smooth | metal | {"plain": "why"}}
+ own=part_by_part(Path(sys.argv[1]).resolve().parent.parent)
  for k,v in sorted(materials(sys.argv[1]).items()):
-  q=note.get(k,'textured');why=failure(k,v,{'plain':q.get('plain','')} if isinstance(q,dict) else {'finish':q,'scan':['?']});bad+=bool(why)
+  q=note.get(k,'textured');why=failure(k,v,{'plain':q.get('plain','')} if isinstance(q,dict) else {'finish':q,'scan':['?']},own);bad+=bool(why)
   print(f'{k:10}',v and ' '.join(f'{a} {b:.3f}' for a,b in v.items()),'|',why or 'ok')
  fj=Path(sys.argv[1]).resolve().parent.parent/'fit.json'
  for q in screens(sys.argv[1],said=json.loads(fj.read_text(encoding='utf8')).get('screen_border') if fj.exists() else None):print('SCREEN',q);bad+=1

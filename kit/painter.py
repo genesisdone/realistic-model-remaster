@@ -179,6 +179,41 @@ def lit(root,name,glow):
  if glow is None:return
  for f in sorted((root/'game/textures').glob(f'{name}_LOD*_BaseColor.png')):
   b=cv.imread(str(f));cv.imwrite(str(f).replace('_BaseColor','_Glow'),np.uint8(cv.resize(glow,(b.shape[1],b.shape[0]),interpolation=cv.INTER_AREA))[:,:,::-1])
+OWN=[]
+def _parts():
+ for f,g in((D/'drawings.json',lambda j:j),(D/str(CFG.get('plan') or 'plan.json'),lambda j:j.get('drawings') or {})):
+  if f.is_file():return [q for q in g(json.loads(f.read_text(encoding='utf8'))).get('parts',[]) if q.get('pieces')]
+ return []
+def part_of(piece,P=None):
+ import fnmatch
+ return next((q['part'] for q in (_parts() if P is None else P) if any(fnmatch.fnmatchcase(piece,w) for w in q['pieces'])),None)
+def own(part,*finishes,only=None):
+ """A finish that belongs to one part of drawings.json: @own('water pump','cast') def _(p,w): ... takes the place of `cast` on the pieces of the water pump and nowhere else.
+ only: piece names, when just some of them. Give no finish name to take all of the part."""
+ import fnmatch
+ P=_parts()
+ def put(f):
+  n='own_%d'%len(OWN);hit=0
+  for t in I.values():
+   k=t.setdefault('kind0',t['kind'])
+   if part_of(t['part'],P)==part and (not finishes or k in finishes) and (only is None or any(fnmatch.fnmatchcase(t['part'],w) for w in ([only] if isinstance(only,str) else only))):t['kind']=n;hit+=1
+  if not hit:raise SystemExit(f'own: the part "{part}" has no piece with the finish {finishes or "any"} {only or ""}')
+  OWN.append((n,f));return f
+ return put
+def tried(own_,want,out):
+ "Paints only the pieces of these parts, near level, into the folder out: a trial that leaves the model alone."
+ global write_set,carry_on,see_through,lit
+ P=_parts();out=Path(out);out.mkdir(parents=True,exist_ok=True)
+ for k in list(I):
+  if part_of(I[k]['part'],P) not in want:del I[k]
+ if not I:raise SystemExit('Nothing to paint for '+', '.join(want))
+ def put(root,mat,c,r,m,h,ao,depth=2.5,levels=4,slope=None):
+  h=np.asarray(h,'f');dy,dx=np.gradient(cv.GaussianBlur(h,(0,0),.62));s=np.zeros((*h.shape,2),'f') if slope is None else slope;N_=np.dstack([-dx*depth+s[...,0],dy*depth+s[...,1],np.ones_like(dx)]);N_/=np.linalg.norm(N_,axis=2,keepdims=True)
+  for k,a in(('BaseColor',c),('NormalGL',127.5+127.5*N_),('ORM',255*np.dstack([np.broadcast_to(q,h.shape) for q in(ao,r,m)]))):cv.imencode('.png',np.uint8(np.clip(a,0,255))[:,:,::-1],[cv.IMWRITE_PNG_COMPRESSION,1])[1].tofile(str(out/f'{mat}_{k}.png'))
+ write_set=put;carry_on=lambda on,isles,*L:L;see_through=lambda *a:None;lit=lambda *a:None
+ for a in dict.fromkeys(t['mat'] for t in I.values()):sheet(a,[1],own_)
 def run(own):
+ own.update(OWN)
+ if '--part' in sys.argv:q=sys.argv.index('--part');return tried(own,sys.argv[q+2:],sys.argv[q+1])
  w=[k for k in('clean','worn') if k in sys.argv];w=[('clean','worn').index(k) for k in w] or [0,1]
  for a in [a for a in sys.argv[1:] if a in CFG['sheets']] or CFG['sheets']:sheet(a,w,own)

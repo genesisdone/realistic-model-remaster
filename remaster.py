@@ -10,6 +10,7 @@ python remaster.py plan NAME           is the plan complete?
 python remaster.py shape NAME [VIEWS]  build the plain grey shape of all four levels and take pictures (seconds)
 python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, export four levels, check, take pictures
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
+python remaster.py part NAME "PART" ..   the texture run of one part: paints only that part, takes its picture alone, lays it beside its own photo and measures it. "all" for every part
 python remaster.py check NAME          every check on the finished files
 python remaster.py finish NAME [--keep]   the last step: every check once more, all its parts onto the list for reuse, then the leftovers of the build are deleted (--keep only lists them)
                                          and, if rules.json names a "hand_in" script, the finished model is handed in there with its build scripts and pictures
@@ -83,15 +84,35 @@ def paint(f,draft,views):
  with step('Game files'):
   blender('make.py','game',cwd=f,makes=f'game/{N}_LOD3.glb',env=env)
   if not draft:blender('make.py','clean',0,cwd=f,env=env,quiet=True)
+ if not draft and (f/'drawings.json').is_file():
+  with step('Pictures of every part alone'):part_pictures(f)
  ok=check(f);v=[q for q in views if q in C['views']] or list(C['views'])
  with step('Pictures'):blender('scene.py','wear',0,'soft',*v,cwd=f,makes=f'proof/{v[-1]}_soft_wear0.png');sheet([f/f'proof/{q}_soft_wear0.png' for q in v],f/'proof/all.jpg',3,labels=v)
  say(f"{'All checks pass' if ok else 'Some checks FAILED, see above'}. Files: {f/'game'}");return ok
+def part_pictures(f,want=(),textures=None):
+ code,t=python(CHECKS/'paint_check.py','--list',f,*want)
+ if code:say(t);raise SystemExit('No such part')
+ blender('partshot.py',f,*([textures] if textures else []),cwd=f,quiet=True)
+def part(f,want):
+ "One part's own texture run. Nothing of the model changes until `paint`."
+ P=[q['part'] for q in (json.loads((f/'drawings.json').read_text(encoding='utf8')) if (f/'drawings.json').is_file() else config(f) and json.loads((f/'plan.json').read_text(encoding='utf8')).get('drawings') or {}).get('parts',[]) if q.get('pieces')]
+ want=P if want==['all'] else [p for p in P if p.lower() in [w.lower() for w in want]]
+ if not want:say('Parts of this model:',', '.join(P));raise SystemExit('Name one or more of them, or all')
+ if not next(iter(f.glob('game/*_LOD0.glb')),None) or not list(f.glob('art/*_on.npy')):raise SystemExit('The shape has to be baked first: python remaster.py build '+f.name+' --draft')
+ t=f/'art/parts';shutil.rmtree(t,ignore_errors=True);fetch(f)
+ with step('Paint '+', '.join(want)):
+  code,o=python(f/'paint.py','--part',t,*want,cwd=f)
+  if code:say(o[-3000:]);raise SystemExit('paint.py failed')
+ with step('Pictures of each part alone'):part_pictures(f,want,t)
+ code,o=python(CHECKS/'paint_check.py',f,*want);say(o)
+ for w in want:say('   photo | part | part turned:',f/'proof/paint'/(''.join(c if c.isalnum() else ' ' for c in w.lower()).strip().replace(' ','_')+'.jpg'))
+ return not code
 def build(f,draft,views):
  # nothing is shaped before the drawings, the parts list and every joint are worked out
  if not any((f/'game').glob('*_LOD0.glb')):
   code,o=python(CHECKS/'drawings_check.py','--plan',f)
-  c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);code=code or c2 or c3
-  if code:say(o,o2,o3);raise SystemExit('Plan first: write down the drawings, the parts and how each one joins its neighbours (see guide/plan.md), then build.')
+  c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);c4,o4=python(CHECKS/'paint_check.py','--plan',f);code=code or c2 or c3 or c4
+  if code:say(o,o2,o3,o4);raise SystemExit('Plan first: write down the drawings, the parts and how each one joins its neighbours (see guide/plan.md), then build.')
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)
  with step('Bake places, directions and shading'):blender('bake.py',cwd=f,makes=f"art/{list(config(f)['sheets'])[-1]}_on.npy",env=env)
  ok=paint(f,draft,views);say(f'Finished in {time.time()-t:.0f} s');return ok
@@ -107,6 +128,7 @@ def check(f):
  J.append(('detail','detail_check.py',[f],'handles, switches, speakers and the like have what their close-ups show'))
  J.append(('nothing skipped','listed_check.py',[f],'everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'))
  J.append(('photo match','match_check.py',[f],'every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'))
+ J.append(('texture runs','paint_check.py',[f],'every part has its own finish, and it looks like its own photo'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
  if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
  J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
@@ -164,7 +186,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','detail_check.py --test','match_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','match_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
@@ -198,6 +220,7 @@ def main():
  for x in (q,r):x.add_argument('--scale',type=float,default=1.);x.add_argument('--turn',type=float,default=0.)
  s.add_parser('plan').add_argument('name');q=s.add_parser('shape');q.add_argument('name');q.add_argument('views',nargs='*')
  for n in ('build','paint'):q=s.add_parser(n);q.add_argument('name');q.add_argument('--draft',action='store_true');q.add_argument('--views',nargs='*',default=[])
+ q=s.add_parser('part');q.add_argument('name');q.add_argument('parts',nargs='+')
  s.add_parser('check').add_argument('name');q=s.add_parser('finish');q.add_argument('name');q.add_argument('--keep',action='store_true');q=s.add_parser('compare');q.add_argument('name');q.add_argument('--earlier')
  q=s.add_parser('review');q.add_argument('name');q.add_argument('do',nargs='?',default='build',choices=['build','status','verify','suggest']);s.add_parser('selftest');a=p.parse_args()
  if a.c=='setup':ok=setup(a)
@@ -211,6 +234,7 @@ def main():
    say(python(ROOT/'library/parts_list.py','suggest',f/'plan.json')[1].strip())
   elif a.c=='shape':shape(f,a.views)
   elif a.c=='build':ok=build(f,a.draft,a.views)
+  elif a.c=='part':ok=part(f,a.parts)
   elif a.c=='paint':ok=paint(f,a.draft,a.views)
   elif a.c=='check':ok=check(f)
   elif a.c=='finish':sys.path.insert(0,str(CHECKS));ok=finish(f,a.keep)
