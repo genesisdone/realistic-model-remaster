@@ -8,7 +8,9 @@ def gpu(sc):
   p.get_devices()
   if any(d.type==kind for d in p.devices):
    for d in p.devices:d.use=d.type==kind
-   sc.cycles.device='GPU';return kind
+   sc.cycles.device='GPU'
+   if hasattr(sc.cycles,'denoising_use_gpu'):sc.cycles.denoising_use_gpu=True # on the processor cleaning one picture takes longer than drawing it
+   return kind
  sc.cycles.device='CPU';return 'CPU'
 def sky(w):
  "The room fades to dark where it meets the floor, so low cameras see no edge. Only the camera sees this; the light in the room stays the same."
