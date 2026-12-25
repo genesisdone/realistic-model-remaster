@@ -168,7 +168,7 @@ def picture(F,q,m,out,line=None):
 def slot(T,N,k,panel,front,mm,turned=0):
  """Looks straight at one button, square to the face it stands in: how wide the opening round it is, how deep one sees into it, and over how much of its edge it is open."""
  from scipy import ndimage as nd
- F=Front(T,N,np.isin(N,[k]),front,res=240,pad=.0+.35);a=F.K==k;b=F.mask(panel)
+ F=Front(T,N,np.isin(N,[k]),front,res=240,pad=.0+.35);a=nd.binary_fill_holes(F.K==k);b=F.mask(panel)&~a # a sign printed on the button is not its edge
  if a.sum()<30 or b.sum()<30:return None
  h=F.h;d=nd.distance_transform_edt(~a)*h;s=b&(d>mm+.8)&(d<mm+7)
  if s.sum()<20:return None
@@ -176,7 +176,7 @@ def slot(T,N,k,panel,front,mm,turned=0):
  if turned<3 and np.hypot(c[0],c[1])/h>.06: # the panel slopes: a view from the side hides one flank of the slot, so look again square to it
   return slot(T,N,k,panel,F.B@np.array([-c[0]/h,-c[1]/h,1.]),mm,turned+1)
  Y,X=np.mgrid[:a.shape[0],:a.shape[1]];deep=c[0]*X+c[1]*Y+c[2]-F.Z
- g=(~a)&(d<3*mm+1.5)&(deep>.5)&(F.Z>-1e8);rim=nd.binary_dilation(a)&~a;near=nd.distance_transform_edt(~g)*h<max(.35,1.6*h);open_=float(near[rim].mean());wide=float(g.sum()*h*h/max(rim.sum()*h*1.12*max(open_,.05),1e-6));return wide,float(np.percentile(deep[g],75)) if g.any() else 0.,open_
+ g=(~a)&(d<3*mm+1.5)&(deep>.5)&(F.Z>-1e8);rim=nd.binary_dilation(a)&~a;L,_=nd.label(g);g=np.isin(L,np.setdiff1d(L[nd.binary_dilation(a,iterations=3)&g],[0]));near=nd.distance_transform_edt(~g)*h<max(.35,1.6*h);open_=float(near[rim].mean());wide=float(g.sum()*h*h/max(rim.sum()*h*1.12*max(open_,.05),1e-6));return wide,float(np.percentile(deep[g],75)) if g.any() else 0.,open_
 def key(T,N,own):v=np.round(np.sort(T[np.isin(N,own)].reshape(-1,3),axis=0),1);return hashlib.sha1(v.tobytes()).hexdigest()[:10]
 def measure(J,T,N,folder=None,looked=None):
  out=[];n=0;said={};names=sorted(set(N)-{''});parts=[q for q in J.get('parts',[]) if q.get('pieces')]
@@ -287,6 +287,7 @@ def test():
  sl=[dict(on='key*',mm=1.,deep=3.,**{'in':'plate'})];assert not plan(B(buttons=sl))[0],plan(B(buttons=sl))[0];assert not bad(B(buttons=sl),key_('cut')),bad(B(buttons=sl),key_('cut'))
  tilt=[dict(sl[0],front=[.45,.3,1])];assert not bad(B(buttons=tilt),key_('cut')),bad(B(buttons=tilt),key_('cut'));assert bad(B(buttons=tilt),key_('closed'))
  for k,M_ in dict(closed=key_('closed'),wide=key_('cut',3.),shallow=key_('cut',1.,1.)).items():assert bad(B(buttons=sl),M_),'button '+k
+ M_=key_('cut');sign=(np.concatenate([M_[0],box(-7,7,-3,3,3,3.1)]),np.concatenate([M_[1],np.full(12,'key1mark',dtype=object)]));own=B(buttons=[dict(sl[0],on='key1')]);own['parts'][0]['pieces']=['key1','plate'];assert not [q for q in bad(own,sign) if 'slot' in q],'a sign printed on the button is not its edge'
  assert plan(B())[0] and plan(B(buttons='no'))[0],'a button without a word about its slot'
  U=dict(source='https://shop.com/part/123',shows='handle 123, front');o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,crop_of='car.jpg',box=[0,0,50,50],looked=['parts shop one','repair page two'])
  assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50]))
