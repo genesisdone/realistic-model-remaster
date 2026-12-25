@@ -111,6 +111,7 @@ def build(f,draft,views):
  # nothing is shaped before the drawings, the parts list and every joint are worked out
  if not any((f/'game').glob('*_LOD0.glb')):
   code,o=python(CHECKS/'drawings_check.py','--plan',f)
+  if code and 'parts list comes first' in o:say(o);raise SystemExit('Start with the parts list. Nothing else is looked up or shaped before it (see guide/plan.md, step 1).')
   c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);c4,o4=python(CHECKS/'paint_check.py','--plan',f);c5,o5=python(CHECKS/'size_check.py','--plan',f);code=code or c2 or c3 or c4 or c5
   if code:say(o,o2,o3,o4,o5);raise SystemExit('Plan first: write down the drawings, the parts, their published sizes and how each one joins its neighbours (see guide/plan.md), then build.')
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)

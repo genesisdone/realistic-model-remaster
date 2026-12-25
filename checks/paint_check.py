@@ -42,6 +42,8 @@ def edge(a):
 def seen_on(e,q,root):
  "The picture a spot is read on: the part's own photo, or a better lit one of the same part named in the spot (photo)."
  p=[p for p in(Path(str(e.get('photo'))),Path(root)/str(e.get('photo'))) if e.get('photo') and p.is_file()];f,b=(p[0],None) if p else (None,None) if e.get('photo') else photo(q,root);return (read(f) if f else None),b
+MIRROR=38. # black gloss paint and resin off a photo lie between 0 and 35; lighter is the sky, a wall or the flash in them
+def mirrors(e,a):return bool(re.search(r'\bblack\b',str(e.get('what','')).lower())) and e.get('shine') in('gloss','half gloss') and len(str(e.get('light','')))<25 and look(a)[0][0]>MIRROR
 def spot(i,b):x0,y0,x1,y1=[int(round(v)) for v in b];return i[max(0,y0):y1,max(0,x0):x1]
 def plan(J,root='.'):
  out=[];n=0;all_={q.get('part') for q in J.get('parts',[])}
@@ -62,6 +64,7 @@ def plan(J,root='.'):
    a=spot(i,e['px'])
    if a.shape[0]<4 or a.shape[1]<4 or e['px'][2]>i.shape[1] or e['px'][3]>i.shape[0]:out.append(f'{w}: the spot for {lst(e["on"])[0]} is not in the photo, or smaller than 4 pixels')
    elif edge(a):out.append(f'{w}: the spot for {lst(e["on"])[0]} lies across an edge or a print: choose one that shows only this material')
+   elif mirrors(e,a):out.append(f'{w}: the spot for {lst(e["on"])[0]} is a reflection: this is black and shiny, but the spot has lightness {look(a)[0][0]:.0f}. Choose one that mirrors nothing bright, {MIRROR:.0f} at most, or say in light why there is none')
  return out,n
 def owner(J,N):
  P=[q for q in J['parts'] if q.get('pieces')];U=sorted(set(N));at={u:next((i for i,q in enumerate(P) if fits(u,q['pieces'])),-1) for u in U};return P,np.array([at[k] for k in N])
@@ -144,14 +147,14 @@ def run(d,want=()):
   sheet(d,q);C=json.loads(s.read_text())
   for e in q['paint']:
    ph,b=seen_on(e,q,d)
-   if len(e.get('px',[]))!=4 or ph is None:continue
+   if len(e.get('px',[]))!=4 or ph is None:out.append(f'{q["part"]}: {lst(e.get("on") or ["?"])[0]} was not measured: its photo or its spot is missing');continue
    big=max((b[2]-b[0],b[3]-b[1]) if b else ph.shape[:2]);best=None
    for v in(0,1):
     _,m=mask(T,N,o==i,lst(e['on']),C[v]);w_=O/f'{s.stem}_{v}w.png';m=lit(m,read(w_) if w_.is_file() else None);r_=O/f'{s.stem}_{v}r.png'
     if m.sum()>150 and (best is None or m.sum()>2.5*best[1].sum()):best=read(O/f'{s.stem}_{v}.png'),m,read(O/f'{s.stem}_{v}c.png'),read(r_) if r_.is_file() else None
    if best is None:out.append(f'{q["part"]}: {lst(e["on"])[0]} cannot be seen on the picture of the part, although the photo shows it');continue
    A=look(spot(ph,e['px']),None,big);A=(A[0],A[1] if min(spot(ph,e['px']).shape[:2])>=8 else None);mirrors=e.get('shine') in('mirror metal','bright metal','gloss');B=(look(best[2],best[1])[0],look(best[2] if mirrors else best[0],best[1])[1]);Z=shiny(q['part'],e,best[3],best[0],best[1]) # color without glare, skin with the lamps on
-   r=judge(q['part'],e,A,B);A=real(A[0],e.get('white'),e.get('shine'),B[0],e.get('tinted')),A[1];G=gain(A[0],B[0],len(str(e.get('light','')))>24);tone.append(dict(part=q['part'],on=lst(e['on']),gain=G,off=round(float(np.linalg.norm(A[0]-B[0])),1)));out+=[m+(f'; its paint times {G[0]:.2f} {G[1]:.2f} {G[2]:.2f} (red, green, blue in linear light) would meet the photo' if ' lightness ' in m else '') for m in r]+Z;r=r+Z
+   r=judge(q['part'],e,A,B);A=real(A[0],e.get('white'),e.get('shine'),B[0],e.get('tinted')),A[1];G=gain(A[0],B[0],len(str(e.get('light','')))>24);tone.append(dict(part=q['part'],on=lst(e['on']),gain=G,dark=bool(A[0][0]<38),off=round(float(np.linalg.norm(A[0]-B[0])),1)));out+=[m+(f'; its paint times {G[0]:.2f} {G[1]:.2f} {G[2]:.2f} (red, green, blue in linear light) would meet the photo' if ' lightness ' in m else '') for m in r]+Z;r=r+Z
    print(f'   {q["part"]}: {lst(e["on"])[0]}  color off {np.linalg.norm(A[0]-B[0]):.0f}, skin {"too few pixels" if A[1] is None else f"{A[1]:.1f}"} on the photo, {B[1]:.1f} on the part{"" if not r else "   <-- "}')
  (O/'tone.json').write_text(json.dumps(tone),encoding='utf8') # what a painter needs to bring every color onto its photo
  return out,n
@@ -176,6 +179,7 @@ def test():
   cv.imwrite(t+'/a.png',two);J=lambda **k:dict(parts=[dict(part='arm',pieces=['arm*'],own_photo=dict(file='a.png'),**k)]);on=dict(on=['arm*'],what='pressure-cast aluminium, fine matt skin',shine='satin metal')
   assert not plan(J(paint=[dict(on,px=[5,5,90,90])]),t)[0] and plan(J(),t)[0] and plan(J(paint=[dict(on,px=[60,5,140,90])]),t)[0] and plan(J(paint=[dict(on,px=[5,5,900,90])]),t)[0] and plan(J(paint=[dict(on,what='metal',px=[5,5,90,90])]),t)[0]
   assert plan(J(paint=[dict(on,shine='nice',px=[5,5,90,90])]),t)[0],'how it shines must be read off the photo'
+  k=dict(on,what='smooth black paint on pressed steel',shine='gloss');assert plan(J(paint=[dict(k,px=[5,5,90,90])]),t)[0] and not plan(J(paint=[dict(k,px=[110,5,190,90])]),t)[0] and not plan(J(paint=[dict(k,light='the whole photo is taken against the sun',px=[5,5,90,90])]),t)[0],'a reflection is not the color of black paint'
   assert not plan(J(paint=[dict(on,photo='a.png',px=[5,5,90,90])]),t)[0] and plan(J(paint=[dict(on,photo='none.png',px=[5,5,90,90])]),t)[0],'a spot may be read on another photo of the part, if that is there'
  R=lambda r,m:np.uint8(np.full((99,99,3),(m*255,r*255,0)));K=np.ones((99,99),bool);ramp=np.uint8(np.repeat(np.linspace(40,250,99)[:,None],99,1)[...,None]*np.ones(3));flat=np.full((99,99,3),120,np.uint8);s=lambda k,r,m,p:shiny('x',dict(e,shine=k),R(r,m),p,K);assert not s('bright metal',.2,1.,ramp) and s('bright metal',.5,1.,ramp) and s('bright metal',.2,.4,ramp) and s('bright metal',.2,1.,flat) and not s('matt',.7,0.,flat) and s('matt',.2,0.,flat),'polished steel must shine, chalk and black caps on it fail'
  q=lambda x,y,z,s:[[[x,y,z],[x+s,y,z],[x+s,y,z+s]],[[x,y,z],[x+s,y,z+s],[x,y,z+s]]];T=np.array(q(-50,0,-50,100)+q(-20,-10,-20,40),float);N=np.array(['back']*2+['knob']*2);C=dict(at=[0,0,0],x=[1,0,0],y=[0,0,1],z=[0,-1,0],wide=110.)

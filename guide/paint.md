@@ -28,7 +28,7 @@ Do not paint a whole group with one finish called `cast`. A water pump, a compre
 
 Both ways were tried on the same six engine parts. Painted as a group, the color was off by 18.8 on average and the castings wore lumps like leather. Painted one by one it was 11.8 at the first try, and the lumps were gone. The part picture also showed wrong shapes nobody had noticed on pictures of the whole: when the photo and the part do not show the same thing, fix the shape first.
 
-The color is measured under an even white sky, so glare does not count. The photo has light in it as well: choose a spot without highlight or shadow, and if the whole photo is washed out or tinted, say so in `light`.
+The color is measured under an even white sky, so glare does not count. The photo has light in it as well (a black shiny part mirrors the sky: a spot on such a reflection is refused): choose a spot without highlight or shadow, and if the whole photo is washed out or tinted, say so in `light`.
 
 **Say how it shines** (`shine`): `mirror metal`, `bright metal`, `satin metal`, `dull metal`, `gloss`, `half gloss` or `matt`. What gleams on the photo has to gleam on the model. The check looks at it in a photographer's tent, with bright walls and dark gaps to mirror, and wants real highlights beside real darks; roughness and metalness have to fit too. Bare steel, zinc and aluminium are not matched to the color of the photo, because polished metal shows the color of the room: keep the metal's own light base color and let shine, scratches and dirt vary. Metals with a color of their own (brass, copper, yellow zinc) get `"tinted": true` and are matched. `"white": true` is for things that really are white.
 

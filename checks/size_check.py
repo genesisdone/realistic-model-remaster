@@ -96,8 +96,9 @@ def shape_of(d,shape=None):
  from assembly_check import named
  G=named(Path(d).resolve());return (G[0],np.array([str(n).split('/')[0] for n in G[1]])) if G else (None,None)
 def run(d,planning=False,shape=None):
- d=Path(d);from drawings_check import load
+ d=Path(d);from drawings_check import load,first
  J=load(d)
+ if planning and first(J):return first(J),0
  if not J or not J.get('parts'):return ['no parts list (drawings.json, or drawings in plan.json): it comes with its published sizes before any shape'],0
  if planning:return plan(J)
  T,N=shape_of(d,shape)
