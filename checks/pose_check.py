@@ -109,7 +109,9 @@ def main():
  if get('--shape'):z=np.load(get('--shape'));T,N=z['T'].astype(float),z['N']
  else: # the finished model
   from assembly_check import named
-  T,N=named(M) or sys.exit('no finished model to compare: export it, or give --shape')
+  G=named(M.resolve())
+  if not G:sys.exit('no finished model to compare: export it, or give --shape')
+  T,N=G[0]/1000,[str(n).split('/')[0] for n in G[1]]
  names=np.array([re.sub(r'~.*','',str(n)) for n in N]);D=json.loads((M/'drawings.json').read_text(encoding='utf8'));(M/'proof/pose').mkdir(parents=True,exist_ok=True);J=[];skip=[];least={}
  for p in D['parts']:
   if get('--only') and p['part']!=get('--only'):continue

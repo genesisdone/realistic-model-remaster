@@ -94,7 +94,7 @@ def judge(J,T,N):
 def shape_of(d,shape=None):
  if shape:z=np.load(shape,allow_pickle=True);return z['T']*1000,z['N']
  from assembly_check import named
- G=named(d);return G if G else (None,None)
+ G=named(Path(d).resolve());return (G[0],np.array([str(n).split('/')[0] for n in G[1]])) if G else (None,None)
 def run(d,planning=False,shape=None):
  d=Path(d);from drawings_check import load
  J=load(d)
