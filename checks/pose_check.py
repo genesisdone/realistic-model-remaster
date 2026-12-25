@@ -123,15 +123,17 @@ def main():
   if not k.any():continue
   fs=[(f,None) for f in t.get('pose_photos',[])] or ([(t['photo'],t.get('box'))] if t.get('photo') else []);gone=t.get('pose_leave',{});J+=[(p['part'],T[k],f,b,M/'proof/pose'/(re.sub(r'\W+','_',p['part'])+f'_{j}.jpg'),gone.get(Path(f).stem),t.get('pose_from',{}).get(Path(f).stem)) for j,(f,b) in enumerate(fs)];least[p['part']]=(t.get('pose_least',LEAST),t.get('pose_why',''),bool(gone))
  from concurrent.futures import ProcessPoolExecutor as E
- bad=0;out={}
+ bad=0;out={};views={}
  with E(int(get('--jobs',6))) as e:
   for part,r in e.map(one,J):
    if r is None:skip.append(part);continue
    if r['iou']>out.get(part,{}).get('iou',0):out[part]={**r,'all':out.get(part,{}).get('all',[])}
-   out[part]['all'].append([Path(r['photo']).stem,r['iou']])
+   out[part]['all'].append([Path(r['photo']).stem,r['iou']]);views.setdefault(part,{})[Path(r['photo']).stem]={k:r[k] for k in('iou','front','up')}
   for part,r in out.items():
    l,w,cut=least[part];low=min(b for _,b in r['all']);f=r['iou']<l or low<min(EACH,l) or ((l<LEAST or cut) and len(w)<25);bad+=f;print(('POSE ' if f else 'ok   ')+f"{part}: outline overlaps {r['iou']:.2f} (at least {l:.2f}) with {Path(r['photo']).name}"+(' ('+', '.join(f'{b:.2f}' for _,b in r['all'])+')' if len(r['all'])>1 else '')+('' if not f else ': look at proof/pose, red is model without photo, blue is photo without model'))
  skip=[k for k in dict.fromkeys(skip) if k not in out]
  if skip:print('no even background, compare by eye:',', '.join(skip))
- (M/'proof/pose.json').write_text(json.dumps(out,indent=1),encoding='utf8');sys.exit(1 if bad else 0)
+ f=M/'proof/pose.json';old=json.loads(f.read_text(encoding='utf8')) if f.is_file() else {};keep={k:v for k,v in old.items() if k not in out and any(k==p['part'] for p in D['parts'])} # a run for one part leaves the others standing
+ for k,v in out.items():v['views']=views[k]
+ f.write_text(json.dumps({**keep,**out},indent=1),encoding='utf8');sys.exit(1 if bad else 0)
 if __name__=='__main__':main()

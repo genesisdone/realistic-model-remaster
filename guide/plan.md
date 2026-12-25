@@ -46,7 +46,7 @@ A good plan means nobody has to look anything up while building. `python remaste
 | `limits` | what the old model could not show: `feature`, `original`, `real`, `photos`, `build` |
 | `earlier` | what an earlier remake does better, as `better` and `kept`, or `{"none": why}` |
 | `shared` | `{"places": []}`, or `{"single": why it can only stand here}` |
-| `drawings` | blueprints, exploded parts drawings, assembly plans, parts lists and service manuals: `documents`, and `parts`, the whole real parts list with the pieces of the model that are that part, or why it is left out. See `checks/drawings_check.py` |
+| `drawings` | blueprints, exploded parts drawings, assembly plans, parts lists and service manuals: `documents`, and `parts`, the whole real parts list with the pieces of the model that are that part, or why it is left out. Every part says what the real one is for (`does`) and which parts hold it (`held_by`). See `checks/drawings_check.py` |
 | `dimensions` | 6 or more: `what`, `mm`, `from` (drawing, manual or catalogue page; measured or scaled from a photo only where `no_size` shows that nothing is published) |
 | `views` | photo ids for `front`, `back`, `side`, `top`, `underside`; without a photo: `none`, `tried`, `instead` |
 | `parts` | `id`, `shape` (how it is made), `size_mm`, `joins`, `photos`, `material`, `details` |

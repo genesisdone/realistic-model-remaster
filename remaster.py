@@ -11,7 +11,8 @@ python remaster.py shape NAME [VIEWS]  build the plain grey shape of all four le
 python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, export four levels, check, take pictures
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
 python remaster.py part NAME "PART" ..   the texture run of one part: paints only that part, takes its picture alone, lays it beside its own photo and measures it. "all" for every part
-python remaster.py check NAME          every check on the finished files
+python remaster.py light NAME [--fast]   the quick look, about a minute: can the text be read, are labels and parts in place, do the textures look good, are the maps right?
+python remaster.py full NAME [--fast]    the strict look: every part, and every piece of it you can see, beside the real one. "check" is the same. --fast only sorts the last reports again
 python remaster.py finish NAME [--keep]   the last step: every check once more, all its parts onto the list for reuse, then the leftovers of the build are deleted (--keep only lists them)
                                          and, if rules.json names a "hand_in" script, the finished model is handed in there with its build scripts and pictures
 python remaster.py compare NAME [--earlier FILE]   original beside new, same camera and light
@@ -22,7 +23,7 @@ NAME is a folder in props/, or a path such as examples/extinguisher."""
 import argparse,json,os,shutil,subprocess,sys,time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent;KIT=ROOT/'kit';CHECKS=ROOT/'checks';sys.path.insert(0,str(KIT));import settings
+ROOT=Path(__file__).resolve().parent;KIT=ROOT/'kit';CHECKS=ROOT/'checks';sys.path[:0]=[str(KIT),str(CHECKS)];import settings
 PY=[sys.executable,'-X','utf8'];NOISE=('Blender ','Read prefs','Saved:','Fra:','Info:','Baking map','Time:','Deprecat','quit','use_nodes')
 def say(*a):print(*a,flush=True)
 def folder(name):
@@ -117,32 +118,16 @@ def build(f,draft,views):
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)
  with step('Bake places, directions and shading'):blender('bake.py',cwd=f,makes=f"art/{list(config(f)['sheets'])[-1]}_on.npy",env=env)
  ok=paint(f,draft,views);say(f'Finished in {time.time()-t:.0f} s');return ok
-def check(f):
- C=config(f);N=C['name'];g=[f/f'game/{N}_LOD{l}.glb' for l in range(4)];c=f/'checks';c.mkdir(exist_ok=True)
- if not g[0].is_file():raise SystemExit('Nothing to check yet. Run: python remaster.py build '+f.name)
- J=[('surface','surface_check.py',[g[0],f/'model.json'],'no flat color'),('fit','fit_check.py',[g[0],f/'fit.json'],'pieces fit, nothing floats or flickers'),('triangles','topology_check.py',g+(['--class',C['class']] if C.get('class') else []),'triangle use'),('curves','facet_check.py',[g[0],f/'fit.json'],'curves are curves'),('cables and print','connect_check.py',[g[0],f/'fit.json'],'cables sit in their sockets, print has a reason and stays clear of hardware')]
- if list(f.glob('art/*_on.npy')):J.append(('unpainted','unpainted_check.py',[f],'no level shows bare texture'))
- if (f/'art/pieces.json').is_file():J.append(('pieces','pieces_check.py',[f],'far levels keep every piece'))
- J.append(('fasteners','fastener_check.py',[f],'every screw, bolt and nut is a real one, with its real size'))
- J.append(('assembly','assembly_check.py',[f],'bolts sit whole and can be reached, no cut pipe ends, nothing through glass, a real photo for every piece'))
- J.append(('drawings','drawings_check.py',[f],"built from blueprints and the maker's parts list, every part there or explained"))
- J.append(('real sizes','size_check.py',[f],'every size comes from a drawing, manual or catalogue, and the model measures the same'))
- J.append(('detail','detail_check.py',[f],'handles, switches, speakers and the like have what their close-ups show'))
- J.append(('nothing skipped','listed_check.py',[f],'everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'))
- J.append(('photo match','match_check.py',[f],'every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'))
- J.append(('round shapes','form_check.py',[f],'cast, forged, moulded and pressed parts are as round as the real ones, not put together from boxes'))
- J.append(('outline','pose_check.py',[f],"every part lies on its photo's outline when it is seen through the photo's own camera"))
- J.append(('texture runs','paint_check.py',[f],'every part has its own finish, and it looks like its own photo'))
- J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
- if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
- J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
- if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p],'words can be read'))
- say('Checks ...');good=True
- with ThreadPoolExecutor(3) as pool:R=list(pool.map(lambda j:python(CHECKS/j[1],*j[2],cwd=f),J))
- for (n,_,_,what),(code,t) in zip(J,R):
-  (c/(n.replace(' ','_')+'.txt')).write_text(t,encoding='utf8');good&=not code;say(f"   {'ok  ' if not code else 'FAIL'} {n}: {what}")
-  if code:say('\n'.join('        '+l[:220] for l in t.splitlines()[-12:]))
- return good
+def check(f,fast=False):
+ "The full check: everything, sorted part by part (checks/full_check.py)."
+ if not (f/f"game/{config(f)['name']}_LOD0.glb").is_file():raise SystemExit('Nothing to check yet. Run: python remaster.py build '+f.name)
+ import full_check
+ say('Full check: every part beside its real one ...');return full_check.check(f,fast,say)
+def light(f,fast=False):
+ "The light check: text, labels, places, textures and maps (checks/light_check.py)."
+ if not (f/f"game/{config(f)['name']}_LOD0.glb").is_file():raise SystemExit('Nothing to check yet. Run: python remaster.py build '+f.name)
+ import light_check
+ say('Light check: text, labels, places, textures, maps ...');return not any(q[0]=='FAIL' for q in light_check.check(f,fast,say))
 def finish(f,keep):
  import finish_check
  ok=finish_check.finish(f,not keep,lambda d,n:[] if check(f) and on_list(f) else ['a check'])
@@ -190,7 +175,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','form_check.py --test','size_check.py --test','match_check.py --test','pose_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','form_check.py --test','size_check.py --test','match_check.py --test','light_check.py --test','full_check.py --test','pose_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
@@ -225,7 +210,9 @@ def main():
  s.add_parser('plan').add_argument('name');q=s.add_parser('shape');q.add_argument('name');q.add_argument('views',nargs='*')
  for n in ('build','paint'):q=s.add_parser(n);q.add_argument('name');q.add_argument('--draft',action='store_true');q.add_argument('--views',nargs='*',default=[])
  q=s.add_parser('part');q.add_argument('name');q.add_argument('parts',nargs='+')
- s.add_parser('check').add_argument('name');q=s.add_parser('finish');q.add_argument('name');q.add_argument('--keep',action='store_true');q=s.add_parser('compare');q.add_argument('name');q.add_argument('--earlier')
+ 
+ for k in('light','full','check'):q=s.add_parser(k);q.add_argument('name');q.add_argument('--fast',action='store_true')
+ q=s.add_parser('finish');q.add_argument('name');q.add_argument('--keep',action='store_true');q=s.add_parser('compare');q.add_argument('name');q.add_argument('--earlier')
  q=s.add_parser('review');q.add_argument('name');q.add_argument('do',nargs='?',default='build',choices=['build','status','verify','suggest']);s.add_parser('selftest');a=p.parse_args()
  if a.c=='setup':ok=setup(a)
  elif a.c=='new':ok=new(a) is None
@@ -240,7 +227,8 @@ def main():
   elif a.c=='build':ok=build(f,a.draft,a.views)
   elif a.c=='part':ok=part(f,a.parts)
   elif a.c=='paint':ok=paint(f,a.draft,a.views)
-  elif a.c=='check':ok=check(f)
+  elif a.c in('check','full'):ok=check(f,a.fast)
+  elif a.c=='light':ok=light(f,a.fast)
   elif a.c=='finish':sys.path.insert(0,str(CHECKS));ok=finish(f,a.keep)
   elif a.c=='compare':compare(f,a.earlier)
   elif a.c=='review':

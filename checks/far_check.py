@@ -76,8 +76,9 @@ def bent(G,L,p,l,n=(11,7)):
  un=lambda v:np.asarray(v,float)/np.linalg.norm(v);c=np.array(p['at'],float);z=un(p['normal']);y=un(p['up']);x=np.cross(y,z);W,H=p.get('whole',p['size']);up=min(.03,max(W,H)*.6+.004)
  if H>W:n=n[::-1]
  P_=c+z*up;O=np.array([P_+x*W*i+y*H*j for i in np.linspace(-.47,.47,n[0]) for j in np.linspace(-.47,.47,n[1])]);A={}
- def front(M,i,t,k,want): # the face that is seen where the print should be, not what lies a hair behind it
-  T=M['T'][k];return np.cross(T[1]-T[0],T[2]-T[0])@z>0 and (abs(t-want)>.002,t if abs(t-want)<=.002 else abs(t-want))
+ deep=max(.002,.012*np.ptp(G['T'].reshape(-1,3),axis=0).max()) # a far level may fill in the recess a label lies in, which brings the label forward
+ def front(M,i,t,k,want,near=.002): # the face that is seen where the print should be, not what lies a hair behind it
+  T=M['T'][k];return np.cross(T[1]-T[0],T[2]-T[0])@z>0 and (abs(t-want)>near,t if abs(t-want)<=near else abs(t-want))
  for i,t,f,uv,X in cast(G,O,-z,2*up):
   q=front(G,i,t,f,up)
   if q and (i not in A or q<A[i][4]):A[i]=(t,f,uv,X,q)
@@ -86,7 +87,7 @@ def bent(G,L,p,l,n=(11,7)):
  B={}
  for i,t,k,uv,_ in cast(L,O,-z,2*up):
   if i in A and abs(t-A[i][0])<.012:
-   q=front(L,i,t,k,A[i][0])
+   q=front(L,i,t,k,A[i][0],deep)
    if q and (i not in B or q<B[i][3]):B[i]=(t,k,uv,q)
  for i,(t,k,uv,_) in B.items(): # which spot of the closest level wears the paint seen here
   s=uv-a;u=(s[:,0]*f[:,1]-s[:,1]*f[:,0])/D;v=(e[:,0]*s[:,1]-e[:,1]*s[:,0])/D;ok=np.flatnonzero((u>=-.02)&(v>=-.02)&(u+v<=1.02)&(M==L['mat'][k]))
@@ -179,6 +180,7 @@ def test():
   for a,m in A:g['uv'][n:n+len(a)]=(a[...,:2]+.1)/.2;n+=len(a)
   return g
  st=dict(prints=[dict(name='plate',at=[0,0,.0203],normal=[0,0,1],up=[0,1,0],size=[.07,.036],why='test')]);assert not bends(two(back,tag),two(back,tag),st,3) and any('not there' in q for q in bends(two(back,tag),two(back),st,3)),'a big label that is gone far away'
+ up=two(back,tag);up['T']=up['T'].copy();up['T'][-len(tag[0]):]+=(0,0,.0022);assert not bends(two(back,tag),up,st,2),'a label whose recess was filled in lies a little further out, but it is there'
  z=good['T'].copy();assert not crumbs(z)[1];z[4,2]=z[4,1];assert crumbs(z)[1]==1,'a triangle without any size'
  print('self test ok')
 if __name__=='__main__':

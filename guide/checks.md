@@ -1,6 +1,34 @@
 # The checks
 
-`python remaster.py check NAME` measures the finished files. Reports are in `checks/`.
+There are two checks. Reports are in `checks/`.
+
+| | `python remaster.py light NAME` | `python remaster.py full NAME` |
+|---|---|---|
+| asks | is anything wrong with the files themselves? | is every part, and every piece of it one can see, like the real item, and does it make sense there? |
+| needs | only the finished model and `fit.json` | the parts list, photos and sizes in `drawings.json` as well |
+| takes | under a minute | one to a few minutes |
+| when | any time: after a change of paint or labels, before showing anybody a picture, for a quick look at an old model | before a model counts as finished. `build` and `finish` run it, and `check` is the same command |
+| look at | `checks/light.jpg`: six sides, four levels, every label close up, every map | `checks/full.html`: each part's photo, the model beside it and all that was found on it. It holds other people's photos, so it is never published |
+
+`FAIL` has to be repaired. `LOOK` is for your own eyes: the script saw something it cannot judge.
+
+**The light check** covers:
+
+- maps: color, normal and roughness/metal are there, in the right slot, of the right sheet and the same as in `maps/`; the normal map is not upside down (DirectX); no black holes, no missing-texture pink, no single roughness value; the far levels wear the same pictures
+- text: every row of `prints` is looked at square on and read by a text reader (the one in Windows, or tesseract). It fails when it is blank, faint, too small, mirrored, upside down or says something else than `text`
+- labels: the place in `prints` cuts through no letters and hangs over no edge; words that stand on no list are named; words from `never_print` in `rules.json` fail
+- places: nothing floats, sinks or flickers, all levels have the same size and place, and fewer triangles each
+- textures: nothing flat, stretched, unpainted or broken off at a join
+
+Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "case_back*"` (the piece it belongs on), `"worn": true` (rubbed off on the real one too), `"moulded": true` (raised letters without paint), `"symbol": true` (no words), `"turned": "why"` (upside down on the real one).
+
+**The full check** runs the light check and everything in the table below, puts each complaint on the part it is about, and then asks of every part in `drawings.json`:
+
+- does every piece one can see belong to a part, and was it compared with the photo?
+- `"does"`: what is the real one for? Whoever cannot say that has not understood the part, or it does not belong there
+- `"held_by"`: which parts hold it? They have to touch on the model. `"world"` stands for the ground, a wall or a part of another model. A part that touches nothing needs `"hangs"` with the reason
+
+If the shape was built again after the game file was made, both checks say so instead of judging the wrong pieces.
 
 | check | fails when | extra list |
 |---|---|---|
@@ -19,7 +47,7 @@
 | nothing skipped | a button, key, knob, wheel, lever or pedal is not in `moving`, a cushion not in `cushions`, a lamp or screen not in `lit`, a socket not in the sockets file, and no reason is given; a raised symbol is sunk or hovers. An empty list is never a pass | rows in `fit.json`, or `still`, `unpadded`, `unlit`, `nosocket`, `inlaid`: `{"piece*": "why"}`; `listed_check.py --fill MODEL` measures the rows for `moving` |
 | photo match | a button, key or switch has no open slot round it, or the slot is not as wide and deep as on its photo; a part has no photo of its own (one that shows this part alone), two parts share a picture, or the finished shape does not measure like its photo: outline, sizes, gaps, and what stands level, proud or sunk; pieces that meet in view without a word about how they stand to each other; the pictures of model and photo side by side (`proof/match`) were not looked at since the last change | in `drawings.json`, on every part: `own_photo` (`source`, `shows`, `file`, or `crop_of`, `box`, `looked`) and `match` (`photo`, `box`, `front`, `level`, `gap`, `size`, `outline`, `without`: pieces that were off when the photo was made, each with how one sees that); in `match.json` what was compared. `python checks/match_check.py` without a model explains every field |
 | round shapes | a cast, forged, moulded or pressed part is built from simple flat shapes: too little of its surface is curved, it faces few directions, it is a box or one straight extrusion, a large piece of it is a plain block, or a radius read off the photo is missing | in `drawings.json`, on every part: `made`, `curves` (`on`, `mm`, `seen`), `flat` with what the photo shows. Rebuild the part as one body with rounded joins (`kit/cast.py`), do not only soften its edges |
-| outline | a part, turned until it is seen the way its shop photo was taken, overlaps the outline in the photo by less than 0.92 | in `match`: `pose_photos` (all pictures of this part alone, from different sides; one must reach 0.92, every one 0.85), `pose_pieces` (`!name` leaves a piece out), `pose_leave` (areas of the photo to ignore) and `pose_least`, both with `pose_why`, `pose_from` (`[where the camera looks, up in the photo]`: give it whenever front and back have the same outline, or the part is judged the wrong way round and passes), `pose_skip` with the reason. Pictures in `proof/pose`: look at them, an overlap says nothing about what lies inside the outline |
+| outline | (with several photos, the view found here also turns the model for `photo match`) a part, turned until it is seen the way its shop photo was taken, overlaps the outline in the photo by less than 0.92 | in `match`: `pose_photos` (all pictures of this part alone, from different sides; one must reach 0.92, every one 0.85), `pose_pieces` (`!name` leaves a piece out), `pose_leave` (areas of the photo to ignore) and `pose_least`, both with `pose_why`, `pose_from` (`[where the camera looks, up in the photo]`: give it whenever front and back have the same outline, or the part is judged the wrong way round and passes), `pose_skip` with the reason. Pictures in `proof/pose`: look at them, an overlap says nothing about what lies inside the outline |
 | texture runs | a part has no finish of its own, its color is off from its own photo, its skin is much lumpier, busier or flatter than on the photo, or the spot chosen on the photo lies across an edge or a print | in `drawings.json`, on every part: `paint` (`on`, `px`, `what`, `shine`, `tol`, `light`, `white`, `tinted`), one entry per material, or `same_as` / `hidden`. `python checks/paint_check.py` without a model explains every field; the pictures are in `proof/paint` |
 | parts list (only `finish`) | a part, fastener, finish or scan of the model did not get onto the list that later models reuse from | |
 | far levels | a far level shows a color the closest one does not have there, or lost one it had, or has another tint over a wide spot, such as brown board beside black vinyl; a hose, tube or post left its line or got too thin | `far` in `fit.json`: `{"at", "within", "why"}`; `away`: `{"side": "back", "why"}` for a side fixed to a wall or floor, where nobody can stand |

@@ -167,8 +167,9 @@ def plan(J,root='.'):
   for l in m.get('outline',[]):
    if len(l.get('px',[]))<4 or 'on' not in l:out.append(f'{w}: an outline needs on and at least four points (px)')
   nz=sum(('wide' in l)+('high' in l)+2*('mm' in l) for l in m.get('size',[]))
-  if small(q) and not (m.get('outline') or nz>1):out.append(f'{w}: trace its outline on the photo, or read two sizes off it')
-  if not small(q) and not (m.get('outline') or nz or m.get('level')):out.append(f'{w}: read at least one size, level or outline off the photo or drawing')
+  whole_=len(m.get('pose_photos',[]))>1 # pose_check lays the whole outline over two or more photos: more than any two sizes
+  if small(q) and not (m.get('outline') or whole_ or nz>1):out.append(f'{w}: trace its outline on the photo, or read two sizes off it')
+  if not small(q) and not (m.get('outline') or whole_ or nz or m.get('level')):out.append(f'{w}: read at least one size, level or outline off the photo or drawing')
   bt=m.get('buttons');moves=BUTTON.search(w) and not NOBUTTON.search(w)
   if moves and not bt:out.append(f'{w}: a button has an open slot round it: read its width off the photo (buttons: on, in, mm, deep)')
   if isinstance(bt,str) and len(bt)<20:out.append(f'{w}: buttons: say why there is no slot')
@@ -177,10 +178,15 @@ def plan(J,root='.'):
     if not {'on','in','mm'}<=set(l) or not 0<float(l.get('mm',0))<=6:out.append(f'{w}: a button needs on, in and the width of its slot in mm')
   if small(q) and len(q['pieces'])>1 and not m.get('level'):out.append(f'{w}: say how its pieces stand to each other: level, proud or sunk, in mm (level)')
  return out,n
+def seen_from(poses,q,least=.86):
+ "Where the camera of the part's own photo stood, off proof/pose.json; None when the outline did not fit well enough."
+ v=poses.get(q['part'],{}).get('views',{}).get(Path((q.get('match') or {}).get('photo','')).stem);f=np.asarray(q['match']['front'],float);return v if v and v['iou']>=least and f@np.asarray(v['front'])>.35*np.linalg.norm(f) else None # an outline can fit just as well from behind: the side has to agree
 class Front:
  "The model seen from one side without perspective: for every point the height of the nearest surface, its piece and its slope."
- def __init__(s,T,N,own,front,res=260,pad=.12):
-  w=np.asarray(front,float);w/=np.linalg.norm(w);u=np.cross((0,0,1) if abs(w[2])<.9 else (0,1,0),w);u/=np.linalg.norm(u);s.B=np.stack([u,np.cross(w,u),w],1);Q=T@s.B;q=Q[own].reshape(-1,3);lo,hi=q.min(0),q.max(0);e=(hi-lo)[:2].max();h=s.h=max(e/res,.05);lo=lo[:2]-e*pad;hi_=hi[:2]+e*pad;s.lo=lo;W,H=(np.ceil((hi_-lo)/h).astype(int)+1)
+ def __init__(s,T,N,own,front,res=260,pad=.12,turn=0.,up=None): # turn = degrees the part sits turned on the model against its upright photo, clockwise as the photo sees it
+  w=np.asarray(front,float);w/=np.linalg.norm(w);u=np.cross((0,0,1) if abs(w[2])<.9 else (0,1,0),w);u/=np.linalg.norm(u);v_=np.cross(w,u);t_=np.radians(turn);u,v_=np.cos(t_)*u-np.sin(t_)*v_,np.sin(t_)*u+np.cos(t_)*v_;
+  if up is not None:v_=np.asarray(up,float);v_-=w*(v_@w);v_/=np.linalg.norm(v_);u=np.cross(v_,w) # the view pose_check found for this photo
+  s.B=np.stack([u,v_,w],1);Q=T@s.B;q=Q[own].reshape(-1,3);lo,hi=q.min(0),q.max(0);e=(hi-lo)[:2].max();h=s.h=max(e/res,.05);lo=lo[:2]-e*pad;hi_=hi[:2]+e*pad;s.lo=lo;W,H=(np.ceil((hi_-lo)/h).astype(int)+1)
   Z=np.full((H,W),-1e9);I=np.full((H,W),-1);a,b=Q[...,:2].min(1),Q[...,:2].max(1);k=np.flatnonzero((b>=lo).all(1)&(a<=hi_).all(1)&(Q[...,2].min(1)<hi[2]+60))
   for i in k:
    t=Q[i];i0,j0=np.maximum(np.ceil((a[i]-lo)/h).astype(int),0);i1,j1=np.minimum(np.floor((b[i]-lo)/h).astype(int),(W-1,H-1))+1
@@ -261,6 +267,7 @@ def slot(T,N,k,panel,front,mm,turned=0):
  g=(~a)&(d<3*mm+1.5)&(deep>.5)&(F.Z>-1e8);rim=nd.binary_dilation(a)&~a;L,_=nd.label(g);g=np.isin(L,np.setdiff1d(L[nd.binary_dilation(a,iterations=3)&g],[0]));near=nd.distance_transform_edt(~g)*h<max(.35,1.6*h);open_=float(near[rim].mean());wide=float(g.sum()*h*h/max(rim.sum()*h*1.12*max(open_,.05),1e-6));return wide,float(np.percentile(deep[g],75)) if g.any() else 0.,open_
 def key(T,N,own):v=np.round(np.sort(T[np.isin(N,own)].reshape(-1,3),axis=0),1);return hashlib.sha1(v.tobytes()).hexdigest()[:10]
 def measure(J,T,N,folder=None,looked=None):
+ f_=Path(folder)/'proof/pose.json' if folder else None;poses=json.loads(f_.read_text(encoding='utf8')) if f_ and f_.is_file() else {}
  out=[];n=0;said={};names=sorted(set(N)-{''});parts=[q for q in J.get('parts',[]) if q.get('pieces')]
  for q in parts:
   for l in (q.get('match') or {}).get('level',[]):said.setdefault(q['part'],[]).append((l['a'],l['b']))
@@ -280,7 +287,10 @@ def measure(J,T,N,folder=None,looked=None):
   if not own:out.append(f'{w}: none of its pieces is on the model');continue
   off=m.get('without') or {};T,N=T0,N0 # what had been taken off when the photo was made does not stand in the way here either
   if off:s_=np.array([not (fits(k,list(off)) and k not in own) for k in N0]);T,N=T0[s_],N0[s_]
-  n+=1;F=Front(T,N,np.isin(N,own),m['front']);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
+  v_=seen_from(poses,q) # the photo's own direction, when pose_check could work it out
+  if v_ and not any(not fits(k,q['pieces']) for z in hang for k in names if fits(k,z)):s_=np.isin(N,own);T,N=T[s_],N[s_] # a loose part on an even background
+  view=dict(front=v_['front'],up=v_['up']) if v_ else dict(front=m['front'],turn=m.get('turn',0))
+  n+=1;F=Front(T,N,np.isin(N,own),**view);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
   for l in m.get('level',[]):
    a,b=side(l['a']),side(l['b']);v=F.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
    if v is None:out.append(f"{w}: {l['a']} and {l['b']} do not meet in view, the photo shows them side by side")
@@ -293,7 +303,7 @@ def measure(J,T,N,folder=None,looked=None):
    V=F
    if 'of' in l: # the part it is compared with may reach far beyond this one: look at both whole
     big=[k for k in names if fits(k,l['of']) and (not m.get('side') or fits(k,m['side']))]
-    if set(big)-set(own):V=Front(T,N,np.isin(N,own+big),m['front'],res=420)
+    if set(big)-set(own):V=Front(T,N,np.isin(N,own+big),res=420,**view)
    side_=lambda z:V.mask(z)&(V.mask(m['side']) if m.get('side') else True);a=side_(l['on'])
    if not a.any():out.append(f"{w}: {l['on']} cannot be seen from the side the photo looks at");continue
    e=np.ptp(hull(V,a),axis=0)+V.h

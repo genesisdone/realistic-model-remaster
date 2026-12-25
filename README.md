@@ -60,6 +60,8 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | `python remaster.py build chair --draft` | the whole model at half texture size |
 | `python remaster.py build chair` | the finished model, checks and pictures |
 | `python remaster.py compare chair` | old beside new, same camera and light |
+| `python remaster.py light chair` | the quick look, about a minute: text, labels, places, textures and maps |
+| `python remaster.py full chair` | the strict look: every part and every visible piece beside the real one, with a page to read |
 | `python remaster.py finish chair` | every check once more, then the build's leftovers are deleted |
 
 `python remaster.py` lists the rest. The finished files are in `props/chair/game/`: `Chair_LOD0.glb` to `Chair_LOD3.glb`, with color, normal, roughness, metal and shade textures inside. The original may be glb, gltf, obj, fbx, stl, ply or blend.
@@ -105,6 +107,8 @@ A new prop should end with every check passing.
 [SR2 remodelling](https://genesisdone.github.io/sr2-remodelling/) remakes every model of Saints Row 2 with this. You can claim one and join.
 
 ## Changes
+
+**25 December 2026.** Two checks to choose from. `light` looks at the files in about a minute: can every label be read, does it say the right thing, does it sit where it should, are the maps in the right slots and the right way round. `full` goes part by part beside the real item and also asks whether every visible piece was compared, what each part is for and what holds it. In the parts list each part now says so itself, as `does` and `held_by`. The far level check no longer misses a label whose recess was filled in.
 
 **23 December 2026, night.** `far` now fails a model whose labels bend, slide or disappear at a distance, and the kit keeps flat pieces from sliding when their outline gets fewer corners. In `fit.json`, a label wrapped round a curved part can name its true size as `whole`. `pieces` fails parts that get too thin to see far away, and the curve check no longer flags real nuts and folds.
 

@@ -4,6 +4,7 @@ Written down in drawings.json beside model.json, or as "drawings" in plan.json:
 {"documents": [{"kind": "parts drawing", "title": "...", "source": "https://...", "page": "page 19, figure 5", "shows": "what was read from it"}],
  "parts": [{"part": "rear sway bar, 5482", "drawing": "page 19", "pieces": ["swayR"], "joins": "runs through two rubber bushes, each clamped to the axle by a bracket", "seen_in": "photo undercarriage 12"}, {"part": "oil pump, 6600", "drawing": "page 6", "left_out": "inside the closed timing cover"}]}
 joins is worked out while planning: how the part meets its neighbours (one pressing with it, bolted through an ear, clipped, pushed in, what closes the corner), and seen_in names the photo or page that shows that very joint.
+does says what the real part is for ("keeps the car level in a bend"), and held_by names the parts that hold it, by their names in this list, or "world". full_check.py measures on the finished model that they touch.
 --plan is the check before any shaping: a new model may not be shaped until it passes.
 THE PARTS LIST COMES FIRST, before sizes, photos and shape: documents[0] is the maker's parts list ("kind": "parts list") with its page, and every part carries its "number" from it (or "none: why"). Sizes and photos are then looked up under that number. Until the list is there, no other planning check says anything else.
 No parts list exists: "no_parts_list": {"looked": ["three places or more"], "used": "what the parts were listed from instead"}.
@@ -59,6 +60,7 @@ def judge(J,names,plan=False):
   lost=[k for k in q.get('pieces',[]) if not fnmatch.filter(names,k)]
   if lost:out.append(f"{w}: the model has no piece {', '.join(lost)}")
   if hit and (len(str(q.get('joins','')))<15 or len(str(q.get('seen_in','')))<3):out.append(f'{w}: say in joins how it meets its neighbours, and in seen_in which photo or page shows that joint')
+  if plan and q.get('pieces') and len(re.sub(r'\W','',str(q.get('does',''))))<12:out.append(f'{w}: what is the real one for? Say it in a few words as does, before it is shaped')
   if not hit and not lost and len(str(q.get('left_out','')))<15:out.append(f'{w}: is on the real one, but neither on the model nor explained in left_out')
  more=[] if plan else sorted({re.sub(r'\d+$','',n) for n in names if n not in use})
  if L and more:out.append(f"{len(more)} kinds of piece that no part of the list covers: {', '.join(more[:40])}"+(' ...' if len(more)>40 else ''))
@@ -69,10 +71,10 @@ def test():
  bad=[None,{},dict(documents=[],parts=P),dict(documents=[dict(D,page='')],parts=P),dict(documents=[dict(D,source='https://x.com/images/search?q=a')],parts=P),dict(documents=[dict(D,kind='photo')],parts=P),dict(documents=[dict(D,kind='service manual')],parts=P),dict(documents=[D],parts=[]),dict(documents=[D],parts=P[:1]),dict(documents=[D],parts=P+[dict(part='spring',drawing='page 19')]),dict(documents=[D],parts=P+[dict(part='cap',drawing='page 19',pieces=['cap'])]),dict(documents=[D],parts=P+[dict(part='clip',pieces=['bar'])]),dict(documents=[],none_found=dict(looked=['one']),parts=P),dict(documents=[D],parts=P[1:]+[dict(part='bar',drawing='page 19',pieces=['bar'])]),dict(documents=[D],parts=P[1:]+[dict(P[0],seen_in='')])]
  for q in good:assert not judge(q,n),judge(q,n)
  for q in bad:assert judge(q,n),q
- PL=dict(D,kind='parts list',title='Axle parts');N=[dict(q,number='5482-A') for q in P];p=dict(documents=[PL,D],parts=N)
+ PL=dict(D,kind='parts list',title='Axle parts');N=[dict(q,number='5482-A',does='holds the axle in its place') for q in P];p=dict(documents=[PL,D],parts=N)
  assert not judge(p,[],True),judge(p,[],True)
  assert not judge(dict(documents=[D],parts=N,no_parts_list=dict(looked=['maker site','archive','dealer'],used='listed from the exploded drawing, page 19')),[],True)
- for q in(None,g,dict(p,documents=[D]),dict(p,documents=[D,PL]),dict(p,documents=[dict(PL,page=''),D]),dict(p,parts=P),dict(p,parts=[dict(N[0],number='none')]+N[1:]),dict(p,parts=bad[-1]['parts']),dict(p,no_parts_list=dict(looked=['web'],used='x'),documents=[D])):assert judge(q,[],True),q
+ for q in(None,g,dict(p,documents=[D]),dict(p,documents=[D,PL]),dict(p,documents=[dict(PL,page=''),D]),dict(p,parts=P),dict(p,parts=[dict(N[0],does='')]+N[1:]),dict(p,parts=[dict(N[0],number='none')]+N[1:]),dict(p,parts=bad[-1]['parts']),dict(p,no_parts_list=dict(looked=['web'],used='x'),documents=[D])):assert judge(q,[],True),q
  assert len(judge(dict(p,documents=[D],parts=P),[],True))==1,'while the list is missing nothing else is said'
  with tempfile.TemporaryDirectory() as t:
   d=Path(t);(d/'art').mkdir();(d/'art/pieces.json').write_text(json.dumps({'0':n}));assert judge(load(d),pieces(d));(d/'plan.json').write_text(json.dumps(dict(drawings=g)));assert not judge(load(d),pieces(d))
