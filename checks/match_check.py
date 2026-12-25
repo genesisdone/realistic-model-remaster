@@ -5,6 +5,9 @@ Every part has its OWN photo: one that shows this part alone (a parts shop, a te
  "own_photo": {"source": "page it is on", "shows": "part number or name, which side", "file": "local copy, if there is one"}
  It must be GOOD: at least 250 pixels of real detail across the part (an enlarged thumbnail has none), and not dark. Go by the part number to the shop's product page, take its large pictures from every side it shows, and open the full-size file on repair pages, not the preview. A worse one only with
  "only_photo": {"why": "why nothing better exists", "looked": ["three or more places searched, with the part number"]}
+ And it must SHOW the part: whole, not behind other parts, no letters or lines drawn over it. Look at it and write down what you see:
+ "own_photo": {..., "shown": {"share": 0.95, "covered": "nothing", "marks": "none"}}   share of the part's visible side that is really seen. Under 0.8, cut off by the picture's edge, or with marks on it, it is refused. The tool looks for cut edges and drawn lines itself.
+ One side is not enough for a cast, forged or moulded body: two more photos from other sides ("sides": [{"file", "source", "shows"}], or "pose_photos" in match).
  Only when nobody shows it alone, a close crop of the built-in part: {"crop_of": "photo", "box": [x0, y0, x1, y1], "source": "page", "looked": ["two or more places searched for it alone"]}. No two parts may share a picture or a crop.
 A list of features says that a part is there, not that it is right: a grip that stands proud of its frame passes it although the photo shows the two level. So every part is measured off its close-up BEFORE it is shaped, and the finished shape is measured the same way and laid beside the photo.
 In drawings.json, on every part that has pieces:
@@ -75,6 +78,48 @@ def good_photo(J,root='.'):
   n=detail_of(i);L=cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2LAB)[...,0];say='look the part up by its number and take the large pictures of its product page, or write only_photo with three places searched'
   if n<LEAST:out.append(f'{w}: its photo {f.name} holds only {n} pixels of real detail across the part ({LEAST} at least): {say}')
   elif np.percentile(L,75)<DIM:out.append(f'{w}: its photo {f.name} is too dark to read its shape: {say}')
+ return out
+def cut_off(i):
+ "On a plain background: which edges of the picture cut through the part?"
+ import cv2 as cv
+ h,w=i.shape[:2]
+ if min(h,w)<60:return []
+ g=i.max(2);dark=lambda v:np.percentile(v,95)<26;x0=y0=0;x1,y1=w,h # thin black bars at the sides come from the picture viewer, not from the photo
+ while x0<w*.05 and dark(g[:,x0]):x0+=1
+ while x1>w*.95 and dark(g[:,x1-1]):x1-=1
+ while y0<h*.05 and dark(g[y0]):y0+=1
+ while y1>h*.95 and dark(g[y1-1]):y1-=1
+ i=i[y0+2*(y0>0):y1-2*(y1<h),x0+2*(x0>0):x1-2*(x1<w)];h,w=i.shape[:2]
+ L=cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2LAB);t=max(2,min(h,w)//100);S={'top':L[:t].reshape(-1,3),'bottom':L[-t:].reshape(-1,3),'left':L[:,:t].reshape(-1,3),'right':L[:,-t:].reshape(-1,3)};A=np.concatenate(list(S.values()));b=np.median(A,0)
+ if (np.linalg.norm(A-b,axis=1)<5).mean()<.6:return [] # no plain background: only the eye can tell
+ return [k for k,v in S.items() if (np.linalg.norm(v-b,axis=1)>14).mean()>.22]
+def drawn_on(i):
+ "Letters, arrows and frames somebody drew over the photo: thin strokes of one pure color that no real surface has."
+ import cv2 as cv
+ k=min(1.,900/max(i.shape[:2]));i=cv.resize(i,None,fx=k,fy=k,interpolation=cv.INTER_AREA) if k<1 else i;H=cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2HSV);pure=((H[...,1]>.86)&(H[...,2]>.8)).astype('uint8');out=[]
+ for n,(a,b) in dict(red=(345,15),yellow=(50,68),green=(95,145),blue=(215,250),pink=(290,335)).items():
+  m=pure*(((H[...,0]>=a)|(H[...,0]<=b)) if a>b else ((H[...,0]>=a)&(H[...,0]<=b))).astype('uint8');thick=cv.morphologyEx(m,cv.MORPH_OPEN,np.ones((9,9),'uint8'));thin=int((m&(1-cv.dilate(thick,np.ones((5,5),'uint8')))).sum())
+  if thin>.0015*m.size and thin>.5*m.sum():out.append(n)
+ return out
+def shown(J,root='.'):
+ "Does the photo show the part itself, or something else in front of it?"
+ import cv2 as cv
+ out=[]
+ for q in J.get('parts',[]):
+  m=q.get('match') if isinstance(q.get('match'),dict) else {};o=q.get('own_photo') or {}
+  if not q.get('pieces') or m.get('hidden') or m.get('same_as') or not o:continue
+  w=q['part'];y=q.get('only_photo') or {};only=len(str(y.get('why','')))>24 and len([x for x in y.get('looked',[]) if len(str(x))>7])>=3;s=o.get('shown');say='find a photo that shows the part itself, or write only_photo with three places searched'
+  if not isinstance(s,dict) or not isinstance(s.get('share'),(int,float)) or not str(s.get('covered','')).strip() or not str(s.get('marks','')).strip():out.append(f'{w}: look at its photo and write how much of the part it shows (own_photo: shown: share, covered, marks)');continue
+  if only:continue
+  if s['share']<.8:out.append(f"{w}: its photo shows only {s['share']:.0%} of it, behind {s['covered']}: {say}")
+  f=next((p for v in(o.get('file'),m.get('photo')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR) if f else None
+  if i is not None and not o.get('crop_of'):
+   c=cut_off(i);d=drawn_on(i)
+   if c and len(str(s.get('edge','')))<15:out.append(f"{w}: the {' and '.join(c)} edge of the picture cuts through the part ({f.name}): {say}; if only something else is cut there, say what (shown: edge)")
+   if d and str(s['marks']).strip().lower() in('none','no','nothing'):out.append(f"{w}: thin pure {' and '.join(d)} lines lie over its photo ({f.name}), yet marks says none: {say}; if they belong to the part, say so in marks")
+  if q.get('made') in('cast','forged','moulded') and not small(q):
+   n={str(o.get('file') or o.get('source'))}|{str(v) for v in m.get('pose_photos',[])}|{str(v.get('file') or v.get('source')) for v in q.get('sides',[]) if isinstance(v,dict) and len(str(v.get('shows','')))>5}
+   if len(n)<3:out.append(f"{w}: a {q['made']} body has shape on every side, and only {len(n)} side{'s have' if len(n)>1 else ' has'} a photo: add photos from other sides (sides: file, source, shows) until there are three")
  return out
 def own_photos(J,root='.'):
  "Every part on its own picture; a crop of a wider one only after looking for it alone."
@@ -293,7 +338,7 @@ def run(d,planning=False,shape=None):
  d=Path(d).resolve();J=load(d)
  if not J:return ['no drawings.json: measure the parts off their photos first'],0
  out,n=plan(J,d)
- out=own_photos(J,d)+good_photo(J,d)+out
+ out=own_photos(J,d)+good_photo(J,d)+shown(J,d)+out
  if planning:return out,n
  if shape:z=np.load(shape,allow_pickle=True);G=(z['T'].astype(float)*1000,np.array([kindname(k) for k in z['N'].astype(str)],dtype=object))
  else:
@@ -339,6 +384,14 @@ def test():
   thumb=cv.resize(cv.resize(big,(110,110),interpolation=cv.INTER_AREA),(700,700),interpolation=cv.INTER_CUBIC);pics=dict(sharp=big,thumb=thumb,dark=np.uint8(big*.13));K=lambda n,**k:good_photo(dict(parts=[dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png'),**k)]),t)
   for n,i in pics.items():cv.imwrite(f'{t}/{n}.png',i)
   assert not K('sharp'),K('sharp');assert not K('thumb',match=dict(pose_photos=['sharp.png'])),'a second sharp picture';assert K('thumb',match=dict(pose_photos=['thumb.png'])),'a second thumbnail';assert K('thumb'),'an enlarged thumbnail';assert K('dark'),'a dark picture';assert K('thumb',only_photo=dict(why='nothing',looked=['one shop'])),'a lazy excuse';assert not K('thumb',only_photo=dict(why='discontinued before the web, no shop pictures it',looked=['shop one 123','shop two 123','forum teardown page']))
+  part=np.full((400,500,3),250,'uint8');cv.ellipse(part,(250,200),(170,120),0,0,360,(90,95,100),-1);cv.circle(part,(250,200),60,(40,42,44),-1);mark=part.copy();cv.putText(mark,'bolt here',(120,120),0,1.4,(0,0,255),3);cv.arrowedLine(mark,(140,140),(240,190),(0,0,255),3);red=part.copy();cv.circle(red,(250,200),90,(20,20,240),-1);bars=cv.copyMakeBorder(part,0,0,9,9,cv.BORDER_CONSTANT,value=(0,0,0))
+  for n,i in dict(whole=part,cut=part[:,200:],mark=mark,red=red,bars=bars).items():cv.imwrite(f'{t}/{n}.png',i)
+  fine=dict(share=.95,covered='nothing',marks='none');V=lambda n,s=fine,**k:shown(dict(parts=[dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png',**({'shown':s} if s else {})),**k)]),t);why=dict(only_photo=dict(why='out of production, no shop shows it from this side',looked=['parts shop one','repair page two','video three']))
+  for n in('whole','red','bars'):assert not V(n),(n,V(n))
+  assert V('whole',None) and V('cut') and V('mark') and V('whole',dict(fine,share=.5,covered='the fan and two hoses')),'a photo that hides the part'
+  assert not V('cut',dict(fine,edge='only the pipe beside it is cut')) and not V('whole',dict(fine,share=.5,covered='the fan'),**why)
+  assert V('whole',made='cast') and not V('whole',made='cast',sides=[dict(file='b.png',shows='from the rear'),dict(file='c.png',shows='from below')]),'a casting from one side only'
+ print('photo shows the part: 3 whole ones pass; covered, cut off, drawn on, unsaid and one-sided ones fail')
  print('photo quality: a sharp one passes, an enlarged thumbnail, a dark one and a lazy excuse fail')
  print(f'buttons: 1 true slot passes, also seen from a slant, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
 if __name__=='__main__':

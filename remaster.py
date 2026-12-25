@@ -112,8 +112,8 @@ def build(f,draft,views):
  if not any((f/'game').glob('*_LOD0.glb')):
   code,o=python(CHECKS/'drawings_check.py','--plan',f)
   if code and 'parts list comes first' in o:say(o);raise SystemExit('Start with the parts list. Nothing else is looked up or shaped before it (see guide/plan.md, step 1).')
-  c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);c4,o4=python(CHECKS/'paint_check.py','--plan',f);c5,o5=python(CHECKS/'size_check.py','--plan',f);code=code or c2 or c3 or c4 or c5
-  if code:say(o,o2,o3,o4,o5);raise SystemExit('Plan first: write down the drawings, the parts, their published sizes and how each one joins its neighbours (see guide/plan.md), then build.')
+  c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);c4,o4=python(CHECKS/'paint_check.py','--plan',f);c5,o5=python(CHECKS/'size_check.py','--plan',f);c6,o6=python(CHECKS/'form_check.py','--plan',f);code=code or c2 or c3 or c4 or c5 or c6
+  if code:say(o,o2,o3,o4,o5,o6);raise SystemExit('Plan first: write down the drawings, the parts, their published sizes and how each one joins its neighbours (see guide/plan.md), then build.')
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)
  with step('Bake places, directions and shading'):blender('bake.py',cwd=f,makes=f"art/{list(config(f)['sheets'])[-1]}_on.npy",env=env)
  ok=paint(f,draft,views);say(f'Finished in {time.time()-t:.0f} s');return ok
@@ -130,6 +130,7 @@ def check(f):
  J.append(('detail','detail_check.py',[f],'handles, switches, speakers and the like have what their close-ups show'))
  J.append(('nothing skipped','listed_check.py',[f],'everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'))
  J.append(('photo match','match_check.py',[f],'every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'))
+ J.append(('round shapes','form_check.py',[f],'cast, forged, moulded and pressed parts are as round as the real ones, not put together from boxes'))
  J.append(('outline','pose_check.py',[f],"every part lies on its photo's outline when it is seen through the photo's own camera"))
  J.append(('texture runs','paint_check.py',[f],'every part has its own finish, and it looks like its own photo'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
@@ -189,7 +190,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','size_check.py --test','match_check.py --test','pose_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
+ J=['test_part_review.py','plan_check.py --test','facet_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','form_check.py --test','size_check.py --test','match_check.py --test','pose_check.py --test','../kit/lettering.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok

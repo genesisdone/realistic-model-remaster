@@ -33,6 +33,14 @@ def look(a,m=None,big=900.):
  import cv2 as cv
  a=np.asarray(a);m=np.ones(a.shape[:2],bool) if m is None else m;L=cv.cvtColor(np.float32(a)/255,cv.COLOR_BGR2LAB);g=L[...,0];s=max(1.,big/130);w=cv.GaussianBlur(m.astype('f'),(0,0),s)+1e-6;d=(g-cv.GaussianBlur(np.where(m,g,0).astype('f'),(0,0),s)/w)[m];c=np.median(L[m],0)
  return c,float(100*np.sqrt(np.mean(np.clip(d,*np.percentile(d,(2,98)))**2))/(max(c[0],DARK)+12))
+def calm(a,m,size,big=900.):
+ "Skin of the calmer places of a part, in windows as large as the spot on the photo: a spot is laid on an even place, so grooves, ribs and edges of the part must not count against it."
+ import cv2 as cv
+ a=np.asarray(a);n=int(max(14,min(size)));V=[];M=m.astype('f');ys,xs=np.where(m)
+ for y in range(ys.min(),ys.max()-n+2,max(4,n//2)):
+  for x in range(xs.min(),xs.max()-n+2,max(4,n//2)):
+   if M[y:y+n,x:x+n].mean()>.97:V.append(look(a[y:y+n,x:x+n],None,big)[1])
+ return float(np.percentile(V,25)) if len(V)>=6 else look(a,m,big)[1]
 def edge(a):
  "Does a spot lie across two materials? Its color then falls into two clearly separate groups."
  import cv2 as cv
@@ -96,7 +104,7 @@ def judge(name,e,a,b):
   l,c=b[0][0]-a[0][0],np.linalg.norm(b[0][1:]-a[0][1:]);out.append(f'{name}: {w} is '+', '.join(q for q in(('too light' if l>0 else 'too dark') if abs(l)>.5*c else '','another tint' if c>.5*abs(l) else '') if q)+f' (color off by {d:.0f}, {t:.0f} allowed; lightness {a[0][0]:.0f} on the photo, {b[0][0]:.0f} on the part)')
  if a[1] is None:return out # too few pixels on the photo to tell its skin
  if b[1]>2.2*a[1]+2.5:out.append(f'{name}: {w} is much lumpier or busier than on the photo (skin {b[1]:.1f}, photo {a[1]:.1f})')
- if a[1]>4 and b[1]<a[1]/5:out.append(f'{name}: {w} is flat, the photo shows a skin (skin {b[1]:.1f}, photo {a[1]:.1f})')
+ if a[1]>4 and b[-1]<a[1]/5:out.append(f'{name}: {w} is flat, the photo shows a skin (skin {b[1]:.1f}, photo {a[1]:.1f})')
  return out
 def gain(a,b,light=False):
  "How many times lighter each of red, green and blue of the paint must be (in linear light) for the part to have the color of the photo. Half the way, and grey, where the photo itself is washed out."
@@ -153,7 +161,7 @@ def run(d,want=()):
     _,m=mask(T,N,o==i,lst(e['on']),C[v]);w_=O/f'{s.stem}_{v}w.png';m=lit(m,read(w_) if w_.is_file() else None);r_=O/f'{s.stem}_{v}r.png'
     if m.sum()>150 and (best is None or m.sum()>2.5*best[1].sum()):best=read(O/f'{s.stem}_{v}.png'),m,read(O/f'{s.stem}_{v}c.png'),read(r_) if r_.is_file() else None
    if best is None:out.append(f'{q["part"]}: {lst(e["on"])[0]} cannot be seen on the picture of the part, although the photo shows it');continue
-   A=look(spot(ph,e['px']),None,big);A=(A[0],A[1] if min(spot(ph,e['px']).shape[:2])>=8 else None);mirrors=e.get('shine') in('mirror metal','bright metal','gloss');B=(look(best[2],best[1])[0],look(best[2] if mirrors else best[0],best[1])[1]);Z=shiny(q['part'],e,best[3],best[0],best[1]) # color without glare, skin with the lamps on
+   A=look(spot(ph,e['px']),None,big);A=(A[0],A[1] if min(spot(ph,e['px']).shape[:2])>=8 else None);mirrors=e.get('shine') in('mirror metal','bright metal','gloss');F=best[2] if mirrors else best[0];t_=900./big;B=(look(best[2],best[1])[0],calm(F,best[1],((e['px'][2]-e['px'][0])*t_,(e['px'][3]-e['px'][1])*t_)),look(F,best[1])[1]);Z=shiny(q['part'],e,best[3],best[0],best[1]) # color without glare, skin with the lamps on
    r=judge(q['part'],e,A,B);A=real(A[0],e.get('white'),e.get('shine'),B[0],e.get('tinted')),A[1];G=gain(A[0],B[0],len(str(e.get('light','')))>24);tone.append(dict(part=q['part'],on=lst(e['on']),gain=G,dark=bool(A[0][0]<38),off=round(float(np.linalg.norm(A[0]-B[0])),1)));out+=[m+(f'; its paint times {G[0]:.2f} {G[1]:.2f} {G[2]:.2f} (red, green, blue in linear light) would meet the photo' if ' lightness ' in m else '') for m in r]+Z;r=r+Z
    print(f'   {q["part"]}: {lst(e["on"])[0]}  color off {np.linalg.norm(A[0]-B[0]):.0f}, skin {"too few pixels" if A[1] is None else f"{A[1]:.1f}"} on the photo, {B[1]:.1f} on the part{"" if not r else "   <-- "}')
  (O/'tone.json').write_text(json.dumps(tone),encoding='utf8') # what a painter needs to bring every color onto its photo
@@ -172,6 +180,7 @@ def test():
  assert 'flat' in ' '.join(judge('x',e,look(tile(grey,330)),look(tile(grey,0)))),'a flat color where the photo has a skin'
  assert 'tint' in ' '.join(judge('x',e,a,look(tile((90,140,200),20)))),'brown for grey'
  assert not judge('x',{**e,'light':'the flash of this photo burns everything to white'},a,look(tile((95,95,95),20))) and judge('x',e,a,look(tile((95,95,95),20))),'a washed out photo needs its reason'
+ R_=np.full((300,300),True);G_=tile(grey,10,300);G_[:,::40]=20;G_[:,1::40]=20;assert calm(G_,R_,(20,20))<.5*look(G_,R_)[1] and 'lumpier' in ' '.join(judge('x',e,a,(look(G_)[0],calm(tile(grey,330,300),R_,(30,30))))),'grooves of the part do not count, leather does'
  s=lambda v:np.float32(np.where(np.array(v)<=.0031308,12.92*np.array(v),1.055*np.maximum(np.array(v),1e-9)**(1/2.4)-.055)*255);l=np.array((.2,.3,.1));k=np.array((1.8,.6,1.4));c=lambda v:look(np.tile(s(v),(60,60,1)))[0];x=gain(c(l*k),c(l));assert np.allclose(x,k[::-1],atol=.03),x;assert len(set(gain(c(l*4),c(l),True)))==1,'a washed out photo gives brightness only'
  W=np.full((200,200,3),250,np.uint8);W[:,120:]=90;m=np.ones((200,200),bool);assert lit(m,W).sum()==200*120 and lit(m,W*0).sum()==40000 and lit(m,None) is m,'shaded places do not count'
  two=tile(grey,5);two[:,100:]=30;assert edge(two) and not edge(tile(grey,60)),'a spot across an edge'

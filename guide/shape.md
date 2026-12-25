@@ -34,6 +34,8 @@ Loops: `rr(w, h, r)` and `ring(w, h, r)` are rounded rectangles, `circle(r, x, y
 
 Ready parts, after `exec(compile((K/'steel_file.py').read_text(encoding='utf8'),'steel_file.py','exec'))`: `slab` (folded sheet front), `pressed`, `label` (card holder), `pull`, `latch`, `lock`, `glide`.
 
+**Cast, forged and moulded bodies** (housings, blocks, pumps, grips, brackets with ribs): never a pile of boxes and slabs. Make them with `kit/cast.py`, outside Blender: you add bars, boxes, cylinders, outlines and bent pipes, each melting into the body over the fillet you give, and cut bores and pockets the same way. It writes four levels that stay true to the body. After `exec(compile((K/'castpiece.py').read_text(encoding='utf8'),'castpiece.py','exec'))`, `castpart(name, finish, file)` puts it into the model. The head of `kit/cast.py` shows a whole example.
+
 Read `kit/kit.py` for all arguments. It is short.
 
 ## model.json
