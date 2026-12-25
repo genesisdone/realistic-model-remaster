@@ -56,6 +56,8 @@ Change the shape and you must bake and paint again before export: a sheet painte
 
 A label that goes round a curve lies on many strips. Its texture must run on from strip to strip with no gap or overlap, or letters double at every seam. No check sees that. Render the label close up and read every word.
 
+Lay every word, number, label and logo with `p.letters(picture, W, H, a, b)`. It stops the painter when the print would come out as a mirror image on the model and says so when it stands on its head. On a piece whose front and back share one finish, `where` says which side carries the print. Then still look at each one close up. The Five-O's gearbox label and oil filter were both mirrored, and no check had seen it.
+
 Draw text with Pillow and `font('arialbd.ttf', size)`; a computer without that font gets a similar one. The examples show how to lay a picture on a flat place in mm. Keep the contrast at 7 to 1, or 4.5 to 1 where it is worn. Copy the layout of a real label from the photo, and use symbols from published artwork.
 
 Wear never takes a word away. Let it thin a letter by a third at most, and leave numbers, switch marks and ratings whole. Words, numbers and units have to agree with each other: a scale that reads in steps of 1 g shows `0`, not `0.0`.

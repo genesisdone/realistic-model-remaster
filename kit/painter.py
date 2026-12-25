@@ -3,7 +3,7 @@ import sys,json,zlib,weakref,numpy as np,cv2 as cv
 from functools import lru_cache
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
-import scans as sc
+import scans as sc,lettering
 from pbr import write_set
 D=Path('.').resolve();CFG=json.loads((D/'model.json').read_text(encoding='utf8'));I=json.loads((D/'art/islands.json').read_text());sat=lambda a:np.clip(a,0,1);STAT={}
 def n(a):
@@ -44,6 +44,16 @@ class Piece:
   if grain and s.t['grain']=='round':return r*0
   if grain and s.t['grain']!='u':su,sv=-sv,-su
   return np.dstack([-sv,-su]) if s.t['turned'] else np.dstack([su,sv])
+ def letters(s,im,W,H,a,b,where=None):
+  """A picture of one channel (0-255) laid W x H mm large where a (reading direction) and b (upwards), mm from its middle, say; 0-1, outside 0.
+  Stops the painter when it would come out as a mirror image on the model. where: only this side of the piece carries the print."""
+  on=(np.abs(a)<W/2)&(np.abs(b)<H/2)&s.on.astype(bool)
+  if where is not None:on&=np.asarray(where)>.5
+  how=lettering.side(s.P,s.N,a,b,on)
+  if how=='mirrored':raise SystemExit(f'MIRRORED LETTERING on {s.key}: turn the sign of one of its two directions, or say with "where" which side carries it')
+  if how:print('  LETTERING STANDS ON ITS HEAD on',s.key)
+  q=np.asarray(im).astype('f')/255;f=min(1.,s.s*1.6*W/q.shape[1]);q=cv.resize(q,None,fx=f,fy=f,interpolation=cv.INTER_AREA);r=cv.remap(q,np.float32((np.asarray(a)/W+.5)*q.shape[1]-.5),np.float32((.5-np.asarray(b)/H)*q.shape[0]-.5),cv.INTER_LINEAR,borderMode=cv.BORDER_CONSTANT,borderValue=0)
+  return r if where is None else r*sat(np.asarray(where,'f'))
  def slope(s,id,k,deg,i=0,grain=False):
   a=s.S(id,'Normal',k,i,grain);ref=sc.raw(id,'Normal');return a*(np.tan(np.radians(deg))/steep(id))
 @lru_cache(40)

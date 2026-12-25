@@ -52,6 +52,7 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - **Stickers and print lie flat.** Raised marks stand clear of the surface all round.
 - **Sockets are real holes** with the real outline and depth. Moving parts clear their casing.
 - **Cables really plug in.** They reach into the socket, come out straight before they bend, and leave no dark ring round the mouth.
+- **Print reads the right way round.** Lay it with `p.letters`; the painter stops at mirrored lettering.
 - **Print has a reason.** Every word, number and label is there because the real thing has it in that spot. It never lies under a screw, lamp or handle unless a photo shows exactly that.
 - **What was lit stays lit.** Animate a light only as the real one behaves in that state.
 - **A prop used in several places stays neutral:** no room name, person's name, sticker or damage you would recognise twice.
