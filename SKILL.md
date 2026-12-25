@@ -47,6 +47,9 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - **Texture matters most.** Every material starts from a scanned surface and has its own color, roughness and relief. A flat color fails.
 - **Sizes come from paper first.** Drawing with dimensions, workshop manual, maker's or rebuild-parts catalogue, in this order, for every part. `build` refuses sizes read off a photo until all three were opened and each page is named with what it showed. Shipping boxes are often listed as the part's size: outer figures need a second source.
 - **Every part gets its own texture run.** One finish for a whole group makes every part the same lump of metal. The check lays each part beside its own photo and measures color and skin.
+- **Shiny metal reads as shiny metal.** Say for every material how it shines on its photo. Bright metal keeps its light base color, low roughness and full metalness; only shine and dirt vary. Grey paint is not metal.
+- **Sharp photos of the right part.** No small, blurred or dark picture unless three places were searched and nothing better exists, and never the part of another year or version.
+- **Look at every part through its photo's own camera.** The outline check turns the part until it lies on the photo. What is off gets fixed before painting.
 - **Nothing looks new** unless the user asks for it. At least three kinds of wear per material, each where use causes it: fingers on handles, rust where water stands, scuffs near the floor, dust in seams. Dirt has a cause and an edge. An even layer over everything is wrong.
 - **Wear never hides the object.** At normal distance you see the material first and its age second.
 - **Round things are round**, soft things are soft. A cushion rises, sags and creases.

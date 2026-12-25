@@ -129,6 +129,7 @@ def check(f):
  J.append(('detail','detail_check.py',[f],'handles, switches, speakers and the like have what their close-ups show'))
  J.append(('nothing skipped','listed_check.py',[f],'everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'))
  J.append(('photo match','match_check.py',[f],'every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'))
+ J.append(('outline','pose_check.py',[f],"every part lies on its photo's outline when it is seen through the photo's own camera"))
  J.append(('texture runs','paint_check.py',[f],'every part has its own finish, and it looks like its own photo'))
  J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
  if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))

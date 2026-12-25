@@ -7,13 +7,13 @@ Every part of the real parts list in drawings.json says where its size comes fro
 A size off a photo is the very last way and is refused until a drawing, a manual AND a catalogue were opened: each entry names the page itself and what stood there, the catalogue one under the part's own number (or "number": "none: why").
 Even then the photo is scaled by two published sizes that agree with each other (px = their length on that photo). One wrong figure, a carton size for instance, shows up there: 11.3 in and 78 mm on one starter gave two scales a quarter apart. "one_only": why, if only a single size of the whole thing was ever published.
 A bare outer length, width, height or depth over 100 mm is often the shipping box even where the page does not say so: it needs "second": {"source", "says"}, another maker or sheet with the same figure.
-span: x, y or z (the model's axes), round (outer diameter of a disc, whichever way it faces), long, middle or short (its three sides, whichever way it is turned). on may name several pieces: ["pan", "panflange"].
+span: x, y or z (the model's axes), round (outer diameter of a disc, whichever way it faces), flats (a hexagon or square across its flats: spanner size), long, middle or short (its three sides, whichever way it is turned). on may name several pieces: ["pan", "panflange"].
 Sizes that disagree between two catalogues: give the one for this part number and write the other in "other".
 Fails when a part names no size and no proper search, when the source is a search page, when the figure is the size of the shipping box, when the source's words do not hold the figure, or when the model measures different (2 % or 1 mm unless tol says otherwise, 5 % at most)."""
 import json,re,sys,fnmatch,tempfile
 from pathlib import Path
 import numpy as np
-SPANS={'x','y','z','round','long','middle','short'};BOX=re.compile(r'packag|shipping|\bbox\b|item dimensions|carton',re.I);FROM_PHOTO=re.compile(r'photo|picture|pixel',re.I)
+SPANS={'x','y','z','round','flats','long','middle','short'};BOX=re.compile(r'packag|shipping|\bbox\b|item dimensions|carton',re.I);FROM_PHOTO=re.compile(r'photo|picture|pixel',re.I)
 many=lambda v:v if isinstance(v,list) else [v]
 KINDS=('drawing','manual','catalogue');BARE=re.compile(r'(?:^|[;,:]\s*)(?:overall |maximum |max\.? )?(?:length|width|height|depth)\b',re.I);norm=lambda t:re.sub(r'[^a-z0-9]','',str(t).lower())
 def page(w):
@@ -78,9 +78,9 @@ def spans(P):
  o=np.sort(R)[::-1];r.update(long=o[0],middle=o[1],short=o[2])
  best=None
  for i in range(3): # the axis round which it is most evenly round
-  B=Q@np.delete(v,i,1);B=B-(B.max(0)+B.min(0))/2;a=np.linspace(0,np.pi,24,endpoint=False);W=np.array([np.ptp(B@[np.cos(t),np.sin(t)]) for t in a]);u=W.std()/W.mean()
-  if best is None or u<best[0]:best=(u,W.max())
- r['round']=best[1];return r
+  B=Q@np.delete(v,i,1);B=B-(B.max(0)+B.min(0))/2;a=np.linspace(0,np.pi,60,endpoint=False);W=np.array([np.ptp(B@[np.cos(t),np.sin(t)]) for t in a]);u=W.std()/W.mean()
+  if best is None or u<best[0]:best=(u,W.max(),W.min())
+ r['round'],r['flats']=best[1:];return r
 def judge(J,T,N):
  out,n=plan(J);N=np.array([str(x) for x in N])
  for q in (J or {}).get('parts',[]):

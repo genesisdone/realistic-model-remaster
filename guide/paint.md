@@ -30,6 +30,8 @@ Both ways were tried on the same six engine parts. Painted as a group, the color
 
 The color is measured under an even white sky, so glare does not count. The photo has light in it as well: choose a spot without highlight or shadow, and if the whole photo is washed out or tinted, say so in `light`.
 
+**Say how it shines** (`shine`): `mirror metal`, `bright metal`, `satin metal`, `dull metal`, `gloss`, `half gloss` or `matt`. What gleams on the photo has to gleam on the model. The check looks at it in a photographer's tent, with bright walls and dark gaps to mirror, and wants real highlights beside real darks; roughness and metalness have to fit too. Bare steel, zinc and aluminium are not matched to the color of the photo, because polished metal shows the color of the room: keep the metal's own light base color and let shine, scratches and dirt vary. Metals with a color of their own (brass, copper, yellow zinc) get `"tinted": true` and are matched. `"white": true` is for things that really are white.
+
 ## What a piece knows
 
 Everything is an array with one value per texel, so you paint with real positions instead of guessing where things land on the sheet.

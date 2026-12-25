@@ -1,4 +1,4 @@
-"""pose_check.py MODEL [--shape F.npz] [--only "part"] [--jobs 6] : compares each part with its photo from the photo's own camera.
+"""pose_check.py MODEL [--shape F.npz: grey triangles, else the finished model] [--only "part"] [--jobs 6] : compares each part with its photo from the photo's own camera.
 A product photo is nearly always taken at an angle. This turns the part until its outline lies on the outline in the photo (direction, roll, size, place, nearness of the camera),
 then says how much of the two outlines overlap (1 = the same) and draws photo, model and difference side by side in proof/pose/PART.jpg.
 Works on photos with an even background; the others are named, not guessed at. Reads drawings.json: match.photo, match.box, match.without; optional "pose_photos": more pictures of the same part, the best must reach LEAST and every one EACH.
@@ -105,7 +105,12 @@ def main():
  a=sys.argv[1:]
  if '--test' in a:sys.exit(0 if test() else 1)
  get=lambda k,d=None:a[a.index(k)+1] if k in a else d
- M=Path(a[0]);z=np.load(get('--shape'));T=z['T'].astype(float);names=np.array([re.sub(r'~.*','',str(n)) for n in z['N']]);D=json.loads((M/'drawings.json').read_text(encoding='utf8'));(M/'proof/pose').mkdir(parents=True,exist_ok=True);J=[];skip=[];least={}
+ M=Path(a[0])
+ if get('--shape'):z=np.load(get('--shape'));T,N=z['T'].astype(float),z['N']
+ else: # the finished model
+  from assembly_check import named
+  T,N=named(M) or sys.exit('no finished model to compare: export it, or give --shape')
+ names=np.array([re.sub(r'~.*','',str(n)) for n in N]);D=json.loads((M/'drawings.json').read_text(encoding='utf8'));(M/'proof/pose').mkdir(parents=True,exist_ok=True);J=[];skip=[];least={}
  for p in D['parts']:
   if get('--only') and p['part']!=get('--only'):continue
   t=p.get('match')
