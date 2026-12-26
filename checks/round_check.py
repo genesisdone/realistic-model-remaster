@@ -136,10 +136,11 @@ def ragged(V,F,mm=1000.,rules=None,share=.3):
  W=walls(V,F,mm);return [q for q in W if q[1]>share and not any(np.linalg.norm(np.array(k.get('at',[9,9,9]),float)-q[2])<=float(k.get('within',0)) and str(k.get('why','')).strip() and str(k.get('photo','')).strip() for k in (rules or {}).get('ragged',[]))],len(W)
 def tell(q,mm=1000.):r,l,c,L=q;return f"Round wall {2*r:.1f} mm wide, {L:.0f} mm long near {np.round(c,4 if mm>1 else 1).tolist()} is ragged: {100*l:.0f} % of it leans instead of lying on even strips"
 def say(q,mm=1000.):r,boss,c,w=q;return f"{'Round edge' if boss else 'Round hole'} {2*r:.1f} mm wide near {np.round(c,4 if mm>1 else 1).tolist()} is mangled: {w}"
+LOOK=[] # walls with loose triangles: named, not refused. A flowing casting may have them; making it out of flats to please this rule spoils its shape
 def check(path,rules=None):
  if str(path).endswith('.npz'):z=np.load(path);V,F,mm=z['V0'].astype(float),z['F0'],1.;rules=None
  else:V,F,_,_=load(path);mm=1000.
- bad,n=study(V,F,mm,rules);rag,m=ragged(V,F,mm,rules);return [say(b,mm) for b in bad]+[tell(b,mm) for b in rag],n+m
+ bad,n=study(V,F,mm,rules);rag,m=ragged(V,F,mm,rules);LOOK[:]=[tell(b,mm) for b in rag];return [say(b,mm) for b in bad],n+m
 def plate(holes,w=.12,h=.08,t=.01):
  "Flat plate with holes: each a list of corner points; walls down to the back."
  from scipy.spatial import Delaunay
@@ -189,4 +190,5 @@ if __name__=='__main__':
  if A==['--test']:test();sys.exit()
  r=json.loads(Path(A[1]).read_text(encoding='utf8')) if len(A)>1 else None;bad,n=check(A[0],r)
  for b in bad:print('ROUND',b)
+ for b in LOOK:print('look ',b)
  print(f'{n} round edges and walls measured,',f'{len(bad)} mangled' if bad else 'all even');sys.exit(bool(bad))

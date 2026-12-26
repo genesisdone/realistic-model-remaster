@@ -477,7 +477,52 @@ def recut(name,L,holes,bosses):
  if not (d/'out.pkl').exists():raise SystemExit('cutting failed: '+q.stdout[-1500:]+q.stderr[-1500:])
  REFUSED[:]=[int(x.split('refused')[1].split()[0]) for x in q.stdout.splitlines() if x.startswith('cut level')]
  print('\n'.join(x for x in q.stdout.splitlines() if x.startswith('cut ')));return [whole(v,f) for v,f in pickle.load(open(d/'out.pkl','rb'))]
-def save(name,C,n=(9000,3600,1400,420),tol=(.35,1.,2.6,6.),report=True,small=60.):
+def truth(C,V,F):
+ "How far a level lies off the true body in mm (mean, 99 of 100 places), and by how many degrees its light is turned: compare two ways of making one part with it, never by eye alone."
+ from scipy.spatial import cKDTree
+ v,f=C.mesh();g=np.random.default_rng(0)
+ def spread(v,f,n):
+  T=v[f];c=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);a=np.linalg.norm(c,axis=1);i=g.choice(len(f),n,p=a/a.sum());u=g.random((n,2));t=u.sum(1)>1;u[t]=1-u[t];return (T[i]*np.c_[1-u.sum(1),u][...,None]).sum(1),c[i]/np.maximum(a[i],1e-12)[:,None]
+ p,n=spread(np.asarray(v,float),f,15000);q,m=spread(np.asarray(V,float),np.asarray(F),200000);d,i=cKDTree(q).query(p,k=6);return round(float(d[:,0].mean()),2),round(float(np.percentile(d[:,0],99)),2),round(float(np.degrees(np.arccos(np.clip((m[i]*n[:,None]).sum(2).max(1),-1,1))).mean()),1)
+def save(name,C,n=(9000,3600,1400,420),tol=(.35,1.,2.6,6.),report=True,small=60.,way='smooth'):
+ """way 'smooth': the true round body is simplified, then its holes and bosses are laid on with even sides. Right for nearly every casting, above all where forms flow into each other.
+ way 'sided': every round thing is drawn in a few flats first. Straighter strips on small turned pieces, but it kinks bends and flattens soft shapes: keep it only where truth() says that it lies as close to the real body as 'smooth'."""
+ if way=='sided':return save_sided(name,C,n,tol,report,small)
+ import time;t0=time.time();holes,bosses,C0=even(C,lay=True) if name not in PLAIN else (([],[],[]),[],C);L=[];o={};from concurrent.futures import ThreadPoolExecutor
+ def start(K):V,F=K.mesh();return len(F),lower(K,V,F,min(len(F)-1,90000))
+ (nf,m),(_,m1)=(lambda q:(q[0],q[-1]))(list(ThreadPoolExecutor(2).map(start,[C0]+[C]*(C0 is not C)))) # one big step first: the levels are then cut from a body of a workable size
+ if report:print(name,nf,'raw faces, true to',round(error(C0,*m),3),'mm at',len(m[1]),round(time.time()-t0,1),'s')
+ cost=[sum(3.4*max(k,sides(max(q[2:4]),l)) for k,R in((0,sum(holes,[])),(6,bosses)) for q in R)+(0 if l else 8*len(bosses)) for l in(0,1)] # what the cuts will add
+ def level(l):
+  top=n[l] if l>1 else int(max(n[l]*.55,n[l]-cost[l]));lo,hi=top//4,top # fewest faces that stay true to the body
+  K,q=(C0,m) if l<2 else (C,m1);best=lower(K,*q,hi)
+  for _ in range(4):
+   k=(lo+hi)//2;t=lower(K,*q,k)
+   if error(K,*t)<=tol[l]:hi=k;best=t
+   else:lo=k
+  return best
+ L=list(ThreadPoolExecutor(4).map(level,range(4)))
+ if holes[0] or bosses:
+  print(name,len(holes[0])+len(holes[2]),'round holes,',len(bosses),'round bosses');L0=L;L=recut(name,L0,holes,bosses)
+  if L is None:raise SystemExit('Casting needs Blender for its round holes: python remaster.py setup --blender PATH')
+  for _ in range(2): # over the limit: the soft areas give up as much as the round ones took, down to six tenths of the whole
+   over=[len(L[l][1])-n[l] for l in(0,1)]
+   if max(over[l]/n[l] for l in(0,1))<.015:break
+   L0=[lower(C0,*m,int(max(.6*n[l] if l==0 else .45*n[l],len(L0[l][1])-1.1*over[l]))) if l<2 and over[l]>0 else q for l,q in enumerate(L0)];L=recut(name,L0,holes,bosses)
+ for l,best in enumerate(L):
+  if report:print(name,'level',l,len(best[1]),'triangles, off by',round(error(C,*best),2),'mm')
+ V0,F0=L[0];own,R,B=charts(V0,F0,small=small);from scipy.spatial import cKDTree
+ if report:print(round(time.time()-t0,1),'s to here')
+ T0=V0[F0];n0,_=normals(V0,F0);S=T0.mean(1);tr=cKDTree(np.concatenate([T0.mean(1),T0[:,0],T0[:,1],T0[:,2]]));lo=np.array([(V0[np.unique(F0[own==k])]@R[k].T).min(0) for k in range(len(R))]);hi=np.array([(V0[np.unique(F0[own==k])]@R[k].T).max(0) for k in range(len(R))])
+ for l,(v,f) in enumerate(L):
+  if l:
+   nn,_=normals(v,f);_,i=tr.query(v[f].mean(1),k=24);i%=len(F0);c=own[i];s=(nn[:,None]*B[c]).sum(-1)-.015*np.arange(24);w=c[np.arange(len(f)),s.argmax(1)]
+  else:w=own
+  o[f'V{l}'],o[f'F{l}'],o[f'C{l}']=v.astype(np.float32),f.astype(np.int32),w.astype(np.int32)
+ o.update(R=R,lo=lo,hi=hi);Path('cast').mkdir(exist_ok=True);np.savez_compressed(f'cast/{name}.npz',**o)
+ if report:print(name,len(R),'patches; largest',(hi-lo).max().round(0),'mm')
+ return L
+def save_sided(name,C,n=(9000,3600,1400,420),tol=(.35,1.,2.6,6.),report=True,small=60.):
  import time;t0=time.time();L=[];o={};from concurrent.futures import ThreadPoolExecutor
  def plan(lay):
   holes,bosses,C0=even(C,lay=lay) if name not in PLAIN else (([],[],[]),[],C)
