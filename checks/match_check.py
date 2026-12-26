@@ -283,7 +283,7 @@ def measure(J,T,N,folder=None,looked=None):
  for q in parts:
   m=q.get('match') or {}
   if not m or 'same_as' in m or 'hidden' in m or len(m.get('front',[]))!=3:continue
-  w=q['part'];own=[k for k in names if fits(k,q['pieces']) and (not m.get('side') or fits(k,m['side']))];hang=[z for k in('level','gap') for l in m.get(k,[]) for z in(*lst(l['a']),*lst(l['b']))]+[z for l in m.get('outline',[]) for z in lst(l['on'])]
+  w=q['part'];own=[k for k in names if fits(k,q['pieces']) and (not m.get('side') or fits(k,m['side']))];hang=[z for k in('level','gap') for l in m.get(k,[]) for z in(*lst(l['a']),*lst(l['b']))]+[z for l in m.get('outline',[]) for z in lst(l['on'])]+[z for l in m.get('size',[]) for z in lst(l.get('of',[]))]
   if not own:out.append(f'{w}: none of its pieces is on the model');continue
   off=m.get('without') or {};T,N=T0,N0 # what had been taken off when the photo was made does not stand in the way here either
   if off:s_=np.array([not (fits(k,list(off)) and k not in own) for k in N0]);T,N=T0[s_],N0[s_]
@@ -334,6 +334,7 @@ def measure(J,T,N,folder=None,looked=None):
    elif sq>l.get('squeeze',1.15):out.append(f"{w}: its outline fits the photo only when pulled {100*(sq-1):.0f}% longer one way")
   if small(q):
    for a,b in F.meets(own)[0]:
+    if any(all(fits(k,list(off)) for k in own if kind(k)==c) and any(kind(k)==c for k in own) for c in(a,b)):continue # taken off when the photo was made: its place is told by the list of fasteners or by another photo
     if group(a)!=group(b) and tuple(sorted((a,b))) not in ask:
      ask.add(tuple(sorted((a,b))));v=F.level(*[np.isin(F.K,[k for k in names if kind(k)==c]) for c in(a,b)])
      if v is not None and abs(v)<25:out.append(f"{w}: {a} and {b} meet in view, but nobody read off the photo how they stand to each other (the model has {v:+.1f} mm)")

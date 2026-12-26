@@ -3,7 +3,7 @@ A product photo is nearly always taken at an angle. This turns the part until it
 then says how much of the two outlines overlap (1 = the same) and draws photo, model and difference side by side in proof/pose/PART.jpg.
 Works on photos with an even background; the others are named, not guessed at. Reads drawings.json: match.photo, match.box, match.without; optional "pose_photos": more pictures of the same part, the best must reach LEAST and every one EACH.
 "pose_least" lowers the limit for one part and needs "pose_why" (25 letters or more: what in the photo is not part of the model).
-"pose_leave": {"photo name": [[x0,y0,x1,y1],...]} leaves a region of the photo out on both sides, as fractions of the thing's own box (what sits hidden in the neighbour part); it needs "pose_why" too. "pose_from": {"photo name": [direction the camera looks, up in the photo]} in the model's axes, when the part could also lie the wrong way round. "pose_skip": reason, for drawings and photos of the mounted part.
+"pose_leave": {"photo name": [[x0,y0,x1,y1],...]} leaves a region of the photo out on both sides, as fractions of the thing's own box (what sits hidden in the neighbour part); it needs "pose_why" too. "pose_from": {"photo name": [direction the camera looks, up in the photo]} in the model's axes, when the part could also lie the wrong way round. The part's own photo is only tried from within 60 degrees of match.front: a flat outline is nearly the same from behind, so a fit from the wrong side proves nothing. "pose_skip": reason, for drawings and photos of the mounted part.
 --test : checks itself on shapes whose answer is known."""
 import sys,json,re,fnmatch
 from pathlib import Path
@@ -50,13 +50,14 @@ def hull(T,most=1400):
  a=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1);o=np.argsort(-a);return T[o[:most]]
 def place(q,n):
  lo,hi=q.reshape(-1,2).min(0),q.reshape(-1,2).max(0);k=(n-9)/max(hi-lo);return (q-(lo+hi)/2)*k+(n-1)/2
-def solve(T,m,n=N,dirs=170,skip=None,known=None):
+def solve(T,m,n=N,dirs=170,skip=None,known=None,side=None):
  "T triangles of the part, m its outline in the photo -> overlap, turn, nearness, place"
  c=(T.reshape(-1,3).min(0)+T.reshape(-1,3).max(0))/2;s=np.linalg.norm(T.reshape(-1,3)-c,axis=1).max();T=(T-c)/s/2;H=hull(T);h=hull(T,420);M,A=fit(m,n);ms,a_=fit(m,48);best=[];w=lambda A,n:(cv.warpAffine(skip.astype(np.float32),A,(n,n))<.5).astype(np.uint8) if skip is not None else 1;G,gs=w(A,n),w(a_,48)
  if known is not None: # which way the photo looks is known: search only around it
   z=np.array(known[0],float);z/=np.linalg.norm(z);y=-np.array(known[1],float);y-=z*(y@z);y/=np.linalg.norm(y);K=np.array([np.cross(y,z),y,z]);near_=lambda R:np.trace(R@K.T)>1.35
- for d in directions(dirs*3 if known is not None else dirs):
+ for d in directions(dirs*3 if known is not None else dirs*2 if side is not None else dirs):
   if known is not None and d@z<.7:continue
+  if known is None and side is not None and -(d@side)<.5*np.linalg.norm(side):continue
   R0=look(d);q,_=seen(h,R0,.25)
   for r in np.arange(0,360,30 if known is None else 15):
    a=np.deg2rad(r)
@@ -88,19 +89,19 @@ def picture(o,photo,out,title,h=420):
  A=o['A']*k;ph=cv.warpAffine(photo,A,(h,h),flags=cv.INTER_AREA if A[0,0]<1 else cv.INTER_CUBIC,borderValue=(235,235,235));m=paint(q,n);d=np.full((n,n,3),235,np.uint8);d[(np.ones((n,n))*o['G']<1)]=(205,225,235);d[(m&o['M'])>0]=(170,170,170);d[(m>0)&(o['M']==0)]=(60,60,230);d[(m==0)&(o['M']>0)]=(230,120,40);d=cv.resize(d,(h,h),interpolation=cv.INTER_NEAREST)
  b=np.hstack([ph,im,d]);cv.putText(b,f'{title}  {o["iou"]:.2f}',(8,20),0,.55,(0,0,0),1,cv.LINE_AA);cv.putText(b,'red: model only  blue: photo only',(2*h+8,h-10),0,.45,(0,0,0),1,cv.LINE_AA);cv.imwrite(str(out),b)
 def one(job):
- cv.setNumThreads(1);part,T,f,box,out,leave,known=job;m,i=mask_of(f,box)
+ cv.setNumThreads(1);part,T,f,box,out,leave,known,side=job;m,i=mask_of(f,box)
  if m is None:return part,None
  skip=None
  if leave:
   y,x=np.nonzero(m);X,Y,W,H=x.min(),y.min(),np.ptp(x)+1,np.ptp(y)+1;skip=np.zeros_like(m)
   for a,b,c,d in leave:skip[Y+round(b*H):Y+round(d*H),X+round(a*W):X+round(c*W)]=1
   m=m*(1-skip)
- o=solve(T,m,skip=skip,known=known);picture(o,i,out,part+' '+Path(f).stem);return part,dict(iou=round(o['iou'],3),photo=str(f),front=[round(float(v),3) for v in -o['R'][2]],up=[round(float(v),3) for v in -o['R'][1]],near=round(o['near'],2))
+ o=solve(T,m,skip=skip,known=known,side=None if side is None else np.array(side,float));picture(o,i,out,part+' '+Path(f).stem);return part,dict(iou=round(o['iou'],3),photo=str(f),front=[round(float(v),3) for v in -o['R'][2]],up=[round(float(v),3) for v in -o['R'][1]],near=round(o['near'],2))
 def test():
  def box(w,d,h,o=(0,0,0)):
   c=np.array([[x,y,z] for x in(0,w) for y in(0,d) for z in(0,h)],float)+o;f=[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)];return c[np.array(f)]
  A=np.concatenate([box(10,3,2),box(3,3,7,(0,0,2)),box(2,6,2,(8,0,0))]);B=np.concatenate([box(10,3,2),box(3,3,3,(4,0,2)),box(2,9,2,(8,0,0))]);R=turn(np.array([.5,.9,.2]))@look(np.array([.4,.7,-.5]));T=(A-5)/12;q,_=seen(T,R,.3);m=paint(place(q,300),300)
- g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));ok=g>.97 and b<LEAST;print('self-test','passed' if ok else 'FAILED');return ok
+ g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));v=-R[2];e=solve(A,m,side=v);w=float(-e['R'][2]@v);print('from the side given',round(e['iou'],3),'within',round(np.degrees(np.arccos(min(1,w)))),'degrees');ok=g>.97 and b<LEAST and e['iou']>.97 and w>.5;print('self-test','passed' if ok else 'FAILED');return ok
 def main():
  a=sys.argv[1:]
  if '--test' in a:sys.exit(0 if test() else 1)
@@ -121,7 +122,7 @@ def main():
   pp=t.get('pose_pieces');w=[k[1:] for k in pp if k[0]=='!'] if pp else list((t.get('without') or {}));pos=[k for k in pp or p['pieces'] if k[0]!='!'];ok=lambda n:any(fnmatch.fnmatch(n,k) for k in pos) and not any(fnmatch.fnmatch(n,k) for k in w)
   k=np.isin(names,[n for n in set(names) if ok(n)])
   if not k.any():continue
-  fs=[(f,None) for f in t.get('pose_photos',[])] or ([(t['photo'],t.get('box'))] if t.get('photo') else []);gone=t.get('pose_leave',{});J+=[(p['part'],T[k],f,b,M/'proof/pose'/(re.sub(r'\W+','_',p['part'])+f'_{j}.jpg'),gone.get(Path(f).stem),t.get('pose_from',{}).get(Path(f).stem)) for j,(f,b) in enumerate(fs)];least[p['part']]=(t.get('pose_least',LEAST),t.get('pose_why',''),bool(gone))
+  fs=[(f,None) for f in t.get('pose_photos',[])] or ([(t['photo'],t.get('box'))] if t.get('photo') else []);gone=t.get('pose_leave',{});J+=[(p['part'],T[k],f,b,M/'proof/pose'/(re.sub(r'\W+','_',p['part'])+f'_{j}.jpg'),gone.get(Path(f).stem),t.get('pose_from',{}).get(Path(f).stem),t.get('front') if Path(f).stem==Path(t.get('photo') or '').stem else None) for j,(f,b) in enumerate(fs)];least[p['part']]=(t.get('pose_least',LEAST),t.get('pose_why',''),bool(gone))
  from concurrent.futures import ProcessPoolExecutor as E
  bad=0;out={};views={}
  with E(int(get('--jobs',6))) as e:
