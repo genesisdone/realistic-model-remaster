@@ -65,6 +65,7 @@ Everything is an array with one value per texel, so you paint with real position
 - `metal(p, w, color, scan, ...)` is a complete bare metal. `dirt(p, q, c, r, m, h, s)` settles dust and grime in corners last.
 - Change roughness more than color. Finger marks and polish should show up when the light moves.
 - Rust, chips and cracks have a dark core, a ragged edge and a stain around them.
+- `patches(p, seed, mm)` gives random patches with finer ones on top. Use it for stains, chips and rust. Noise of one size alone looks smeared up close, however well its colors fit.
 
 ## Where pieces meet
 

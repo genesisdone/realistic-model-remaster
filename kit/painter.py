@@ -62,6 +62,15 @@ def mix(c,k,t):k=np.asarray(k,"f")[...,None];return c*(1-k)+np.array(t,"f")*k
 def axle(p):
  "Direction of the wheel axle: the way the two flat side plates face."
  m=p.N.reshape(-1,3);m=m[(np.abs(m[:,2])<.2)&(np.linalg.norm(m,axis=1)>.5)];w,v=np.linalg.eigh(m.T@m);return v[:,2].astype('f')
+def patches(p,seed,mm):
+ """Soft random patches of about mm size with finer and finer ones on top, so a stain, a chip or rust gets the broken edge of a real one. One size alone looks smeared up close.
+ Laid out by real position: they run on from piece to piece. Mean 0, spread about 1."""
+ o=np.zeros(p.shape,'f');w=0.
+ for i,(k,f) in enumerate(((1.,1.),(.42,.45),(.17,.27),(.07,.16))):
+  if i and mm*k*p.s<=2.5:break # finer than the texture can hold
+  g=cv.GaussianBlur(np.random.default_rng(seed+700*i).standard_normal((512,512),dtype='f'),(0,0),1.1);g/=g.std();w+=f*f
+  for ax,(a,b) in enumerate(((p.y,p.z),(p.x,p.z),(p.x,p.y))):o+=f*np.abs(p.N[...,ax])*cv.remap(g,np.float32((a/(mm*k)*2+256)%510),np.float32((b/(mm*k)*2+256)%510),cv.INTER_LINEAR)
+ return o/w**.5
 def soil(p):
  "Masks every piece shares."
  q=type('q',(),{})();q.film=sat(p.S('SurfaceImperfections016',i=1)*1.5);q.speck=sat(p.S('SurfaceImperfections014',i=2)*1.5);q.lint=p.S('SurfaceImperfections013',i=3,k=5);q.cloud=n(p.S('SurfaceImperfections008',k=3,i=4));q.scr=np.maximum(p.S('Scratches003',i=5,k=3.4),.8*p.S('Scratches002',k=5,i=6));q.hand=p.S('Fingerprints002',k=8,i=7)
