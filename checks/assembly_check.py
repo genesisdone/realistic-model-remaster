@@ -98,7 +98,10 @@ def true_names(d,T,N):
  for y in(x,np.c_[x[:,0],-x[:,2],x[:,1]]): # y up in the finished file, z up while shaping
   r,i=cKDTree(c).query(y)
   if best is None or np.median(r)<np.median(best[0]):best=(r,i)
- r,i=best;return np.where(N=='',N,own[i]) if len(c)==len(T) and (r<.6).mean()>.97 else None
+ r,i=best;same=(r<.6).mean()
+ if .9<same<=.97: # an even four-sided face may be cut along its other diagonal in the finished file: then the corners still are the same
+  q=T.reshape(-1,3);k=cKDTree(z['T'].reshape(-1,3));same=max((k.query(v)[0]<.05).mean() for v in(q,np.c_[q[:,0],-q[:,2],q[:,1]]))-.02
+ return np.where(N=='',N,own[i]) if len(c)==len(T) and same>.97 else None
 def copies(d):
  "Shared pieces whose copies nobody can tell apart, because the list of true names is missing."
  a=d/'art/islands.json';p=d/'art/pieces.json'
