@@ -70,7 +70,7 @@ def crack(p,C):
   if not m.any():continue
   u,v=dot(c.u)[m]-c.m,dot(c.v)[m];a=a[m];xy=[np.clip(v/2+80,0,160),np.clip((u+c.L/2)*2,0,c.Z.shape[1]-1)];lo,hi=sorted((c.st-c.m,c.en-c.m));sg=1 if c.en>c.st else -1
   def one(Z,a0,a1,wide):
-   z=map_coordinates(Z,xy,order=1);gx=np.gradient(Z,.5,axis=1);sl=map_coordinates(gx,xy,order=1);d=np.abs(a-z)/np.sqrt(1+sl**2);f=np.clip((u-a0)/(a1-a0),0,1);w=wide*np.clip(1-f,0,1)**.7*(f<1)*(f>0)*(.6+.4*np.sin(z*1.7+u*.31));w=np.maximum(w,0);px=.5/max(p.s,.2);cov=np.clip((w/2+px-d)/(2*px),0,1)*np.minimum(1,w/(2*px)+.0);return cov,-np.minimum(4*w,3.5)*np.exp(-(d/np.maximum(w*.8,px))**2)*(w>.05),np.exp(-(d/np.maximum(2.6*w,.01))**2)*(w>.15)
+   z=map_coordinates(Z,xy,order=1);gx=np.gradient(Z,.5,axis=1);sl=map_coordinates(gx,xy,order=1);d=np.abs(a-z)/np.sqrt(1+sl**2);f=np.clip((u-a0)/(a1-a0),0,1);w=wide*np.clip(1-f,0,1)**.7*(f<1)*(f>0)*(.78+.14*np.sin(u*.11+a0)+.08*np.sin(u*.27+2.1*a0));w=np.maximum(w,0);px=.5/max(p.s,.2);cov=np.clip((w/2+px-d)/(2*px),0,1)*np.minimum(1,w/(2*px)+.0);return cov,-np.minimum(4*w,3.5)*np.exp(-(d/np.maximum(w*.8,px))**2)*(w>.05),np.exp(-(d/np.maximum(2.6*w,.01))**2)*(w>.15)
   R=[one(c.Z,c.st-c.m,c.en-c.m,c.wide)]+[one(Z,x0,x0+sg*l,c.wide*.55) for x0,Z,l in c.A]
   for on,mm,lip in R:o.on[m]=np.maximum(o.on[m],on);o.mm[m]=np.minimum(o.mm[m],mm);o.lip[m]=np.maximum(o.lip[m],lip)
  return o
@@ -80,6 +80,7 @@ def test():
  y,x=np.mgrid[:320,:320]/4.-40;p=got();p.shape=x.shape;p.x,p.z=x.astype('f'),y.astype('f');p.y=np.zeros(x.shape,'f');p.s=4.
  c=crack(p,Crack((0,0,0),(1,0,0),(0,0,1),(0,1,0),wide=2.,start=-34,end=20,seed=2,arms=0));w=(c.on>.5).sum(1)
  assert w[30:60].mean()>w[200:225].mean() and not w[270:].any(),'a crack gets thinner and ends'
+ d=crack(p,Crack((0,0,0),(.7071,0,-.7071),(.7071,0,.7071),(0,1,0),wide=1.2,start=-40,end=40,seed=5,arms=0)).on;q_=np.array([np.diagonal(d,k)[::-1].max() if 0 else np.diagonal(d[:,::-1],k).max() for k in range(-90,40)]);k_=np.array([np.diagonal(d,k).max() for k in range(-90,40)]);z=max((q_,k_),key=lambda v:(v>.1).mean());assert z[z>.1].min()>.3*np.median(z) and np.abs(np.diff(z)).max()<.45,'a slanting crack is one line, not a row of stitches'
  assert len(set(c.on.argmax(1)[30:190].tolist()))>10,'a crack is no straight line'
  b=Break((0,0,0),(0,0,1),(0,1,0),half=24,reach=14,seed=3,deep=6);assert callable(b.tool()[0] if isinstance(b.tool(),tuple) else b.tool())
  p.y=np.full(x.shape,2.5,'f');q=broken(p,[b]);m=q.on>.5;far=np.hypot(x,y)>39
