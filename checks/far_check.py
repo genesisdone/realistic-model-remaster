@@ -51,9 +51,9 @@ def lean(on,far,l):
   if np.hypot(*st[i,2:4])>=max(2.2*w,8):out.append((z.sum(),z,E[z].mean()/w))
  return out
 def solid(path,G):
- "The same model without its clear parts."
+ "The same model without its clear parts. One that is clear throughout, such as a glass beaker, stays whole."
  with open(path,'rb') as f:h=f.read(20);doc=json.loads(f.read(struct.unpack_from('<I',h,12)[0]))
- c=np.array([m.get('alphaMode')=='BLEND' for m in doc.get('materials',[])]+[False]*len(G['names']));k=~c[G['mat']];return {**G,**{n:G[n][k] for n in('T','uv','mat')}}
+ c=np.array([m.get('alphaMode')=='BLEND' for m in doc.get('materials',[])]+[False]*len(G['names']));k=~c[G['mat']];k=k if k.any() else ~k;return {**G,**{n:G[n][k] for n in('T','uv','mat')}}
 AWAY=dict(right=(1,0,0),left=(-1,0,0),back=(0,1,0),front=(0,-1,0),top=(0,0,1),bottom=(0,0,-1))
 def seen(S):
  "The views from which somebody can really stand."
