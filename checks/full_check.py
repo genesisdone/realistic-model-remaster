@@ -10,6 +10,7 @@ In drawings.json each part says:
  "held_by": ["gearbox case"]                          the parts it is fixed to, by their names in the list; "world" for the ground, a wall or a part of another model
  "hangs": "why"                                       only for a part that really touches nothing
 Writes checks/full.txt and checks/full.html: every part with its photo, the model beside it and all that was found on it. The page shows other people's photos: keep it to yourself, do not publish it.
+python full_check.py MODEL_FOLDER --shape F.npz   while shaping: only seen, compared, real photo and sense, on the grey shape (T in metres, N piece names)
 --fast sorts the reports of the last run again instead of measuring everything anew."""
 import sys,json,re,base64,html,time,fnmatch
 from pathlib import Path
@@ -49,8 +50,17 @@ def touching(T,N,P,near=1.):
     g=float(t[1].query(X,distance_upper_bound=r)[0].min())
     if np.isfinite(g):out[a][b]=out[b][a]=max(0.,g-step)
  return out
-def judge(J,T,N,V=None,G=None):
+def screws(d):
+ "Names of the screws, bolts and nuts that fastener_check.py holds against the real ones."
+ for n in('fasteners.json','plan.json'):
+  p=Path(d)/n
+  if p.is_file():
+   q=json.loads(p.read_text(encoding='utf8'));q=q.get('fasteners') if isinstance(q,dict) else q
+   if q:return [k for z in q for k in lst(z.get('pieces'))]
+ return []
+def judge(J,T,N,V=None,G=None,bolts=()):
  "-> ({part: [(FAIL or LOOK, sentence)]}, [the same for the whole model], pieces per part, neighbours)"
+ from fastener_check import fits as known
  J=J or {};P=[q for q in J.get('parts',[]) if q.get('pieces')];U=sorted(set(N.tolist())-{''});V=V or visible(T,N);G=G if G is not None else touching(T,N,P);F={q['part']:[] for q in P};W=[];mine={q['part']:[k for k in U if fits(k,q['pieces'])] for q in P};seen=[k for k in U if V.get(k,0)>=LEAST]
  stray=sorted({bare(k) for k in seen if not any(fits(k,q['pieces']) for q in P)})
  if stray:W.append(('FAIL',f"{len(stray)} pieces can be seen, but belong to no part of the parts list, so nothing about them was compared with a real one: "+', '.join(stray[:25])+(' ...' if len(stray)>25 else '')))
@@ -70,7 +80,7 @@ def judge(J,T,N,V=None,G=None):
     elif isinstance(z,list):[collect(v) for v in z]
    for k in('match','features','sizes','curves','paint'):collect(q.get(k))
    if isinstance(q.get('match'),dict) and q['match'].get('outline') is True:lines+=lst(q['pieces'])
-   lone=sorted({bare(k) for k in s if not fits(k,lines)})
+   lone=sorted({bare(k) for k in s if not fits(k,lines) and not any(known(b,bare(k)) for b in bolts)})
    if lone:o.append(('FAIL','can be seen, but was never compared with the photo: '+', '.join(lone[:12])+(' ...' if len(lone)>12 else '')))
   if len(re.sub(r'\W','',str(q.get('does',''))))<12:o.append(('FAIL','what is the real one for? Write it as "does". If you cannot, it may not belong here'))
   if not G.get(n) and len(str(q.get('hangs','')))<12 and 'world' not in lst(q.get('held_by')):o.append(('FAIL','touches no other part: nothing holds it. Write "hangs" with the reason if that is true of the real one'))
@@ -147,13 +157,19 @@ def check(d,fast=False,say=print):
  J=drawings_check.load(d) or {};F,W,mine,G={},[],{},{}
  if not J.get('parts'):W.append(('FAIL','there is no parts list (drawings.json), so no part can be held against its real one by name. Write it first: guide/plan.md, step 1'))
  if q is None:W.append(('FAIL','the pieces have no names (art/islands.json is missing), so the parts cannot be told apart'))
- elif J.get('parts'):F,W2,mine,G=judge(J,*q[:2]);W+=W2
+ elif J.get('parts'):F,W2,mine,G=judge(J,*q[:2],bolts=screws(d));W+=W2
  sort(R,F,W,mine,*(q[:2] if q else (None,None)));W=list(dict.fromkeys(W));F={k:list(dict.fromkeys(v)) for k,v in F.items()};page(d,C['name'],J,F,W,mine,G,R,fast)
  for n,(b,_,w) in R.items():say(f"   {'FAIL' if b else 'ok  '} {n}: {w}")
  T=['Whole model:']+[f'  {a} {t}' for a,t in W]
  for n,o in F.items():T+=[f"{'NOT OK' if any(a=='FAIL' for a,_ in o) else 'ok'}  {n}"]+[f'  {a} {t}' for a,t in o]
  k=sum(any(a=='FAIL' for a,_ in o) for o in F.values());good=not k and not any(a=='FAIL' for a,_ in W);T.append(f"{'OK' if good else 'NOT OK'}: {len(F)-k} of {len(F)} parts hold up beside the real one, {sum(a=='FAIL' for a,_ in W)} faults about the whole model, {time.time()-t0:.0f} s")
  (c/'full.txt').write_text('\n'.join(T)+'\n',encoding='utf8');say('\n'.join(l[:240] for l in T));say(f"Now open {c/'full.html'} and compare every part with its photo yourself. A part that passes the numbers can still look wrong.");return good
+def shaping(d,z,say=print):
+ import drawings_check
+ z=np.load(z,allow_pickle=True);F,W,_,_=judge(drawings_check.load(Path(d)) or {},z['T']*1000.,z['N'].astype(object),bolts=screws(d));bad=0
+ for n,o in [('whole model',W),*F.items()]:
+  for a,t in o:bad+=a=='FAIL';say(f'FULL {a} {n}: {t}')
+ say(f'{bad} faults in {len(F)} parts');return not bad
 def test():
  def box(x0,x1,y0,y1,z0,z1):
   v=np.array([(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)],float);return v[np.array([(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)])]
@@ -179,5 +195,6 @@ def test():
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');A=[a for a in sys.argv[1:] if a!='--fast']
  if A==['--test']:test()
+ elif len(A)==3 and A[1]=='--shape':sys.exit(not shaping(A[0],A[2]))
  elif len(A)==1:sys.exit(not check(A[0],'--fast' in sys.argv))
  else:print(__doc__)

@@ -28,6 +28,8 @@ Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "c
 - `"does"`: what is the real one for? Whoever cannot say that has not understood the part, or it does not belong there
 - `"held_by"`: which parts hold it? They have to touch on the model. `"world"` stands for the ground, a wall or a part of another model. A part that touches nothing needs `"hangs"` with the reason
 
+While you are still shaping there is no game file yet: `python checks/full_check.py MODEL --shape F.npz` (`T` in metres, `N` piece names) already asks whether every visible piece belongs to a part, was compared with a real photo and is held by something.
+
 If the shape was built again after the game file was made, both checks say so instead of judging the wrong pieces.
 
 | check | fails when | extra list |
@@ -36,6 +38,7 @@ If the shape was built again after the game file was made, both checks say so in
 | fit | a piece floats, at any level, a belt or strap sinks into what it lies on, a surface is missing or inside out, two faces flicker, a texture is stretched, a triangle has no size, a far level changes the outline | `fit.json` |
 | triangles | over the class ceiling, triangles wasted on flat areas, fans | `class` in `model.json` |
 | curves | flat strips stand in for a curve | `facets` in `fit.json` |
+| round holes | a round hole, boss or rim has too few sides for its size (8 up to 10 mm across, 10 up to 25, 12 up to 70, then 16), crooked ones, or fewer than its equals on the same body. The usual cause: the finished body was simplified as a whole, and the screw holes went to pieces while soft areas kept their triangles | `facets` in `fit.json`, for an Allen socket or another real flat |
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |

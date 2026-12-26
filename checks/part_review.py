@@ -154,14 +154,14 @@ def period_failures(p,spec):
  return period.faults((p.get('counterpart') or {}).get('period') or spec.get('period'))
 def intent_failures(spec,root):
  "The original says what it is, the real thing how it is made: class, limits, earlier, shared, true curves and readable print."
- import intent,facet_check,print_check
+ import intent,facet_check,round_check,print_check
  lib=shelf();have={r['id'] for r in lib.load(lib.PHOTOS)} if lib and hasattr(lib,'PHOTOS') else None
  out=intent.faults(spec,lambda q:q in spec.get('images',{}) or have is None or q in have)
  best=[e for e in spec.get('exports',[]) if e.lower().endswith('.glb')];best=[e for e in best if 'LOD0' in e or 'Master' in e] or best[:1]
  try:rules=json.loads((root/spec['fit']).read_text(encoding='utf8')) if spec.get('fit') else {}
  except (OSError,ValueError):rules={}
  for ref in best:
-  try:out+=facet_check.check(root/ref,rules)
+  try:out+=facet_check.check(root/ref,rules)+round_check.check(root/ref,rules)[0]
   except (OSError,ValueError,KeyError,IndexError) as e:out.append('Cannot measure curves: '+str(e))
  q=spec.get('prints') or {}
  if not str(q.get('none','')).strip():

@@ -105,3 +105,5 @@ Your own eyes come last: put the four levels under each other in one picture. Th
 ## Curves
 
 The curve check fails flat strips that stand in for a bend when they leave the true curve by more than half a millimetre. Take more steps where it bends tightly, fewer where it is nearly straight, and roll soft edges in steps of about 20 degrees. Real flats, such as a hexagon head or the bevelled well of a mains inlet, go in `facets` in `fit.json` with their photo.
+
+Round holes, bosses and rims do not have to be perfect circles, they have to be even: the same number of sides for the same size, evenly spread. Never simplify a body with its holes in it. Simplify it solid, then cut the holes and lay the round bosses over it with a fixed number of sides, and take the triangles for that from the soft areas. `kit/cast.py` does both by itself for everything made with `cyl`, and stays inside the limit you give it. The round hole check refuses a model whose holes came out crooked.
