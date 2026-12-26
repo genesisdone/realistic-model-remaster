@@ -29,4 +29,8 @@ for l in [int(a) for a in arg if a.isdigit()] or [0,1,2,3]:
  import numpy as _np_ # how wide every piece is, measured along its own axes: pieces_check names what became a thread far away
  def _piece_width(b,e):q=_np_.array(V[b:e]);q=q-q.mean(0);return float(sorted(_np_.ptp(q@_np_.linalg.svd(q,full_matrices=False)[2].T,axis=0))[1]) if len(q)>3 else 0.
  _piece_widths={};[_piece_widths.__setitem__(q[0],max(_piece_widths.get(q[0],0.),_piece_width(q[1],q[2]))) for q in parts];f=D/'art/widths.json';have=json.loads(f.read_text()) if f.exists() else {};have[str(l)]={k:round(x,2) for k,x in _piece_widths.items()};f.write_text(json.dumps(have))
+ if not l: # the true name of every triangle: pieces that share a place on the sheet cannot be told apart in the finished file, checks/match_check.py needs them apart
+  own=np.empty(len(V),object)
+  for nm,b,e in parts:own[b:e]=nm
+  np.savez(D/'art/names0.npz',T=np.array([[v[q[0]],v[q[m]],v[q[m+1]]] for q in F for m in range(1,len(q)-1)]),N=np.array([str(own[q[0]]) for q in F for m in range(1,len(q)-1)]))
  me=bpy.data.meshes.new(f'C{l}');me.from_pydata((v/1000).tolist(),[],F);me.update();np.savez(D/f'art/clay{l}.npz',v=v,n=np.array([len(q) for q in F]),i=np.concatenate(F))

@@ -166,6 +166,8 @@ def plan(J,root='.'):
    if 'on' not in l or not ('mm' in l or 'of' in l and ({'wide','high'}&set(l))):out.append(f'{w}: a size needs on, and mm or of with wide or high')
   for l in m.get('outline',[]):
    if len(l.get('px',[]))<4 or 'on' not in l:out.append(f'{w}: an outline needs on and at least four points (px)')
+  for l in m.get('size',[]):
+   if 'of' in l and sorted(map(str,lst(l['on'])))==sorted(map(str,lst(l['of']))):out.append(f"{w}: size of {lst(l['on'])[0]} against itself is always 100%, that measures nothing: compare it with another piece, or trace its outline")
   nz=sum(('wide' in l)+('high' in l)+2*('mm' in l) for l in m.get('size',[]))
   whole_=len(m.get('pose_photos',[]))>1 # pose_check lays the whole outline over two or more photos: more than any two sizes
   if small(q) and not (m.get('outline') or whole_ or nz>1):out.append(f'{w}: trace its outline on the photo, or read two sizes off it')
@@ -292,7 +294,8 @@ def measure(J,T,N,folder=None,looked=None):
   view=dict(front=v_['front'],up=v_['up']) if v_ else dict(front=m['front'],turn=m.get('turn',0))
   n+=1;F=Front(T,N,np.isin(N,own),**view);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
   for l in m.get('level',[]):
-   a,b=side(l['a']),side(l['b']);v=F.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
+   E=Front(T,N,np.isin(N,own),front=l['front']) if len(l.get('front',[]))==3 else F # one seam may be read off another photo or a square view of the drawing
+   a,b=[E.mask(z)&(E.mask(m['side']) if m.get('side') and any(fits(k,z) and fits(k,m['side']) for k in names) else True) for z in(l['a'],l['b'])];v=E.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
    if v is None:out.append(f"{w}: {l['a']} and {l['b']} do not meet in view, the photo shows them side by side")
    elif abs(v-l['mm'])>t:
     say=lambda x:'level' if abs(x)<.25 else f"{abs(x):.1f} mm {'proud' if x>0 else 'sunk'}";out.append(f"{w}: {l['a']} is {say(v)} against {l['b']}, the photo shows {say(l['mm'])} ({l.get('seen','')})")
@@ -353,8 +356,10 @@ def run(d,planning=False,shape=None):
  if planning:return out,n
  if shape:z=np.load(shape,allow_pickle=True);G=(z['T'].astype(float)*1000,np.array([kindname(k) for k in z['N'].astype(str)],dtype=object))
  else:
-  from assembly_check import named
-  G=named(d)
+  from assembly_check import named,true_names,copies
+  G=named(d);c=copies(d);own=[z for q in J.get('parts',[]) if isinstance(q.get('match'),dict) and 'front' in q['match'] for z in lst(q.get('pieces',[]))];c=[k for k in c if any(z.startswith(k) for z in own)]
+  if c:out.append(f"{', '.join(c)}: several copies share one place on the sheet, and art/names0.npz that tells them apart is missing: build the shape again")
+  elif G and (d/'art/names0.npz').is_file() and true_names(d,G[0],G[1]) is None:out.append('art/names0.npz belongs to another shape: build the shape again')
  if not G:return out+['no finished model to measure: export it, or give --shape'],n
  f=d/'match.json';L=json.loads(f.read_text(encoding='utf8')) if f.is_file() else {};o,k=measure(J,G[0],G[1],d,None if shape else L);return out+o,k
 kindname=lambda k:k.split('/')[0]
@@ -371,7 +376,7 @@ def test():
  W['unasked'][0]['parts'][0]['pieces'].append('keyring*')
  for k,v in W.items():assert bad(*v),k
  lean=[[x+.10*y,y+.08*x] for x,y in o];assert not bad(J(outline=[dict(on=['frame*','grip*'],px=lean)]),handle())
- for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
+ for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),itself=J(size=[dict(on=['grip*'],of='grip*',wide=1.,high=1.)]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
  assert measure(J(),*handle(),None,{})[0]==[]
  def key_(kind,g=1.,deep=4.,panel=None):
   hole=lambda g:np.concatenate([box(-40,-10-g,-30,30,-1,0),box(10+g,40,-30,30,-1,0),box(-10-g,10+g,-30,-5-g,-1,0),box(-10-g,10+g,5+g,30,-1,0),box(-40,40,-30,30,-deep-1,-deep)])

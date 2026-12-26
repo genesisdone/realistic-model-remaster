@@ -88,7 +88,26 @@ def named(d):
   for k,q in I.items():
    w,h=(q['h'],q['w']) if q.get('turned') else (q['w'],q['h']);z=q['N'];y=1-c[:,1] if flip else c[:,1];m=np.array([a.split('_LOD')[0]==q['mat'] for a in G['names']])[G['mat']]&(c[:,0]*z>=q['x']-1)&(c[:,0]*z<=q['x']+w*q['s']+1)&(y*z>=q['y']-1)&(y*z<=q['y']+h*q['s']+1);A[m]=q['part'];B[m]=q['kind']
   if flip==0 or (A!='').sum()>(best[0]!='').sum():best=(A,B)
- return T,best[0],best[1]
+ N=true_names(d,T,best[0]);return T,best[0] if N is None else N,best[1]
+def true_names(d,T,N):
+ "Pieces that share a place on the sheet all carry the name of the first one. art/names0.npz, written with the shape, tells the copies apart; None when it is missing or belongs to another shape."
+ f=d/'art/names0.npz'
+ if not f.is_file():return None
+ from scipy.spatial import cKDTree
+ z=np.load(f);c,own=z['T'].mean(1),z['N'].astype(object);x=T.mean(1);best=None
+ for y in(x,np.c_[x[:,0],-x[:,2],x[:,1]]): # y up in the finished file, z up while shaping
+  r,i=cKDTree(c).query(y)
+  if best is None or np.median(r)<np.median(best[0]):best=(r,i)
+ r,i=best;return np.where(N=='',N,own[i]) if len(c)==len(T) and (r<.6).mean()>.97 else None
+def copies(d):
+ "Shared pieces whose copies nobody can tell apart, because the list of true names is missing."
+ a=d/'art/islands.json';p=d/'art/pieces.json'
+ if not a.is_file() or not p.is_file() or (d/'art/names0.npz').is_file():return []
+ have=json.loads(p.read_text()).get('0',[]);o=set()
+ for k,q in json.loads(a.read_text(encoding='utf8')).items():
+  b=k.split('/')[0]
+  if b!=q.get('part') and sum(h.startswith(b) and not h[len(b):len(b)+1].islower() and h[len(b):len(b)+1]!='_' for h in have)>1:o.add(b)
+ return sorted(o)
 def through(T,N,K,fit):
  "Edges of other pieces that cross a pane more than 4 mm inside its border."
  out=[];R=Rays(T,np.zeros(len(T),int))
@@ -117,6 +136,11 @@ def run(d,photo=True):
  T,C,v,n,i,s,cv=shape(d);R=Rays(T,C);st=d/'art/stamps.json';S=json.loads(st.read_text(encoding='utf8')) if st.is_file() else []
  return seats(R,S,fit)+ends(R,v,n,i,s,cv,fit)+(through(*G,fit) if (G:=named(d) if photo else None) else [])+(photos(d) if photo else [])
 def test():
+ import tempfile
+ with tempfile.TemporaryDirectory() as t: # two feet share one place on the sheet: unknown until the shape says which is which
+  p=Path(t);(p/'art').mkdir();(p/'art/islands.json').write_text(json.dumps({'foot0/a':dict(part='foot0'),'foot/a':dict(part='foot0')}));(p/'art/pieces.json').write_text(json.dumps({'0':['foot0','foot1']}));assert copies(p)==['foot']
+  T_=np.array([[[x,0,0],[x+5,0,0],[x,5,3]] for x in(0,40,80)],float);named_=np.array(['foot0','foot0','top'],object);np.savez(p/'art/names0.npz',T=T_,N=np.array(['foot0','foot1','top']))
+  assert copies(p)==[] and list(true_names(p,T_,named_))==['foot0','foot1','top'] and true_names(p,T_+20,named_) is None
  V,F=[],[]
  def add(rows,cap=True):
   b=len(V);k=len(rows[0])
