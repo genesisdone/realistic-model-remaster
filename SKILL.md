@@ -57,6 +57,7 @@ One prop at a time. Do not start the next before this one is finished and shown.
 - **Look at every part through its photo's own camera.** The outline check turns the part until it lies on the photo. What is off gets fixed before painting.
 - **Nothing looks new** unless the user asks for it. At least three kinds of wear per material, each where use causes it: fingers on handles, rust where water stands, scuffs near the floor, dust in seams. Dirt has a cause and an edge. An even layer over everything is wrong.
 - **Wear never hides the object.** At normal distance you see the material first and its age second.
+- **Breaks, chips and cracks are detail, not corners cut off.** Ragged outline, lumpy face in several shells, the inside of the material laid bare, cracks that branch and fade, old metal breaks rusty. Use `kit/breaks.py`; read [guide/paint.md](guide/paint.md).
 - **Round things are round**, soft things are soft. A cushion rises, sags and creases.
 - **Words, numbers and symbols can be read**, worn ones too, and agree with each other: no second decimal on a scale that counts whole grams. Take symbols from published artwork or a photo. Never invent or generate one.
 - **Stickers and print lie flat.** Raised marks stand clear of the surface all round.

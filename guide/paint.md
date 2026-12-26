@@ -65,6 +65,13 @@ Everything is an array with one value per texel, so you paint with real position
 - `metal(p, w, color, scan, ...)` is a complete bare metal. `dirt(p, q, c, r, m, h, s)` settles dust and grime in corners last.
 - Change roughness more than color. Finger marks and polish should show up when the light moves.
 - Rust, chips and cracks have a dark core, a ragged edge and a stain around them.
+- **A break is never a straight cut.** A corner taken off with one flat face, a crack drawn as a line, a chip with an even edge read as simple geometry, however good the color is. Every broken edge, chip and crack on every model shows what the photo of a real one shows:
+  - an outline that wanders, with small pieces missing beside the large ones;
+  - a face of several shells that overlap, lumpy, with what is inside the material laid bare: stones and sand in concrete, fibres in wood, layers in plaster, bright or rusty steel under enamel and paint;
+  - depth that the light can catch: large shells in the mesh, everything smaller in the normal map, from the same description so that both fit;
+  - what time did since: rust runs from bare iron, dust in the hollows, edges worn round on old breaks, sharp and pale on fresh ones. Metal broken long ago is rusty, never clean;
+  - cracks that branch, change their width and end in nothing.
+- `kit/breaks.py` makes them: list the places once (`Break`, `Crack`), cut the casting with `break.tool()`, and give the same list to `broken(p, B)`, `crack(p, C)` and `relief(p, mm)` in `paint.py`. Paint that lifts off metal needs the same care: ragged islands, a raised lip, rust that creeps under it.
 - `patches(p, seed, mm)` gives random patches with finer ones on top. Use it for stains, chips and rust. Noise of one size alone looks smeared up close, however well its colors fit.
 
 ## Where pieces meet

@@ -583,6 +583,59 @@ def save_sided(name,C,n=(9000,3600,1400,420),tol=(.35,1.,2.6,6.),report=True,sma
  o.update(R=R,lo=lo,hi=hi);Path('cast').mkdir(exist_ok=True);np.savez_compressed(f'cast/{name}.npz',**o)
  if report:print(name,len(R),'patches; largest',(hi-lo).max().round(0),'mm')
  return L
+def rehome(name,slack=6.):
+ """Every farther triangle has to find its paint on the closest level. One that hangs out of its patch, or whose patch lies elsewhere, moves to the patch whose surface runs nearest along it and faces the same way."""
+ from scipy.spatial import cKDTree
+ z=dict(np.load(f'cast/{name}.npz'));R,lo,hi=z['R'],z['lo'],z['hi'];g=np.random.default_rng(1);T0=z['V0'].astype(float)[z['F0']];C0=z['C0'];N0=normals(z['V0'].astype(float),z['F0'])[0]
+ a=np.linalg.norm(np.cross(T0[:,1]-T0[:,0],T0[:,2]-T0[:,0]),axis=1)/2;k=np.repeat(np.arange(len(a)),np.maximum(1,np.minimum(a/40,4000)).astype(int));u=np.sort(g.random((len(k),2)),1);P=T0[k,0]*u[:,:1]+T0[k,1]*(u[:,1:]-u[:,:1])+T0[k,2]*(1-u[:,1:]);P=np.r_[P,T0.reshape(-1,3)];k=np.r_[k,np.repeat(np.arange(len(a)),3)]
+ pc=C0[k];tree={c:cKDTree(P[pc==c]) for c in np.unique(pc)};whole=cKDTree(P);B=np.array([(1,0,0),(0,1,0),(0,0,1),(.5,.5,0),(0,.5,.5),(.5,0,.5),(1/3,1/3,1/3)]);B=np.r_[B,B[:6]*.9+B[6]*.1]
+ for l in(1,2,3):
+  V=z[f'V{l}'].astype(float);F=z[f'F{l}'];C=z[f'C{l}'].copy();n=normals(V,F)[0];moved=0
+  for i,f in enumerate(F):
+   Q=B@V[f];c=C[i]
+   def cost(c):q=Q@R[c].T;return max(0,float(np.maximum(lo[c]-q,q-hi[c]).max()))*2+float(tree[c].query(Q)[0].mean())+40*max(0,.6-float(np.cross(*R[c])@n[i]))
+   e=cost(c)
+   if e<slack*(1,2,4)[l-1]:continue
+   j=whole.query(Q,k=60)[1].ravel();near=np.unique(pc[j]);b=min(((cost(x),x) for x in near),default=(e,c))
+   if b[0]<e*.8:C[i]=b[1];moved+=1
+  z[f'C{l}']=C.astype(np.int32);print(f'{name} level {l}: {moved} of {len(F)} triangles moved to nearer paint')
+ np.savez_compressed(f'cast/{name}.npz',**z)
+def divide(name,cuts):
+ """Cuts the flat patches of a finished casting along planes, so that long or U-shaped ones lie closer together on the sheet. The body stays one piece: both neighbours get the same new corners.
+ cuts: [((nx,ny,nz), distance), ...], for a door frame its two inner corners and the middle of the posts."""
+ z=dict(np.load(f'cast/{name}.npz'));out={};R=z['R'];ids={};M=[]
+ for l in range(4):
+  V=z[f'V{l}'].astype(float);F=z[f'F{l}'];C=z[f'C{l}']
+  for n,d in cuts:
+   h=V@unit(n)-d;h=np.where(np.abs(h)<.02,0,h);V=list(V);mid={};G=[];K=[]
+   def at(a,b):
+    k=(min(a,b),max(a,b))
+    if k not in mid:t=h[a]/(h[a]-h[b]);mid[k]=len(V);V.append(V[a]+(V[b]-V[a])*t)
+    return mid[k]
+   for f,c in zip(F,C):
+    q=h[f]
+    if (q>=0).all() or (q<=0).all():G.append(f);K.append(c);continue
+    up,dn=[],[]
+    for i in range(3):
+     a,b=int(f[i]),int(f[(i+1)%3])
+     if h[a]>=0:up.append(a)
+     if h[a]<=0:dn.append(a)
+     if h[a]*h[b]<0:m=at(a,b);up.append(m);dn.append(m)
+    for P in(up,dn):
+     for i in range(1,len(P)-1):G.append((P[0],P[i],P[i+1]));K.append(c)
+   V=np.array(V);F=np.array(G);C=np.array(K)
+  side=np.zeros(len(F),int);m=V[F].mean(1)
+  for i,(n,d) in enumerate(cuts):side+=(m@unit(n)>d)*(1<<i)
+  key=C.astype(np.int64)*(1<<len(cuts))+side
+  if l==0:M=np.unique(key)
+  bad=~np.isin(key,M) if l else np.zeros(len(key),bool)
+  if l==0:near=(side.copy(),key.copy(),m.copy(),normals(V,F)[0])
+  if bad.any(): # a patch the closest level does not have there: the nearest one on the same side of the cuts that faces the same way
+   nn=normals(V,F)[0]
+   for i in np.flatnonzero(bad):
+    e=np.linalg.norm(near[2]-m[i],axis=1)+400*(1-near[3]@nn[i])+1e6*(near[0]!=side[i]);key[i]=near[1][e.argmin()]
+  out[f'V{l}'],out[f'F{l}'],out[f'C{l}']=V.astype(np.float32),F.astype(np.int32),np.searchsorted(M,key).astype(np.int32)
+ V,F,C=out['V0'].astype(float),out['F0'],out['C0'];R2=np.array([R[k>>len(cuts)] for k in M]);uv=[V[np.unique(F[C==i])]@R2[i].T for i in range(len(M))];out.update(R=R2,lo=np.array([u.min(0) for u in uv]),hi=np.array([u.max(0) for u in uv]));np.savez_compressed(f'cast/{name}.npz',**out);print(name,'divided:',len(M),'patches,',[len(out[f'F{l}']) for l in range(4)],'triangles')
 def shot(meshes,out,cam,focus,f,size,bg='white',up=(0,0,1)):
  "Picture through a pinhole camera. meshes: [(V,F,color)]; f = pixels per unit of distance."
  import pyvista as pv
