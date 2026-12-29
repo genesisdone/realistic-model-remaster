@@ -28,7 +28,7 @@ Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "c
 - `"does"`: what is the real one for? Whoever cannot say that has not understood the part, or it does not belong there
 - `"held_by"`: which parts hold it? They have to touch on the model. `"world"` stands for the ground, a wall or a part of another model. A part that touches nothing needs `"hangs"` with the reason
 
-While you are still shaping there is no game file yet: `python checks/full_check.py MODEL --shape F.npz` (`T` in metres, `N` piece names) already asks whether every visible piece belongs to a part, was compared with a real photo and is held by something.
+While you are still shaping there is no game file yet: `python checks/full_check.py MODEL --shape F.npz` (`T` in metres, `N` piece names) already asks whether every visible piece belongs to a part, was compared with a real photo and is held by something. `match_check.py MODEL --shape F.npz` does the same for the photo readings alone, so a wrong width, height or outline shows before anything is painted. Heights are measured where the two pieces meet in view, so read them there on the photo, not between two far faces; a piece that is hidden from `front` cannot be read.
 
 If the shape was built again after the game file was made, both checks say so instead of judging the wrong pieces.
 

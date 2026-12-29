@@ -242,7 +242,10 @@ def overlay(px,m):
  for f in(1,-1):
   for a0 in(0,.18,-.18):
    r=minimize(cost,np.array([0,0,a0,0,0,0.]),args=(f,),method='Nelder-Mead',options=dict(maxiter=500,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([[0,0,a0,0,0,0]]+[[(q==i)*e+(i==2)*a0 for i,e in enumerate((.6,.6,.12,.1,.12,.08))] for q in range(6)])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
-   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q)
+   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
+ for e,x,f in((.5,None,0),(.25,None,0),(.2,np.zeros(6),1),(.2,np.zeros(6),-1),(.25,None,0)) if best[2] is not None else (): # the search stops early in a dent: start again from the best place, so the result no longer hangs on the picture's size
+  x,f=X if x is None else (x,f);r=minimize(cost,x,args=(f,),method='Nelder-Mead',options=dict(maxiter=400,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([x]+[x+np.eye(6)[q]*d*e for q,d in enumerate((.6,.6,.12,.1,.12,.08))])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
+  if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
  return best
 def picture(F,q,m,out,line=None):
  import cv2 as cv
