@@ -37,6 +37,7 @@ def jobs(f,kind='all'):
    ('texture runs','paint_check.py','every part has its own finish, and it looks like its own photo'))]
   from travel_check import gun
   if gun(f) or json.loads((f/'fit.json').read_text(encoding='utf8') if (f/'fit.json').is_file() else '{}').get('travel'):J.append(('travel','travel_check.py',[f],'every moving part clears everything on its whole way, and nothing opens to an empty inside'))
+  if gun(f):J.append(('gun','gun_check.py',[f],"the game gun's outline, hand and muzzle points, sharp in the hand, every attachment passed and seated"))
  return J
 def run(f,kind='all',workers=3,say=print):
  "Runs them, writes checks/NAME.txt for each -> {name: (failed, text, what a pass means)}. The outline check goes before the photo match, which uses the directions it finds."
