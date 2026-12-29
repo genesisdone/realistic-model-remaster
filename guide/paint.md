@@ -30,6 +30,10 @@ Both ways were tried on the same six engine parts. Painted as a group, the color
 
 The color is measured under an even white sky, so glare does not count. The photo has light in it as well (a black shiny part mirrors the sky: a spot on such a reflection is refused): choose a spot without highlight or shadow, and if the whole photo is washed out or tinted, say so in `light`.
 
+**A remake that keeps the color of its original** says so: `color` names a spot on a picture of the original and why the part does not take the color of its photo. Only the color comes from there. Skin, shine and wear are still compared with the photo of the real part.
+
+**Name the pieces that face the camera.** A label, card or sheet with one side is measured from the front only; a piece turned away is left out of the picture. After every build, read the painter's own output too: a sheet that stops with an error keeps its old picture, and old pictures look like finished work.
+
 **Say how it shines** (`shine`): `mirror metal`, `bright metal`, `satin metal`, `dull metal`, `gloss`, `half gloss` or `matt`. What gleams on the photo has to gleam on the model. The check looks at it in a photographer's tent, with bright walls and dark gaps to mirror, and wants real highlights beside real darks; roughness and metalness have to fit too. Bare steel, zinc and aluminium are not matched to the color of the photo, because polished metal shows the color of the room: keep the metal's own light base color and let shine, scratches and dirt vary. Metals with a color of their own (brass, copper, yellow zinc) get `"tinted": true` and are matched. `"white": true` is for things that really are white.
 
 ## What a piece knows
