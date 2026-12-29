@@ -94,7 +94,10 @@ def true_names(d,T,N):
  f=d/'art/names0.npz'
  if not f.is_file():return None
  from scipy.spatial import cKDTree
- z=np.load(f);c,own=z['T'].mean(1),z['N'].astype(object);x=T.mean(1);best=None
+ z=np.load(f);c,own=z['T'].mean(1),z['N'].astype(object);x=T.mean(1);best=None;q=d/'art/pieces.json'
+ if q.is_file():
+  q=set(json.loads(q.read_text(encoding='utf8')).get('0',[]))
+  if q and q!=set(own):return None # a piece was added, split or renamed since: same triangles, other names
  for y in(x,np.c_[x[:,0],-x[:,2],x[:,1]]): # y up in the finished file, z up while shaping
   r,i=cKDTree(c).query(y)
   if best is None or np.median(r)<np.median(best[0]):best=(r,i)
@@ -143,6 +146,8 @@ def test():
  with tempfile.TemporaryDirectory() as t: # two feet share one place on the sheet: unknown until the shape says which is which
   p=Path(t);(p/'art').mkdir();(p/'art/islands.json').write_text(json.dumps({'foot0/a':dict(part='foot0'),'foot/a':dict(part='foot0')}));(p/'art/pieces.json').write_text(json.dumps({'0':['foot0','foot1']}));assert copies(p)==['foot']
   T_=np.array([[[x,0,0],[x+5,0,0],[x,5,3]] for x in(0,40,80)],float);named_=np.array(['foot0','foot0','top'],object);np.savez(p/'art/names0.npz',T=T_,N=np.array(['foot0','foot1','top']))
+  assert true_names(p,T_,named_) is None,'a piece of the list that is not among the pieces: the names are of an older shape'
+  (p/'art/pieces.json').write_text(json.dumps({'0':['foot0','foot1','top']}))
   assert copies(p)==[] and list(true_names(p,T_,named_))==['foot0','foot1','top'] and true_names(p,T_+20,named_) is None
  V,F=[],[]
  def add(rows,cap=True):
