@@ -243,6 +243,10 @@ def overlay(px,m):
   for a0 in(0,.18,-.18):
    r=minimize(cost,np.array([0,0,a0,0,0,0.]),args=(f,),method='Nelder-Mead',options=dict(maxiter=500,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([[0,0,a0,0,0,0]]+[[(q==i)*e+(i==2)*a0 for i,e in enumerate((.6,.6,.12,.1,.12,.08))] for q in range(6)])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
    if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
+ for f in(1,-1): # second start: the outline's own box laid on the box of the silhouette, else a row of equal slots catches one slot too far along
+  Q=place(np.zeros(6),f);w0=np.ptp(Q,axis=0);k=np.log(max((np.ptp(xa)+1)/max(w0[0],1e-9),(np.ptp(ya)+1)/max(w0[1],1e-9)));d=np.array([xa.min()+xa.max(),ya.min()+ya.max()])/2+.5-c-(Q.min(0)+Q.max(0)-2*c)/2*np.exp(k)
+  x=np.array([d[0]/10,d[1]/10,0,k,0,0]);r=minimize(cost,x,args=(f,),method='Nelder-Mead',options=dict(maxiter=400,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([x]+[x+np.eye(6)[q]*g*.3 for q,g in enumerate((.6,.6,.12,.1,.12,.08))])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
+  if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
  for e,x,f in((.5,None,0),(.25,None,0),(.2,np.zeros(6),1),(.2,np.zeros(6),-1),(.25,None,0)) if best[2] is not None else (): # the search stops early in a dent: start again from the best place, so the result no longer hangs on the picture's size
   x,f=X if x is None else (x,f);r=minimize(cost,x,args=(f,),method='Nelder-Mead',options=dict(maxiter=400,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([x]+[x+np.eye(6)[q]*d*e for q,d in enumerate((.6,.6,.12,.1,.12,.08))])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
