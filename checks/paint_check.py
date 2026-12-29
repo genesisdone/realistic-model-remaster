@@ -50,7 +50,10 @@ def edge(a):
  _,l,c=cv.kmeans(v,2,None,(3,30,.1),3,cv.KMEANS_PP_CENTERS);n=np.bincount(l.ravel(),minlength=2).min()/len(v);within=np.sqrt(((v-c[l.ravel()])**2).sum(1).mean());return n>.12 and np.linalg.norm(c[0]-c[1])>max(24,3.2*within)
 def seen_on(e,q,root):
  "The picture a spot is read on: the part's own photo, or a better lit one of the same part named in the spot (photo)."
- p=[p for p in(Path(str(e.get('photo'))),Path(root)/str(e.get('photo'))) if e.get('photo') and p.is_file()];f,b=(p[0],None) if p else (None,None) if e.get('photo') else photo(q,root);return (read(f) if f else None),b
+ p=[p for p in(Path(str(e.get('photo'))),Path(root)/str(e.get('photo'))) if e.get('photo') and p.is_file()];f,b=(p[0],None) if p else (None,None) if e.get('photo') else photo(q,root);f_,b_=photo(q,root)
+ if p and f_ is not None and Path(f_).resolve()==Path(p[0]).resolve():b=b_ # the part's own photo named once more: the box round the part still says how wide the part is there
+ if p and b is None and isinstance(e.get('box'),(list,tuple)) and len(e['box'])==4:b=e['box']
+ return (read(f) if f else None),b
 def hue(e,root):
  "The spot a remake takes its color from (color), or None. Only the color: skin and shine stay with the photo."
  k=e.get('color')
