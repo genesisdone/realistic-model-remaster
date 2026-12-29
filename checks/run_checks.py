@@ -35,6 +35,8 @@ def jobs(f,kind='all'):
    ('round shapes','form_check.py','cast, forged, moulded and pressed parts are as round as the real ones, not put together from boxes'),
    ('outline','pose_check.py',"every part lies on its photo's outline when it is seen through the photo's own camera"),
    ('texture runs','paint_check.py','every part has its own finish, and it looks like its own photo'))]
+  from travel_check import gun
+  if gun(f) or json.loads((f/'fit.json').read_text(encoding='utf8') if (f/'fit.json').is_file() else '{}').get('travel'):J.append(('travel','travel_check.py',[f],'every moving part clears everything on its whole way, and nothing opens to an empty inside'))
  return J
 def run(f,kind='all',workers=3,say=print):
  "Runs them, writes checks/NAME.txt for each -> {name: (failed, text, what a pass means)}. The outline check goes before the photo match, which uses the directions it finds."
