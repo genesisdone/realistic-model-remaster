@@ -7,6 +7,7 @@ fit.json "gun": {
  "held": {"eye": [x,y,z] mm, "aim": [x,y,z] mm, "fov": degrees top to bottom, "lines": 1440, "source": "where the camera was read"},
  "attachments": [{"name", "model": "folder of its own model", "at": [x,y,z] mm, "off": ["gun pieces taken away"], "touch": {"gun piece": "reason"}, "source"}],
  "built_in": {"grip_walnut": "reason why it is no model of its own"}  or  "no_attachments": "reason"}
+Its shading must be baked part by part (art/baked_parts.json): nothing that moves or comes off may leave a shadow on the gun.
 Every attachment is a model like any other: it must have passed all of its own checks as it is now (checks/passed.json). Then it is put on the gun and measured there."""
 import fnmatch,hashlib,json,subprocess,sys
 from pathlib import Path
@@ -54,11 +55,23 @@ def sharp(T,U,tex,H):
  if not k.any():return None
  f=H.get('lines',1440)/(2*np.tan(half));seen=A[k]*cosv[k]/d[k]**2*f*f;t=U[k]*tex[k][:,None];e,g=t[:,1]-t[:,0],t[:,2]-t[:,0];ta=abs(e[:,0]*g[:,1]-e[:,1]*g[:,0])/2;r=np.sqrt(ta/np.maximum(A[k],1e-15))/(f/d[k]) # face on
  o=np.argsort(r);s=np.cumsum(seen[o]);return float(r[o][np.searchsorted(s,s[-1]/2)]),float(seen[r<SHARP/2].sum()/seen.sum())
+def baked(d,names):
+ "Was the shading baked part by part, on this very shape, with nothing that moves or comes off beside what stays?"
+ d=Path(d);J=lambda f:json.loads((d/f).read_text(encoding='utf8')) if (d/f).is_file() else None
+ b=J('art/baked_parts.json')
+ if not b:return ['the shading was not baked part by part (model.json "bake": "parts", then bake again)']
+ out=[];l=d/'art/laid.txt';fix=set(b.get('sets',{}).get('fixed',[]));has={n for v in b.get('sets',{}).values() for n in v}
+ if l.is_file() and l.read_text().strip()!=b.get('laid'):out.append('the part by part bake is older than the shape')
+ P=(J('drawings.json') or {}).get('parts',[]);out+=[f'part {p["part"]} was not baked by itself' for p in P if any(fnmatch.filter(has,q) for q in p.get('pieces',[])) and p['part'] not in b.get('parts',{})]
+ for w in (J('fit.json') or {}).get('travel',[]):
+  k=sorted(n for n in fix if any(fnmatch.fnmatchcase(n,q) for q in w['on']))
+  if k:out.append(f'{w["name"]} moves, but {", ".join(k[:3])} was baked as if it never did: its shadow stays behind on the gun')
+ return out
 def judge(d,T,N,G,S,load=model,U=None,tex=None):
  "Everything that is wrong, one line each. T metres, N piece names, S = fit.json gun."
  d=Path(d);N=np.asarray(N).astype(str);names=sorted(set(N));out=[]
  if not S:return ['fit.json has no "gun": original, tags, held view and attachments are not described']
- f=d/str(S.get('original',''))
+ out+=baked(d,names);f=d/str(S.get('original',''))
  if not f.is_file():out.append('no file of the game\'s own gun to compare the outline with')
  else:
   z=np.load(f);B=z['T'].astype(float) if 'T' in z else z['v' if 'v' in z else 'p'][z['f' if 'f' in z else 'faces']].astype(float);o=S.get('outline') or {};least=float(o.get('least',LEAST))
@@ -86,6 +99,7 @@ def judge(d,T,N,G,S,load=model,U=None,tex=None):
   n=a.get('name','?');q=d/str(a.get('model',''))
   if not a.get('model') or not (q/'model.json').is_file():out.append(f'{n}: no model of its own, so its parts were never checked');continue
   if not passed(q):out.append(f'{n}: has not passed all its own checks as it is now, parts and photos included')
+  out+=[f'{n}: {x}' for x in baked(q,None)]
   if not said(a.get('source'),12):out.append(f'{n}: no source for how it is mounted')
   try:A,An=load(q)
   except SystemExit as e:out.append(f'{n}: {e}');continue
@@ -102,13 +116,16 @@ def test():
  def box(a,b):
   a,b=np.array(a,float),np.array(b,float);v=np.array([[x,y,z] for x in(a[0],b[0]) for y in(a[1],b[1]) for z in(a[2],b[2])]);return np.array([[v[q[0]],v[q[i]],v[q[i+1]]] for q in((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)) for i in(1,2)])/1000
  with tempfile.TemporaryDirectory() as t:
-  t=Path(t);g=t/'Gun/R1';s=t/'Sight/R1';[(p/'game').mkdir(parents=True) for p in(g,s)];(s/'model.json').write_text('{"name":"Sight"}');(s/'game/Sight_LOD0.glb').write_text('x');note(s)
+  t=Path(t);g=t/'Gun/R1';s=t/'Sight/R1';[(p/'game').mkdir(parents=True) for p in(g,s)];(s/'model.json').write_text('{"name":"Sight"}');(s/'game/Sight_LOD0.glb').write_text('x');note(s);[(p/'art').mkdir() for p in(g,s)];BK=lambda p,**k:(p/'art/baked_parts.json').write_text(json.dumps({**dict(laid='1',parts={'body':['body'],'grip':['grip']},sets={'fixed':['body','grip','rail']}),**k}));BK(g);BK(s)
   T=np.concatenate([box((-10,-100,0),(10,100,30)),box((-8,-100,-90),(8,-60,-.1)),box((-5,-30,30.1),(5,30,34))]);N=np.repeat(['body','grip','rail'],12);np.savez(g/'game.npz',T=T);(g/'tags.json').write_text('{"muzzle":[0,100,15],"hand":[0,-80,-40]}')
   U=np.tile(np.array([[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]],float),(18,1,1));tex=lambda n:np.full((36,2),n,float);sight=lambda q:(box((-6,-20,0),(6,20,25)),np.repeat(['tube'],12))
   def S(**k):return {**dict(original='game.npz',tags=dict(file='tags.json',at=dict(muzzle=[0,100,15],hand=[0,-80,-40])),held=dict(eye=[60,-420,120],aim=[0,0,10],fov=60,source='test drawing, page one'),attachments=[dict(name='sight',model='../../Sight/R1',at=[0,0,34.1],source='test drawing, page one')]),**k}
   run=lambda S,T=T,n=4096,load=sight:judge(g,T,N,None,S,load,U,tex(n));bad=lambda word,S,**k:(lambda r:[r] if len(r)==1 and word in r[0] else sys.exit(f'the test wanted "{word}" alone and got {r}'))(run(S,**k))
   assert run(S())==[],run(S())
   bad('has no "gun"',{});bad('no file of the game',S(original='none.npz'));bad('texture dots',S(),n=64);bad('no attachments listed',S(attachments=[]));assert run(S(attachments=[],no_attachments='the game never puts anything on this gun'))==[]
+  (g/'art/baked_parts.json').unlink();bad('not baked part by part',S());BK(g);(g/'art/laid.txt').write_text('2');bad('older than the shape',S());BK(g,laid='2')
+  (g/'drawings.json').write_text('{"parts":[{"part":"rail","pieces":["rail"]}]}');bad('rail was not baked by itself',S());(g/'drawings.json').unlink();(g/'fit.json').write_text('{"travel":[{"name":"lever","on":["grip"]}]}');bad('shadow stays behind',S());BK(g,laid='2',sets={'fixed':['body','rail'],'moves: lever':['grip']});assert run(S())==[],run(S())
+  (s/'art/baked_parts.json').unlink();bad('sight: the shading was not baked',S());BK(s)
   W=T.copy();W[12:24,:,2]*=.4;r=run(S(),T=W);assert any('outline from the side' in x for x in r),r # grip far too short
   assert any('without a reason' in x for x in run(S(outline=dict(least=.2)),T=W)) and run(S(outline=dict(least=.2,why='the user chose a short grip, a test')),T=W)==[]
   q=S();q['tags']['at']=dict(muzzle=[0,100,15]);bad('hand of the game',q);q['tags']['at']=dict(muzzle=[0,92,15],hand=[0,-80,-40]);bad('8.0 mm away',q);q['tags']['moved']=dict(muzzle='longer muzzle device after the concept art');assert run(q)==[]

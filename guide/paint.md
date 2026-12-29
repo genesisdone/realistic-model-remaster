@@ -86,6 +86,8 @@ Every texture piece takes its pattern from its own spot of the scan. Where two p
 
 Paint under a screw, a foot or a plate is never seen at LOD0, but a far level that leaves the screw out shows it. The painter fills such covered spots from the paint around them (`uncover`), so do not paint a dark disc there yourself. A painted stand-in for a hole or a vent belongs in the tone the real one shows from a few metres away, which is a soft gray and not black.
 
+**Part by part bake.** `"bake": "parts"` in `model.json` bakes every part of `drawings.json` alone and then adds contact shading only between pieces fixed together for good. What moves (`fit.json` `travel`) or comes off (`model.json` `"comes_off": {"scope": ["scope*"]}`) gets and leaves no shadow. Every gun and every attachment must use it; it suits anything else with moving or removable parts.
+
 Change the shape and you must bake and paint again before export: a sheet painted on an older shape puts its details beside the parts they belong to. The export refuses to run in that case.
 
 ## Print and labels

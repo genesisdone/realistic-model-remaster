@@ -50,5 +50,7 @@ for _l in(1,2,3):
   _new=(_far[0][j][...,3]>.5)&~a[3]
   a[0][_new]=_far[0][j][...,:3][_new]*1000;a[1][_new]=_far[1][j][...,:3][_new];a[2][_new]=_far[2][j][...,0][_new];a[3]|=_new
  print('FAR',_l,flush=True);_o.hide_render=True
+(D/'art/baked_parts.json').unlink(missing_ok=True)
+if CFG.get('bake')=='parts':exec(compile((K/'bakeparts.py').read_text(encoding='utf8'),'bakeparts.py','exec'));by_part(_all,dup) # every part by itself, contact only with what is fixed to it
 for m,(a,b,c,d) in zip(SHEETS,_all):np.save(D/f'art/{m}_place.npy',a.astype('f'));np.save(D/f'art/{m}_dir.npy',b.astype('f2'));np.save(D/f'art/{m}_ao.npy',c.astype('f2'));np.save(D/f'art/{m}_on.npy',d)
 (D/'art/laid.txt').write_text(LAID)
