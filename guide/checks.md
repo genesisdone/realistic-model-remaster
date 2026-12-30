@@ -45,6 +45,7 @@ If the shape was built again after the game file was made, both checks say so in
 |---|---|---|
 | surface | a material reads as one flat color, has too little relief or no change in roughness, or a lit screen picture stops short of its frame | `finish` in `model.json`, `screen_border` in `fit.json` |
 | fit | a piece floats, at any level, a belt or strap sinks into what it lies on, a surface is missing or inside out, two faces flicker, a texture is stretched, a triangle has no size, a far level changes the outline | `fit.json` |
+| match, zoom | a small step beside a long part (a foil on a 2 m rail, a stop at the end of a tube) is measured in a picture round the smaller piece, so it is read to the tenth of a millimeter | |
 | triangles | over the class ceiling, triangles wasted on flat areas, fans | `class` in `model.json` |
 | curves | flat strips stand in for a curve | `facets` in `fit.json` |
 | round holes | a round hole, boss or rim has too few sides for its size (8 up to 10 mm across, 10 up to 25, 12 up to 70, then 16), crooked ones, or fewer than its equals on the same body. The usual cause: the finished body was simplified as a whole, and the screw holes went to pieces while soft areas kept their triangles | `facets` in `fit.json`, for an Allen socket or another real flat |

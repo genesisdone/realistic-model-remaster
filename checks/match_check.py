@@ -235,6 +235,15 @@ def plan(J,root='.'):
 def seen_from(poses,q,least=.86):
  "Where the camera of the part's own photo stood, off proof/pose.json; None when the outline did not fit well enough."
  v=poses.get(q['part'],{}).get('views',{}).get(Path((q.get('match') or {}).get('photo','')).stem);f=np.asarray(q['match']['front'],float);return v if v and v['iou']>=least and f@np.asarray(v['front'])>.35*np.linalg.norm(f) else None # an outline can fit just as well from behind: the side has to agree
+def closer(E,T,N,own,l,m,view):
+ "A step of 2 mm between two small pieces is lost in a picture of a part 700 mm long (one point = 2.7 mm, measured 5.4 for a true 2.2): such a pair is looked at again in a picture round its smaller piece."
+ if E.h<=1:return E
+ z=[*lst(l['a']),*lst(l['b'])];pair=[k for k in own if fits(k,z) and (not m.get('side') or fits(k,m['side']) or not any(fits(q,[y]) and fits(q,m['side']) for y in z if fits(k,[y]) for q in own))]
+ size=lambda k:float(np.ptp((T[np.isin(N,k)].reshape(-1,3)@E.B)[:,:2],axis=0).max());two=[g for g in([k for k in pair if fits(k,lst(l[q]))] for q in 'ab') if g]
+ if len(two)<2:return E
+ small=min(two,key=size) # the frame goes round the smaller one: a foil of 90 mm on a rail of 2 m read 1.0 for a true .2
+ if 2*size(small)>size(own):return E
+ return Front(T,N,np.isin(N,small),pad=.5,front=l['front']) if len(l.get('front',[]))==3 else Front(T,N,np.isin(N,small),pad=.5,**view)
 class Front:
  "The model seen from one side without perspective: for every point the height of the nearest surface, its piece and its slope."
  def __init__(s,T,N,own,front,res=260,pad=.12,turn=0.,up=None): # turn = degrees the part sits turned on the model against its upright photo, clockwise as the photo sees it
@@ -367,6 +376,7 @@ def measure(J,T,N,folder=None,looked=None):
   n+=1;F=Front(T,N,np.isin(N,own),**view);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
   for l in m.get('level',[]):
    E=Front(T,N,np.isin(N,own),front=l['front']) if len(l.get('front',[]))==3 else F # one seam may be read off another photo or a square view of the drawing
+   E=closer(E,T,N,own,l,m,view)
    a,b=[E.mask(z)&(E.mask(m['side']) if m.get('side') and any(fits(k,z) and fits(k,m['side']) for k in names) else True) for z in(l['a'],l['b'])];v=E.level(a,b) if a.any() and b.any() else None;t=l.get('tol',.8)
    if v is None:out.append(f"{w}: {l['a']} and {l['b']} do not meet in view, the photo shows them side by side")
    elif abs(v-l['mm'])>t:
@@ -461,6 +471,10 @@ def test():
  lean=[[x+.10*y,y+.08*x] for x,y in o];assert not bad(J(outline=[dict(on=['frame*','grip*'],px=lean)]),handle())
  for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),itself=J(size=[dict(on=['grip*'],of='grip*',wide=1.,high=1.)]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
  assert measure(J(),*handle(),None,{})[0]==[]
+ far_=lambda up:model(bar=box(-450,450,-6,6,0,8),stop=box(400,420,-8,8,0,8+up),post=box(420,440,-6,6,0,8.01)) # a small step at the end of a part 900 mm long
+ for up,good in((2.2,True),(5.4,False),(0.,False)):
+  T_,N_=far_(up);F_=Front(T_,N_,np.ones(len(N_),bool),[0,0,1]);l_=dict(a='stop',b='post',mm=2.2);E_=closer(F_,T_,N_,list(np.unique(N_)),l_,dict(front=[0,0,1]),dict(front=[0,0,1]));assert E_.h<.5<1<F_.h;v_=E_.level(E_.mask('stop'),E_.mask('post'));assert (abs(v_-2.2)<.3)==good,('small step on a long part',up,v_)
+ T_,N_=model(foot=box(-1000,1000,-22,22,0,7),rail=box(-1000,1000,-15,15,0,8),foil=box(300,388,-12,12,0,8.2));F_=Front(T_,N_,np.ones(len(N_),bool),[0,0,1]);l_=dict(a='foil',b='rail',mm=0);E_=closer(F_,T_,N_,list(np.unique(N_)),l_,dict(front=[0,0,1]),dict(front=[0,0,1]));assert E_.h<1<5<F_.h and abs(E_.level(E_.mask('foil'),E_.mask('rail'))-.2)<.05,'foil on a long rail'
  def key_(kind,g=1.,deep=4.,panel=None):
   hole=lambda g:np.concatenate([box(-40,-10-g,-30,30,-1,0),box(10+g,40,-30,30,-1,0),box(-10-g,10+g,-30,-5-g,-1,0),box(-10-g,10+g,5+g,30,-1,0),box(-40,40,-30,30,-deep-1,-deep)])
   return model(plate=hole(g) if kind=='cut' else box(-40,40,-30,30,-1,0),key1=box(-10,10,-5,5,-deep,3))

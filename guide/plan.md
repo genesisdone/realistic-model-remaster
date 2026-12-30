@@ -72,3 +72,5 @@ Write down every place where the old model shows its age, and what will be built
      "photos": ["horn-close"], "build": "round, 32 sides near, rolled 5 mm mouth"}
 
 "As in the original" is never a reason to keep a facet, a straight strip or a bare box. A photo of a real one made that way is.
+
+**Labels are parts.** Search the maker's parts lists for the word label and find each one on a photo before the plan is closed. On one cot a black band had been built as grip tape; the list names it as a printed label with a yellow field, and three more labels were missing.
