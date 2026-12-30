@@ -4,11 +4,14 @@ python match_check.py --test
 Every part has its OWN photo: one that shows this part alone (a parts shop, a teardown, a repair page, looked up by the part number from the parts drawing), never one picture of the whole thing for all of them.
  "own_photo": {"source": "page it is on", "shows": "part number or name, which side", "file": "local copy, if there is one"}
  It must be GOOD: at least 250 pixels of real detail across the part (an enlarged thumbnail has none), and not dark. Go by the part number to the shop's product page, take its large pictures from every side it shows, and open the full-size file on repair pages, not the preview. A worse one only with
- "only_photo": {"why": "why nothing better exists", "looked": ["three or more places searched, with the part number"]}
+ "only_photo": {"why": "why nothing better exists"} together with the pages searched (own_photo: searched, below)
  And it must SHOW the part: whole, not behind other parts, no letters or lines drawn over it. Look at it and write down what you see:
  "own_photo": {..., "shown": {"share": 0.95, "covered": "nothing", "marks": "none"}}   share of the part's visible side that is really seen. Under 0.8, cut off by the picture's edge, or with marks on it, it is refused. The tool looks for cut edges and drawn lines itself.
  One side is not enough for a cast, forged or moulded body: two more photos from other sides ("sides": [{"file", "source", "shows"}], or "pose_photos" in match).
- Only when nobody shows it alone, a close crop of the built-in part: {"crop_of": "photo", "box": [x0, y0, x1, y1], "source": "page", "looked": ["two or more places searched for it alone"]}. No two parts may share a picture or a crop.
+ Every own_photo says "alone": true (this part by itself, off the machine; "laid_out": true when it lies loose beside other loose parts on one picture) or false (a crop of the thing put together).
+ Only when nobody shows it alone, a close crop of the built-in part: {"alone": false, "crop_of": "photo", "box": [x0, y0, x1, y1], "source": "page",
+  "searched": [{"where": "address of the shop, parts or repair page opened", "words": "part number or name looked for there", "found": "what it showed instead"}, ...]}: three or more pages of three different sites, one of them under the part's own number.
+ This holds for every kind of model: furniture, cars, guns, trees. No two parts may share a picture or a crop.
 A list of features says that a part is there, not that it is right: a grip that stands proud of its frame passes it although the photo shows the two level. So every part is measured off its close-up BEFORE it is shaped, and the finished shape is measured the same way and laid beside the photo.
 In drawings.json, on every part that has pieces:
  "match": {"photo": "file or page address", "box": [x0, y0, x1, y1] of the part in it, "front": [x, y, z] the side the photo looks at, "side": "*L" to measure one of two mirrored copies,
@@ -62,14 +65,15 @@ def good_photo(J,root='.'):
   m=q.get('match') if isinstance(q.get('match'),dict) else {};o=q.get('own_photo') or {}
   if not q.get('pieces') or m.get('hidden') or m.get('same_as'):continue
   y=q.get('only_photo') or {}
-  if len(str(y.get('why','')))>24 and len([x for x in y.get('looked',[]) if len(str(x))>7])>=3:continue
+  if poor_ok(q):continue
+  if y:out.append(f"{q['part']}: only_photo excuses nothing yet: {searched(q)[1] or 'say why nothing better exists'}")
   sharp=False # more pictures of the same part, each laid over the model by pose_check.py: one good one is enough
   for v in m.get('pose_photos',[]):
    p=next((p for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(p),'uint8'),cv.IMREAD_COLOR) if p else None
    if i is not None:sharp|=detail_of(i)>=LEAST and np.percentile(cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2LAB)[...,0],75)>=DIM
   if sharp:continue
   f=next((p for v in(m.get('photo'),o.get('file')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);w=q['part']
-  if f is None:continue
+  if f is None:out.append(f'{w}: its photo is not on this computer, so nobody measured it: save it and name the file');continue
   i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR)
   if i is None:out.append(f'{w}: {f.name} is not a picture');continue
   b=m.get('box') if m.get('photo') and Path(str(m['photo'])).name==f.name else None
@@ -79,8 +83,8 @@ def good_photo(J,root='.'):
   if n<LEAST:out.append(f'{w}: its photo {f.name} holds only {n} pixels of real detail across the part ({LEAST} at least): {say}')
   elif np.percentile(L,75)<DIM:out.append(f'{w}: its photo {f.name} is too dark to read its shape: {say}')
  return out
-def cut_off(i):
- "On a plain background: which edges of the picture cut through the part?"
+def cut_off(i,much=.22):
+ "On a plain background: which edges of the picture cut through the part? much = share of an edge that may hold something else."
  import cv2 as cv
  h,w=i.shape[:2]
  if min(h,w)<60:return []
@@ -92,7 +96,7 @@ def cut_off(i):
  i=i[y0+2*(y0>0):y1-2*(y1<h),x0+2*(x0>0):x1-2*(x1<w)];h,w=i.shape[:2]
  L=cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2LAB);t=max(2,min(h,w)//100);S={'top':L[:t].reshape(-1,3),'bottom':L[-t:].reshape(-1,3),'left':L[:,:t].reshape(-1,3),'right':L[:,-t:].reshape(-1,3)};A=np.concatenate(list(S.values()));b=np.median(A,0)
  if (np.linalg.norm(A-b,axis=1)<5).mean()<.6:return [] # no plain background: only the eye can tell
- return [k for k,v in S.items() if (np.linalg.norm(v-b,axis=1)>14).mean()>.22]
+ return [k for k,v in S.items() if (np.linalg.norm(v-b,axis=1)>14).mean()>much]
 def drawn_on(i):
  "Letters, arrows and frames somebody drew over the photo: thin strokes of one pure color that no real surface has."
  import cv2 as cv
@@ -108,7 +112,7 @@ def shown(J,root='.'):
  for q in J.get('parts',[]):
   m=q.get('match') if isinstance(q.get('match'),dict) else {};o=q.get('own_photo') or {}
   if not q.get('pieces') or m.get('hidden') or m.get('same_as') or not o:continue
-  w=q['part'];y=q.get('only_photo') or {};only=len(str(y.get('why','')))>24 and len([x for x in y.get('looked',[]) if len(str(x))>7])>=3;s=o.get('shown');say='find a photo that shows the part itself, or write only_photo with three places searched'
+  w=q['part'];y=q.get('only_photo') or {};only=poor_ok(q);s=o.get('shown');say='find a photo that shows the part itself, or write only_photo with three places searched'
   if not isinstance(s,dict) or not isinstance(s.get('share'),(int,float)) or not str(s.get('covered','')).strip() or not str(s.get('marks','')).strip():out.append(f'{w}: look at its photo and write how much of the part it shows (own_photo: shown: share, covered, marks)');continue
   if only:continue
   if s['share']<.8:out.append(f"{w}: its photo shows only {s['share']:.0%} of it, behind {s['covered']}: {say}")
@@ -117,15 +121,45 @@ def shown(J,root='.'):
    c=cut_off(i);d=drawn_on(i)
    if c and len(str(s.get('edge','')))<15:out.append(f"{w}: the {' and '.join(c)} edge of the picture cuts through the part ({f.name}): {say}; if only something else is cut there, say what (shown: edge)")
    if d and str(s['marks']).strip().lower() in('none','no','nothing'):out.append(f"{w}: thin pure {' and '.join(d)} lines lie over its photo ({f.name}), yet marks says none: {say}; if they belong to the part, say so in marks")
-  if q.get('made') in('cast','forged','moulded') and not small(q):
+  b=o.get('box')
+  if o.get('alone') and b and len(b)==4: # the box drawn in the photo must hold the whole part too, and nothing of its neighbour
+   f=next((p for v in(o.get('crop_of'),o.get('file')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR) if f else None
+   if i is not None:
+    x0,y0,x1,y1=[max(0,int(v)) for v in b];c=cut_off(i[y0:y1,x0:x1],.02)
+    if c and len(str(s.get('edge','')))<15:out.append(f"{w}: the {' and '.join(c)} side of the box {b} cuts through something ({f.name}): draw it round the whole part and nothing else; if the picture itself ends there, say so (shown: edge)")
+  made=[h for h in(q['made'].values() if isinstance(q.get('made'),dict) else [q.get('made')]) if h in('cast','forged','moulded','milled')]
+  if made and not small(q):
    n={str(o.get('file') or o.get('source'))}|{str(v) for v in m.get('pose_photos',[])}|{str(v.get('file') or v.get('source')) for v in q.get('sides',[]) if isinstance(v,dict) and len(str(v.get('shows','')))>5}
-   if len(n)<3:out.append(f"{w}: a {q['made']} body has shape on every side, and only {len(n)} side{'s have' if len(n)>1 else ' has'} a photo: add photos from other sides (sides: file, source, shows) until there are three")
+   if len(n)<3:out.append(f"{w}: a {made[0]} body has shape on every side, and only {len(n)} side{'s have' if len(n)>1 else ' has'} a photo: add photos from other sides (sides: file, source, shows) until there are three")
+ return out
+def searched(q):
+ "Pages really opened while looking for this part by itself -> (good entries, what is missing). The same proof stands behind a crop and behind a poor photo."
+ S=[z for z in (q.get('own_photo') or {}).get('searched',[]) if isinstance(z,dict)];ok=[z for z in S if str(z.get('where','')).startswith('http') and not SEARCH.search(str(z['where'])) and len(str(z.get('words','')))>2 and len(str(z.get('found','')))>19];hosts={re.sub(r'^www\.','',str(z['where']).split('/')[2]) for z in ok};no=str(q.get('number','none'));num=[] if no.lower().startswith('none') else [t for t in re.findall(r'[A-Za-z0-9][A-Za-z0-9./-]{2,}',no) if re.search(r'\d{2}',t)]
+ if len(ok)<3 or len(hosts)<3:return ok,f"{len(hosts)} site{'' if len(hosts)==1 else 's'} searched for the part alone, three are needed (own_photo: searched: where, words, found)"
+ if num and not any(t.lower() in str(z['words']).lower() for z in ok for t in num):return ok,f'nobody looked for it under its own number {no} (searched: words)'
+ return ok,''
+def poor_ok(q):return len(str((q.get('only_photo') or {}).get('why','')))>24 and not searched(q)[1]
+def by_hand(J):
+ "Answers that were filled in for many parts at once. Each one is a claim that somebody looked."
+ out=[];P=[q for q in J.get('parts',[]) if q.get('pieces')];same={}
+ for q in P:
+  w=q['part'];o=q.get('own_photo') or {};m=q.get('match') if isinstance(q.get('match'),dict) else {};s=o.get('shown') or {}
+  if o.get('alone') is False and len(str(s.get('beside','')))<15:out.append(f'{w}: the photo shows the whole thing: say what stands round this part on it and hides which side (own_photo: shown: beside)')
+  why={}
+  for k,v in (m.get('without') or {}).items() if isinstance(m.get('without'),dict) else ():why.setdefault(str(v).strip().lower(),set()).add(kindname(k).rstrip('0123456789*?'))
+  for v,k in why.items():
+   if 'own entry' in v or len(k)>4:out.append(f"{w}: {len(k)} pieces are taken out of the comparison with one sentence ({v[:40]}): without is only for pieces that were really off when the photo was made, each seen on it")
+  for a,t in(('shows',o.get('shows')),('only_photo',(q.get('only_photo') or {}).get('why')),('no_size',(q.get('no_size') or {}).get('measured')),('beside',s.get('beside'))):
+   if t:same.setdefault((a,re.sub(r'\W+',' ',str(t)).strip().lower()),[]).append(w)
+ for (a,t),k in same.items():
+  if len(k)>1:out.append(f"{', '.join(k[:4])}: one and the same sentence stands under {a} ({t[:40]}): look at every part by itself")
  return out
 def own_photos(J,root='.'):
  "Every part on its own picture; a crop of a wider one only after looking for it alone."
- out=[];used=[]
+ out=[];used=[];said={};lone=[];pics=[]
  for q in J.get('parts',[]):
   if not q.get('pieces'):continue
+  if isinstance(q.get('match'),dict) and ('hidden' in q['match'] or 'same_as' in q['match']) and not q.get('own_photo'):continue
   w=q['part'];o=q.get('own_photo')
   if not o:out.append(f'{w}: no photo of this part by itself (own_photo: source and shows, looked up by its part number)');continue
   s=str(o.get('source',''))
@@ -134,13 +168,25 @@ def own_photos(J,root='.'):
   c=o.get('crop_of');b=o.get('box')
   if c:
    if not b or len(b)!=4 or b[2]<=b[0] or b[3]<=b[1]:out.append(f'{w}: a crop needs its box in the photo');continue
-   if len([x for x in o.get('looked',[]) if len(str(x))>7])<2:out.append(f'{w}: only a crop of a wider photo: name two places where you looked for the part alone (looked)')
+  a=o.get('alone')
+  if not isinstance(a,bool):out.append(f'{w}: does its photo show this part alone, off the machine? (own_photo: alone true or false)')
+  elif not a:
+   ok,why=searched(q)
+   if why:out.append(f'{w}: its photo is only a piece of a picture of the whole thing: '+why)
+   for z in ok:
+    t=re.sub(r'\W+',' ',str(z['found'])).strip().lower()
+    if said.setdefault(t,w)!=w:out.append(f'{w}: the same words as for {said[t]} stand under searched: look for every part by itself')
   f=o.get('file')
+  if a and not o.get('laid_out'):lone.append((w,str(c or f or s+'|'+str(o.get('shows','')))))
+  pics.append((w,str(c or f or s+'|'+str(o.get('shows','')))))
   if f and not Path(f).is_file() and not (Path(root)/f).is_file():out.append(f'{w}: its own photo {f} is not there')
   me=(c or f or s+'|'+str(o.get('shows','')).strip().lower(),b if c else whole(f,root))
   for v,(k,d) in used:
    if k==me[0] and (d is None or me[1] is None or (lambda z:z[0]>.7 and z[1]<2.5)(share(d,me[1]))):out.append(f'{w}: shows the same picture as {v}; each part gets its own');break
   used.append((w,me))
+ for w,k in lone:
+  v=next((v for v,z in pics if z==k and v!=w),None)
+  if v:out.append(f'{w}: its photo is said to show it alone, yet {v} is measured on the same picture: then it shows more than one part (laid_out for loose parts side by side, else alone: false)')
  return out
 def plan(J,root='.'):
  out=[];n=0;all_={q.get('part') for q in J.get('parts',[])}
@@ -294,7 +340,12 @@ def measure(J,T,N,folder=None,looked=None):
   if not m or 'same_as' in m or 'hidden' in m or len(m.get('front',[]))!=3:continue
   w=q['part'];own=[k for k in names if fits(k,q['pieces']) and (not m.get('side') or fits(k,m['side']))];hang=[z for k in('level','gap') for l in m.get(k,[]) for z in(*lst(l['a']),*lst(l['b']))]+[z for l in m.get('outline',[]) for z in lst(l['on'])]+[z for l in m.get('size',[]) for z in lst(l.get('of',[]))]
   if not own:out.append(f'{w}: none of its pieces is on the model');continue
-  off=m.get('without') or {};T,N=T0,N0 # what had been taken off when the photo was made does not stand in the way here either
+  if m.get('side'):
+   gone=sorted({kind(k) for k in names if fits(k,q['pieces'])}-{kind(k) for k in own}-{kind(k) for k in names if fits(k,list(m.get('side_why') or {}))})
+   if gone:out.append(f"{w}: {', '.join(gone[:5])}{' ...' if len(gone)>5 else ''}: pieces of this part that nobody compares, side leaves them out (side is for one of two mirrored copies; else side_why: piece: reason)")
+  off=m.get('without') or {};T,N=T0,N0
+  if (q.get('own_photo') or {}).get('alone') is True:off={**{k:'the photo shows this part alone' for k in names if not fits(k,q['pieces']) and not any(fits(k,z) for z in hang)},**off}
+  # # what had been taken off when the photo was made does not stand in the way here either
   if off:s_=np.array([not (fits(k,list(off)) and k not in own) for k in N0]);T,N=T0[s_],N0[s_]
   v_=seen_from(poses,q) # the photo's own direction, when pose_check could work it out
   if v_ and not any(not fits(k,q['pieces']) for z in hang for k in names if fits(k,z)):s_=np.isin(N,own);T,N=T[s_],N[s_] # a loose part on an even background
@@ -359,7 +410,7 @@ def run(d,planning=False,shape=None):
  d=Path(d).resolve();J=load(d)
  if not J:return ['no drawings.json: measure the parts off their photos first'],0
  out,n=plan(J,d)
- out=own_photos(J,d)+good_photo(J,d)+shown(J,d)+out
+ out=own_photos(J,d)+good_photo(J,d)+shown(J,d)+by_hand(J)+out
  if planning:return out,n
  if shape:z=np.load(shape,allow_pickle=True);G=(z['T'].astype(float)*1000,np.array([kindname(k) for k in z['N'].astype(str)],dtype=object))
  else:
@@ -394,9 +445,10 @@ def test():
  for k,M_ in dict(closed=key_('closed'),wide=key_('cut',3.),shallow=key_('cut',1.,1.)).items():assert bad(B(buttons=sl),M_),'button '+k
  M_=key_('cut');sign=(np.concatenate([M_[0],box(-7,7,-3,3,3,3.1)]),np.concatenate([M_[1],np.full(12,'key1mark',dtype=object)]));own=B(buttons=[dict(sl[0],on='key1')]);own['parts'][0]['pieces']=['key1','plate'];assert not [q for q in bad(own,sign) if 'slot' in q],'a sign printed on the button is not its edge'
  assert plan(B())[0] and plan(B(buttons='no'))[0],'a button without a word about its slot'
- U=dict(source='https://shop.com/part/123',shows='handle 123, front');o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,crop_of='car.jpg',box=[0,0,50,50],looked=['parts shop one','repair page two'])
- assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50]))
- L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,looked=[]),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
+ U=dict(alone=True,source='https://shop.com/part/123',shows='handle 123, front');sr=lambda w,k='handle 55-12':[dict(where=f'https://{h}/p/{w}',words=k,found=f'{w}: {h} shows only the whole door') for h in('a-parts.com','b-shop.com','c-repair.org')];o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,alone=False,crop_of='car.jpg',box=[0,0,50,50],searched=sr('one'))
+ assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50],searched=sr('two')))
+ assert not o(dict(U,crop_of='kit.jpg',box=[0,0,50,50],laid_out=True),dict(U,crop_of='kit.jpg',box=[60,0,90,50],laid_out=True));N_=lambda k:own_photos(dict(parts=[dict(part='p',number='55-12',pieces=['a'],own_photo=dict(C,searched=sr('x',k)))]));assert not N_('handle 55-12') and N_('handle')
+ L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,searched=[]),),only_words=(dict(C,searched=[],looked=['whole gun from the left','whole gun from above','parts shop']),),one_site=(dict(C,searched=sr('one')[:1]*3),),copied=(C,dict(C,box=[60,0,90,50])),not_alone=(dict(U,crop_of='gun.jpg',box=[0,0,50,50]),dict(U,crop_of='gun.jpg',box=[60,0,90,50])),not_said=({k:v for k,v in U.items() if k!='alone'},),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
  strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
  lid=handle(extra=dict(lid=box(-60,200,-60,100,60,63)));off=J(without=dict(lid='the photo was made with the lid lifted off'));assert bad(J(),lid) and not bad(off,lid) and not plan(off)[0] and plan(J(without=dict(lid='off')))[0],'a piece the photo was made without'
@@ -404,19 +456,26 @@ def test():
  with tempfile.TemporaryDirectory() as t:
   r=np.random.default_rng(2);big=np.full((400,400,3),235,'uint8')
   for _ in range(90):x,y=r.integers(20,370,2);cv.rectangle(big,(int(x),int(y)),(int(x+r.integers(4,30)),int(y+r.integers(4,30))),[int(v) for v in r.integers(0,200,3)],int(r.integers(1,3)))
-  thumb=cv.resize(cv.resize(big,(110,110),interpolation=cv.INTER_AREA),(700,700),interpolation=cv.INTER_CUBIC);pics=dict(sharp=big,thumb=thumb,dark=np.uint8(big*.13));K=lambda n,**k:good_photo(dict(parts=[dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png'),**k)]),t)
+  thumb=cv.resize(cv.resize(big,(110,110),interpolation=cv.INTER_AREA),(700,700),interpolation=cv.INTER_CUBIC);pics=dict(sharp=big,thumb=thumb,dark=np.uint8(big*.13));K=lambda n,**k:good_photo(dict(parts=[{**dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png')),**k}]),t)
   for n,i in pics.items():cv.imwrite(f'{t}/{n}.png',i)
-  assert not K('sharp'),K('sharp');assert not K('thumb',match=dict(pose_photos=['sharp.png'])),'a second sharp picture';assert K('thumb',match=dict(pose_photos=['thumb.png'])),'a second thumbnail';assert K('thumb'),'an enlarged thumbnail';assert K('dark'),'a dark picture';assert K('thumb',only_photo=dict(why='nothing',looked=['one shop'])),'a lazy excuse';assert not K('thumb',only_photo=dict(why='discontinued before the web, no shop pictures it',looked=['shop one 123','shop two 123','forum teardown page']))
+  assert not K('sharp'),K('sharp');assert not K('thumb',match=dict(pose_photos=['sharp.png'])),'a second sharp picture';assert K('thumb',match=dict(pose_photos=['thumb.png'])),'a second thumbnail';assert K('thumb'),'an enlarged thumbnail';assert K('dark'),'a dark picture';assert K('thumb',only_photo=dict(why='nothing',looked=['one shop'])),'a lazy excuse';assert not K('thumb',only_photo=dict(why='discontinued before the web, no shop pictures it'),own_photo=dict(file='thumb.png',searched=sr('t')));assert K('thumb',only_photo=dict(why='discontinued before the web, no shop pictures it',looked=['shop one 123','shop two 123','forum teardown page'])),'an excuse without pages'
   part=np.full((400,500,3),250,'uint8');cv.ellipse(part,(250,200),(170,120),0,0,360,(90,95,100),-1);cv.circle(part,(250,200),60,(40,42,44),-1);mark=part.copy();cv.putText(mark,'bolt here',(120,120),0,1.4,(0,0,255),3);cv.arrowedLine(mark,(140,140),(240,190),(0,0,255),3);red=part.copy();cv.circle(red,(250,200),90,(20,20,240),-1);bars=cv.copyMakeBorder(part,0,0,9,9,cv.BORDER_CONSTANT,value=(0,0,0))
   for n,i in dict(whole=part,cut=part[:,200:],mark=mark,red=red,bars=bars).items():cv.imwrite(f'{t}/{n}.png',i)
-  fine=dict(share=.95,covered='nothing',marks='none');V=lambda n,s=fine,**k:shown(dict(parts=[dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png',**({'shown':s} if s else {})),**k)]),t);why=dict(only_photo=dict(why='out of production, no shop shows it from this side',looked=['parts shop one','repair page two','video three']))
+  fine=dict(share=.95,covered='nothing',marks='none');V=lambda n,s=fine,**k:shown(dict(parts=[dict(part='bracket',pieces=['a'],own_photo=dict(file=n+'.png',searched=sr('v') if 'only_photo' in k else [],**({'shown':s} if s else {})),**k)]),t);why=dict(only_photo=dict(why='out of production, no shop shows it from this side'))
   for n in('whole','red','bars'):assert not V(n),(n,V(n))
   assert V('whole',None) and V('cut') and V('mark') and V('whole',dict(fine,share=.5,covered='the fan and two hoses')),'a photo that hides the part'
+  import cv2 as cv_
+  B_=np.full((300,400,3),255,'u1');cv_.rectangle(B_,(60,80),(330,220),(40,40,40),-1);cv_.imwrite(str(Path(t)/'boxed.png'),B_);W_=lambda b,**k:[x for x in shown(dict(parts=[dict(part='mount',pieces=['a'],own_photo=dict(crop_of='boxed.png',box=b,source='https://a.b/c',shows='mount',alone=True,shown=dict(share=1.,covered='nothing',marks='none',**k)))]),t) if 'side of the box' in x]
+  assert not W_([40,60,350,240]) and W_([40,60,250,240]) and W_([40,150,350,240]) and not W_([40,60,250,240],edge='the picture itself ends there'),'a box that cuts the part in half'
   assert not V('cut',dict(fine,edge='only the pipe beside it is cut')) and not V('whole',dict(fine,share=.5,covered='the fan'),**why)
   assert V('whole',made='cast') and not V('whole',made='cast',sides=[dict(file='b.png',shows='from the rear'),dict(file='c.png',shows='from below')]),'a casting from one side only'
+ H=lambda *P:by_hand(dict(parts=[dict(dict(part=f'p{i}',pieces=['a']),**x) for i,x in enumerate(P)]));cr=lambda w,**k:dict(own_photo=dict(alone=False,shows=w+' seen from the left',shown=dict(beside=w+' stands between two ribs')),**k)
+ assert not H(cr('one'),cr('two')),H(cr('one'),cr('two'))
+ for z in((dict(own_photo=dict(alone=False,shows='from the left')),),(cr('one'),cr('one')),(cr('one',match=dict(without={k:'has its own entry' for k in 'ab'})),),(cr('one',match=dict(without={k:'was not there on the day' for k in 'abcde'})),)):assert H(*z),z
+ print('filled in by hand: 2 honest parts pass, 4 copied or missing answers fail')
  print('photo shows the part: 3 whole ones pass; covered, cut off, drawn on, unsaid and one-sided ones fail')
  print('photo quality: a sharp one passes, an enlarged thumbnail, a dark one and a lazy excuse fail')
- print(f'buttons: 1 true slot passes, also seen from a slant, closed, wide, shallow and unlisted ones fail');print(f'own photos: 4 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
+ print(f'buttons: 1 true slot passes, also seen from a slant, closed, wide, shallow and unlisted ones fail');print(f'own photos: 7 good parts pass, {len(L)} bad lists fail');print(f'match: 2 true shapes pass, {len(W)} wrong shapes and 6 unmeasured plans fail')
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');a=sys.argv[1:]
  if a==['--test']:test()

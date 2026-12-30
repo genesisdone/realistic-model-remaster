@@ -39,7 +39,7 @@ def framed(q):
  for k in q.get('aim') or []:
   a=PT[on&(PN==k)].reshape(-1,3);s=float(np.ptp(a,axis=0).max()) if len(a) else 0
   if s and (best is None or s>best[0]):best=(s,a)
- if best is None or best[0]*6>full:return None
+ if best is None or best[0]*3>full:return None
  c=(best[1].min(0)+best[1].max(0))/2;near=A[(abs(A-c)<best[0]*1.3).all(1)];return [Vector(v) for v in near]
 kd.balance();M=[o for o in sc.objects if o.type=='MESH'];who={o.name:[int(z['own'][kd.find(o.matrix_world@p.center)[1]]) for p in o.data.polygons] for o in M}
 for o in M:o.hide_render=True

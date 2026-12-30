@@ -3,7 +3,9 @@ import bpy,sys,json
 from pathlib import Path
 D=Path('.').resolve();bpy.ops.wm.read_factory_settings(use_empty=True)
 K=Path(__file__).resolve().parent if '__file__' in globals() else Path(sys.argv[sys.argv.index('--python')+1]).resolve().parent
-sys.path.insert(0,str(K));from device import gpu
+sys.path[:0]=[str(K),str(K.parent/'checks')];from device import gpu
+import gate
+if not gate.passed(D):print('ERROR: GATE CLOSED: run python remaster.py plan first',flush=True);sys.exit(3)
 import hashlib;LAID=hashlib.sha1(b''.join(f.read_bytes() for f in(K/'kit.py',K/'steel_file.py',D/'shape.py'))).hexdigest() # what laid the paint out
 for f in('kit','shape','mesh'):exec(compile(((K if f!='shape' else D)/f'{f}.py').read_text(encoding='utf8'),f+'.py','exec'))
 sc=bpy.context.scene;gpu(sc)

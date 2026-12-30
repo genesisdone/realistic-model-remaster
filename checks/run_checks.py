@@ -1,4 +1,4 @@
-"""The list of all checks, shared by light_check.py, full_check.py and remaster.py. Not run by itself.
+"""The list of all checks, shared by light_check.py, full_check.py and remaster.py. By itself it only runs its own test (--test).
 LIGHT needs only the finished files: does it look right and is everything where it belongs?
 REAL needs the photos, the parts list and the sizes: is every part like the real one?"""
 import json,os,subprocess,sys
@@ -25,6 +25,7 @@ def jobs(f,kind='all'):
   if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));c.mkdir(exist_ok=True);p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p],'words can be read'))
  if kind in('all','real'):
   J+=[(n,s,[f],w) for n,s,w in(
+   ('out of sight','hidden_check.py','only what can be seen is modelled: no piece, end or back that no side of the model shows'),
    ('fasteners','fastener_check.py','every screw, bolt and nut is a real one, with its real size'),
    ('assembly','assembly_check.py','bolts sit whole and can be reached, no cut pipe ends, nothing through glass, a real photo for every piece'),
    ('drawings','drawings_check.py',"built from blueprints and the maker's parts list, every part there or explained"),
@@ -39,11 +40,22 @@ def jobs(f,kind='all'):
   if gun(f) or json.loads((f/'fit.json').read_text(encoding='utf8') if (f/'fit.json').is_file() else '{}').get('travel'):J.append(('travel','travel_check.py',[f],'every moving part clears everything on its whole way, and nothing opens to an empty inside'))
   if gun(f):J.append(('gun','gun_check.py',[f],"the game gun's outline, hand and muzzle points, sharp in the hand, every attachment passed and seated"))
  return J
-def run(f,kind='all',workers=3,say=print):
+def run(f,kind='all',workers=3,say=print,only=None):
  "Runs them, writes checks/NAME.txt for each -> {name: (failed, text, what a pass means)}. The outline check goes before the photo match, which uses the directions it finds."
- f=Path(f).resolve();c=f/'checks';c.mkdir(exist_ok=True);J=jobs(f,kind);late=[j for j in J if j[0]=='photo match'];out={}
+ f=Path(f).resolve();c=f/'checks';c.mkdir(exist_ok=True);J=only or jobs(f,kind);late=[j for j in J if j[0]=='photo match'];out={}
  go=lambda j:python(HERE/j[1],*j[2],cwd=f)
  with ThreadPoolExecutor(workers) as pool:
   for part in([j for j in J if j not in late],late):
-   for j,(code,t) in zip(part,pool.map(go,part)):out[j[0]]=(bool(code),t,j[3]);(c/(j[0].replace(' ','_')+'.txt')).write_text(t,encoding='utf8')
+   for j,(code,t) in zip(part,pool.map(go,part)):out[j[0]]=(bool(code) or not t,t or 'the check said nothing, so it did not run',j[3]);(c/(j[0].replace(' ','_')+'.txt')).write_text(t,encoding='utf8')
  return {j[0]:out[j[0]] for j in J}
+def selftest():
+ "Only a check that ran, answered and ended well may count as passed."
+ import tempfile
+ with tempfile.TemporaryDirectory() as t:
+  t=Path(t);w=lambda n,x:(t/n).write_text(x,encoding='utf8') and str(t/n)
+  J=[('good',w('a.py',"print('fine')"),[],''),('bad',w('b.py',"print('a gap');raise SystemExit(1)"),[],''),('crash',w('c.py','1/0'),[],''),('silent',w('d.py','pass'),[],''),('gone',str(t/'none.py'),[],'')]
+  got={k:v[0] for k,v in run(t,only=J).items()};want=dict(good=False,bad=True,crash=True,silent=True,gone=True)
+ print('check runner: a passing check passes; a failing, crashing, silent or missing one fails' if got==want else f'check runner: wrong verdicts {got}');return got==want
+if __name__=='__main__':
+ if '--test' not in sys.argv:raise SystemExit('This is the shared list of checks. Run checks/gate.py, or this with --test')
+ raise SystemExit(not selftest())

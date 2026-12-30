@@ -6,7 +6,7 @@ python remaster.py find WORDS          real photos and scanned textures that sui
 python remaster.py photo FILE --source URL --object ".." --shows "a; b" --tags "x y" --view front   keep a reference photo
 python remaster.py texture ID          download one ambientCG or Poly Haven texture set
 python remaster.py have WORDS          fasteners, parts and finishes that were made already and can be reused
-python remaster.py plan NAME           is the plan complete?
+python remaster.py plan NAME           the gate: plan, parts list, sizes, a photo of every part by itself. Nothing is shaped before all of it passes
 python remaster.py shape NAME [VIEWS]  build the plain grey shape of all four levels and take pictures (seconds)
 python remaster.py build NAME [--draft] [--views a b]   shape, bake, paint, export four levels, check, take pictures
 python remaster.py paint NAME [--draft]   the same without rebuilding the shape
@@ -61,7 +61,14 @@ def sheet(files,out,columns,width=620,labels=None):
   for j,a in enumerate(r):S.paste(a,(j*width+(width-a.width)//2,y+22));d.text((j*width+8,y+4),(labels or [Path(f).stem for f in files])[i*columns+j],fill=(235,235,230),font=settings.font(14))
   y+=H[i]
  S.save(out,quality=92);say('   picture:',out)
+def gate(f):
+ "Nothing is shaped, baked, painted or exported before every planning check there is has passed (checks/gate.py). There is no way round it."
+ import gate as G
+ with step('The gate: every planning check'):ok=G.need(f)
+ if (f/'proof/parts_sheet.jpg').is_file():say('   every part and its photo:',f/'proof/parts_sheet.jpg')
+ if not ok:G.show(f,json.loads((f/'checks/gate_plan.json').read_text(encoding='utf8'))['bad'],'before shaping',say=say);raise SystemExit('Plan first (guide/plan.md).')
 def shape(f,views=(),env=None):
+ gate(f)
  with step('Shape, four levels'):blender('clay.py',cwd=f,makes='art/clay3.npz',env=env)
  V=config(f)['views'];v=[q for q in views if q in V] or list(V)[:6]
  with step('Grey pictures'):blender('look.py','proof/shape.png',0,*v,cwd=f,makes='proof/shape.png');say('   picture:',f/'proof/shape.png')
@@ -75,7 +82,7 @@ def fetch(f):
    code,t=python(ROOT/'library/library.py','get-texture',i)
    if code:raise SystemExit(f'Could not download {i}: '+t.splitlines()[-1])
 def paint(f,draft,views):
- fetch(f)
+ gate(f);fetch(f)
  C=config(f);env={'REMASTER_SCALE':'.5'} if draft else {};N=C['name']
  for s in C['sheets']:
   for w in ('worn',) if draft else ('worn','clean'):
@@ -100,7 +107,7 @@ def part(f,want):
  want=P if want==['all'] else [p for p in P if p.lower() in [w.lower() for w in want]]
  if not want:say('Parts of this model:',', '.join(P));raise SystemExit('Name one or more of them, or all')
  if not next(iter(f.glob('game/*_LOD0.glb')),None) or not list(f.glob('art/*_on.npy')):raise SystemExit('The shape has to be baked first: python remaster.py build '+f.name+' --draft')
- t=f/'art/parts';shutil.rmtree(t,ignore_errors=True);fetch(f)
+ gate(f);t=f/'art/parts';shutil.rmtree(t,ignore_errors=True);fetch(f)
  with step('Paint '+', '.join(want)):
   code,o=python(f/'paint.py','--part',t,*want,cwd=f)
   if code:say(o[-3000:]);raise SystemExit('paint.py failed')
@@ -109,12 +116,6 @@ def part(f,want):
  for w in want:say('   photo | part | part turned:',f/'proof/paint'/(''.join(c if c.isalnum() else ' ' for c in w.lower()).strip().replace(' ','_')+'.jpg'))
  return not code
 def build(f,draft,views):
- # nothing is shaped before the drawings, the parts list and every joint are worked out
- if not any((f/'game').glob('*_LOD0.glb')):
-  code,o=python(CHECKS/'drawings_check.py','--plan',f)
-  if code and 'parts list comes first' in o:say(o);raise SystemExit('Start with the parts list. Nothing else is looked up or shaped before it (see guide/plan.md, step 1).')
-  c2,o2=python(CHECKS/'detail_check.py','--plan',f);c3,o3=python(CHECKS/'match_check.py','--plan',f);c4,o4=python(CHECKS/'paint_check.py','--plan',f);c5,o5=python(CHECKS/'size_check.py','--plan',f);c6,o6=python(CHECKS/'form_check.py','--plan',f);code=code or c2 or c3 or c4 or c5 or c6
-  if code:say(o,o2,o3,o4,o5,o6);raise SystemExit('Plan first: write down the drawings, the parts, their published sizes and how each one joins its neighbours (see guide/plan.md), then build.')
  env={'REMASTER_SCALE':'.5'} if draft else {};t=time.time();shape(f,views,env)
  with step('Bake places, directions and shading'):blender('bake.py',cwd=f,makes=f"art/{list(config(f)['sheets'])[-1]}_on.npy",env=env)
  ok=paint(f,draft,views);say(f'Finished in {time.time()-t:.0f} s');return ok
@@ -129,8 +130,9 @@ def light(f,fast=False):
  import light_check
  say('Light check: text, labels, places, textures, maps ...');return not any(q[0]=='FAIL' for q in light_check.check(f,fast,say))
 def finish(f,keep):
- import finish_check
- ok=finish_check.finish(f,not keep,lambda d,n:[] if check(f) and on_list(f) else ['a check'])
+ import finish_check,gate as G
+ def every(d,n):R={**G.before(f),**G.after(f)};G.show(f,R,'finished model',say=say);return [k for k,v in R.items() if v] or ([] if on_list(f) else ['parts list'])
+ ok=finish_check.finish(f,not keep,every)
  return ok and (keep or hand_in(f))
 def on_list(f):
  "A model is only finished when all it is made of stands on the parts list, so that the next one can reuse it."
@@ -175,7 +177,7 @@ def start_review(f):
  (f/'shown.json').write_text(json.dumps(S,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
  say('Wrote',f/'shown.json');say('Open the pictures in proof/ and fill in "views": for each part, the names of the pictures that show it. Pictures:',', '.join(C['views']));say('With several texture sheets, keep only the parts, scans and wear that belong to each. Then run this again.')
 def selftest():
- J=['test_part_review.py','plan_check.py --test','facet_check.py --test','round_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','form_check.py --test','size_check.py --test','match_check.py --test','light_check.py --test','full_check.py --test','pose_check.py --test','../kit/lettering.py --test','../kit/cast.py --test','../kit/breaks.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test','travel_check.py --test','gun_check.py --test'];ok=True
+ J=['gate.py --test','run_checks.py --test','hidden_check.py --test','test_part_review.py','plan_check.py --test','facet_check.py --test','round_check.py --test','print_check.py --test','topology_check.py --test','connect_check.py --test','unpainted_check.py --test','finish_check.py --test','fastener_check.py --test','assembly_check.py --test','drawings_check.py --test','paint_check.py --test','detail_check.py --test','form_check.py --test','size_check.py --test','match_check.py --test','light_check.py --test','full_check.py --test','pose_check.py --test','../kit/lettering.py --test','../kit/cast.py --test','../kit/breaks.py --test','listed_check.py --test','../library/parts_list.py --test','../library/parts_list.py check','far_check.py --test','surface_check.py --test','join_check.py --test','travel_check.py --test','gun_check.py --test'];ok=True
  with ThreadPoolExecutor(3) as pool:
   for j,(code,t) in zip(J,pool.map(lambda j:python(CHECKS/j.split()[0],*j.split()[1:]),J)):ok&=not code;say('   ok  ' if not code else '   FAIL',([l for l in t.splitlines() if l.strip() and 'WARN' not in l] or [''])[-1][:150]);code and say(t[-1500:])
  return ok
@@ -195,7 +197,7 @@ def setup(a):
  if not a.no_textures:
   r=subprocess.run([*PY,str(ROOT/'library/library.py'),'starter'])
   if r.returncode:raise SystemExit('A download failed. Run setup again, it goes on where it stopped.')
- say('Checkers:');ok=selftest();say('Ready. Try: python remaster.py build examples/extinguisher' if ok else 'A checker does not work here');return ok
+ say('Checkers:');ok=selftest();say('Ready. Look at a finished one: python remaster.py light examples/extinguisher' if ok else 'A checker does not work here');return ok
 def main():
  sys.stdout.reconfigure(encoding='utf8')
  if len(sys.argv)>1 and sys.argv[1] in ('find','photo','texture'):
@@ -221,7 +223,7 @@ def main():
   f=folder(a.name);ok=True
   if a.c=='measure':measure(f,a)
   elif a.c=='plan':
-   code,t=python(CHECKS/'plan_check.py',f/'plan.json');say(t);ok=not code
+   import gate as G;ok=G.show(f,G.before(f),'before shaping',say=say);say('   every part and its photo:',f/'proof/parts_sheet.jpg')
    say(python(ROOT/'library/parts_list.py','suggest',f/'plan.json')[1].strip())
   elif a.c=='shape':shape(f,a.views)
   elif a.c=='build':ok=build(f,a.draft,a.views)

@@ -1,5 +1,9 @@
 # The checks
 
+**One gate, every check, every kind of model.** `checks/gate.py` runs every planning check in the folder and shaping, baking, painting and exporting stop until all of them pass; `--final` runs every other check on the finished files. Nobody picks which checks a model gets, not for a gun, a car or a small thing: there is no option for it, and a new check joins by itself. Never run a few checks by hand and call that the plan. The gate also makes `proof/parts_sheet.jpg`: every part, its number and its own photo, red where it is only a piece of a bigger picture. **Show it to the user before you shape anything.**
+
+`python remaster.py plan NAME` runs it. In a shared project a `rules.json` above the models gives the year limit and the library.
+
 There are two checks. Reports are in `checks/`.
 
 | | `python remaster.py light NAME` | `python remaster.py full NAME` |
@@ -42,6 +46,7 @@ If the shape was built again after the game file was made, both checks say so in
 | cables and print | a cable stops short of its socket or leaves a gap round it, print lies under hardware, runs off its surface or has no reason | `plugged`, `prints` in `fit.json` |
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
+| out of sight | something is built that nobody can see: a whole piece inside another, more than a third of a piece's triangles, or more than 4 % of the model's; a part whose list says it is hidden is built all the same | `left_out` in `drawings.json` and no pieces. Only for what the game shows in another state: `travel` in `fit.json`, `comes_off` in `model.json`, or `seen_when` in `fit.json`: `{"piece*": "how the game brings it into view"}` |
 | fasteners | a screw, bolt, nut, stud, rivet or washer on the model is not in `fasteners`, has no photo or source, or has another head, width or number than the real one | `fasteners` in `plan.json`, `not_fasteners` in `fit.json`: `{"washer_tank": "what it is instead"}` |
 | assembly | a bolt, nut or screw hangs over an edge, sinks in, is cut by the piece beside it or has no room for a wrench; a hose, cable or bent pipe stops in the air with a cut end; something passes through glass or a mirror; a piece has no photo of the real one | in `fit.json`: `seated`: `{"nut#": "photo x: why"}`, `open_ends` and `through`: `{"at", "within", "why"}`; photos in `plan.json`, or `pieces.json`: `{"hose*": {"photo", "source", "shows"}}` |
 | drawings | the maker's parts list is not the first document, a part has no number from it, no blueprint, exploded parts drawing or assembly plan was looked up, a part of the maker's parts list is neither on the model nor explained, or the model has a piece no parts list knows | `drawings.json`, or `drawings` in `plan.json`: `documents` (`kind`, `title`, `source`, `page`, `shows`), `parts` (`part`, `drawing`, `pieces` or `left_out`), `none_found` (`looked`, `nearest`) |

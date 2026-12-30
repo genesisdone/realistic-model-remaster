@@ -3,11 +3,12 @@ python form_check.py MODEL_FOLDER [--shape F.npz]    while shaping and at the en
 python form_check.py --test
 A cast, forged, moulded or pressed part has hardly a flat face or a sharp edge: metal and plastic only leave a mould over rounded edges, fillets, bulges and tapered sides. Put together from boxes, slabs and straight extrusions it has the right size and outline, passes every other check and still looks like a toy. So such a part may not be built that way.
 In drawings.json, on every part that has pieces:
- "made": "cast" | "forged" | "moulded" | "pressed" | "turned" | "tube" | "cut" | "woven"
+ "made": "cast" | "forged" | "moulded" | "pressed" | "milled" | "turned" | "tube" | "cut" | "woven"
  or piece by piece when several of these are put together: "made": {"nose*": "cast", "can*": "turned", "plug*": "moulded"}
  cast, forged, moulded, pressed also need the round shapes read off the part's own photo (three; two for pressed), each with its radius in mm:
  "curves": [{"on": "case", "mm": 6, "seen": "fillet where the ribs run into the barrel"}, {"on": "case", "mm": 90, "seen": "barrel over the clutches"}]
- cut (sawn, milled from bar, flat sheet) needs "made_seen": what on the photo shows it. cut is refused for things that are always cast, moulded or pressed (housings, blocks, heads, manifolds, pumps, pans, covers, brackets with ribs ...).
+ milled is a body machined from the solid or from an extruded bar on several sides (a sight housing, a slide, a receiver): it has true flats, but between them rounded edges, tool radii and curved sides, so its three round shapes are read like those of a casting.
+ cut (sawn or stamped flat stock, one straight shape) needs "made_seen": what on the photo shows it. cut is refused for things that are always cast, moulded or pressed (housings, blocks, heads, manifolds, pumps, pans, covers, brackets with ribs ...).
  A large piece that is flat on the real thing too (a machined joint face, a label, a plate): "flat": {"piece*": "what the photo shows"}. Its edges are measured then: they still have to be rounded.
 Measured on the triangles: how much of the surface is curved, how many directions it faces, how much of it six directions hold (a box), how much of it is one straight extrusion, and whether every radius read off the photo is there.
 Build such parts as ONE body with rounded joins (vehicles: castlib.py), never as a pile of boxes."""
@@ -17,8 +18,8 @@ from collections import defaultdict
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from drawings_check import load
-HOW={'cast':(.55,20,.80,.90,3),'forged':(.5,18,.82,.90,3),'moulded':(.45,14,.85,.92,3),'pressed':(.35,10,.88,.93,2),'turned':(.4,8,.97,1.1,0),'tube':(.6,8,.97,1.1,0),'cut':None,'woven':None} # curved at least, directions at least, six directions at most, one extrusion at most, radii to read
-MOULD=re.compile(r'(housing|casing|\bcase\b|block\b|\bheads?\b|manifold|\bpump\b|\bpan\b|\bcover\b|\bcaliper|knuckle|crossover|throttle body|compressor|alternator|starter|gearbox|receiver|stock\b|grip\b|bumper|dashboard|cowl)',re.I)
+HOW={'cast':(.55,20,.80,.90,3),'forged':(.5,18,.82,.90,3),'moulded':(.45,14,.85,.92,3),'pressed':(.35,10,.88,.93,2),'milled':(.25,12,.90,.95,3),'turned':(.4,8,.97,1.1,0),'tube':(.6,8,.97,1.1,0),'cut':None,'woven':None} # curved at least, directions at least, six directions at most, one extrusion at most, radii to read
+MOULD=re.compile(r'(housing|casing|\bcase\b|block\b|\bheads?\b|manifold|\bpump\b|\bpan\b|\bcover\b|\bcaliper|knuckle|crossover|throttle body|compressor|alternator|starter|gearbox|receiver|stock\b|grip\b|bumper|dashboard|cowl|\bslide\b|\bshroud|\bmount\b|\bframe with)',re.I)
 lst=lambda v:v if isinstance(v,list) else [v]
 fits=lambda k,z:any(fnmatch.fnmatchcase(k,q) for q in lst(z))
 def ways(q):
@@ -30,7 +31,7 @@ def plan(J):
   n+=1;w=q['part'];H=ways(q)
   if not H or any(h not in HOW for h in H.values()):out.append(f'{w}: say how the real part is made (made: {", ".join(HOW)}, or piece by piece)');continue
   if 'cut' in H.values() and len(str(q.get('made_seen','')))<20:out.append(f'{w}: made "cut": write what on its photo shows that (made_seen)')
-  if H.get('*')=='cut' and MOULD.search(w) and not re.search(r'(label|gasket|plate|bolt|washer)',w,re.I):out.append(f'{w}: such a part is cast, moulded or pressed, not cut: look at its photo again')
+  if H.get('*')=='cut' and MOULD.search(w) and not re.search(r'(label|gasket|plate|bolt|washer)',w,re.I):out.append(f'{w}: such a part is cast, moulded, pressed or milled to shape, not cut: look at its photo again')
   need=max([HOW[h][4] for h in H.values() if HOW[h]]+[0])
   if need:
    c=[x for x in q.get('curves',[]) if isinstance(x,dict) and x.get('on') and len(str(x.get('seen','')))>=10 and isinstance(x.get('mm'),(int,float)) and x['mm']>0]

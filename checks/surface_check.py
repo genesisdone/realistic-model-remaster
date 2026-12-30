@@ -110,7 +110,7 @@ if __name__=='__main__':
  bad=0;note=json.loads(Path(sys.argv[2]).read_text(encoding='utf8')).get('finish',{}) if len(sys.argv)>2 else {} # model.json: "finish": {material: textured | smooth | metal | {"plain": "why"}}
  own=part_by_part(Path(sys.argv[1]).resolve().parent.parent)
  for k,v in sorted(materials(sys.argv[1]).items()):
-  q=note.get(k,'textured');why=failure(k,v,{'plain':q.get('plain','')} if isinstance(q,dict) else {'finish':q,'scan':['?']},own);bad+=bool(why)
+  q=note.get(k,'textured');q=dict(is_=q) if isinstance(q,str) else {**q,'is_':q.get('is')};why=(k+': a stated finish needs its reason in "why"') if q.get('is') and len(str(q.get('why','')).strip())<8 else failure(k,v,{'plain':q['plain']} if 'plain' in q else {'finish':q['is_'],'scan':['?']},own);bad+=bool(why)
   print(f'{k:10}',v and ' '.join(f'{a} {b:.3f}' for a,b in v.items()),'|',why or 'ok')
  fj=Path(sys.argv[1]).resolve().parent.parent/'fit.json'
  for q in screens(sys.argv[1],said=json.loads(fj.read_text(encoding='utf8')).get('screen_border') if fj.exists() else None):print('SCREEN',q);bad+=1

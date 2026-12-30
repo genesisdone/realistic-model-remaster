@@ -52,6 +52,14 @@ Read `kit/kit.py` for all arguments. It is short.
 | `shade_reach` | how far, in metres, soft shade reaches into corners |
 | `views` | cameras: `[direction it looks from, point it looks at, width in metres, pixels wide, pixels high]` |
 
+## Only what can be seen
+
+Model what shows, not what is there. A screw in its hole is a head, a tap in the wall is what stands out of the wall, a cushion on a pan has no underside, a lens tube has no thread behind its ring. End a piece just inside the surface that covers it, by less than a millimetre on small things, so no gap opens at a far level. Leave off the faces that lie on another piece.
+
+A part that is covered completely stays on the parts list with `left_out` and the reason, without `pieces`. Read its photo all the same when it decides how a visible neighbour looks.
+
+What the game opens, moves or takes off is seen: the trunk under its lid, the seat of a magazine, the frame behind a slide. Behind clear glass is seen too. `python checks/hidden_check.py MODEL --shape F.npz` names every piece with triangles no side shows and where they lie.
+
 ## Habits that save time
 
 - Build from the photo's real construction: a folded cabinet is a folded sheet with returns, not a box.

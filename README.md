@@ -76,9 +76,9 @@ Claude Code reads `CLAUDE.md` and agents that support `AGENTS.md` read that one,
 | [Wheelchair](examples/wheelchair) | 2,242 | 43,208 | 14,600 | 4,810 | 2,008 | tubes, spoked wheels, cloth |
 | [Centrifuge](examples/centrifuge) | 85 | 7,616 | 3,492 | 1,186 | 299 | a small device with a dial, lamp and labels |
 
-Build one with `python remaster.py build examples/extinguisher`. On an RTX 5070 the extinguisher takes about 5 minutes, the centrifuge 7.5, the gurney 8, the wheelchair 9 and the office chair 11. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
+These were finished before the gate (`checks/gate.py`) and have no photo per part, so `build` stops at them now; look at one with `python remaster.py light examples/extinguisher`. How long a build takes: On an RTX 5070 the extinguisher takes about 5 minutes, the centrifuge 7.5, the gurney 8, the wheelchair 9 and the office chair 11. With `--draft` it goes faster. The starter prop that `new` creates took 2.5 minutes on the processor alone, as a draft.
 
-The gurney, the extinguisher and the centrifuge follow today's rules: every piece at every level, inside the triangle ceilings, every check passes. [Switch through their four levels here](https://genesisdone.github.io/realistic-model-remaster/#lods).
+The gurney, the extinguisher and the centrifuge follow today's rules: every piece at every level, inside the triangle ceilings, and passed the checks of their day. [Switch through their four levels here](https://genesisdone.github.io/realistic-model-remaster/#lods).
 
 The other two are older and still to be rebuilt. `build` ends with FAIL lines for them, and `shape` with `WRONG` lines:
 
