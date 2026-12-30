@@ -1,6 +1,6 @@
 """blender -b --python partshot.py -- MODEL_FOLDER [TEXTURE_FOLDER]   every part of proof/paint/list.npz by itself, painted, from the side its photo was taken (_0) and once turned (_1), lit by lamps and once more under an even white sky (_0c, _1c).
 With a texture folder its pictures (SHEET_BaseColor.png, SHEET_NormalGL.png, SHEET_ORM.png) stand in for the ones in the model: that is how one part is tried without painting the rest."""
-import bpy,bmesh,json,sys,numpy as np
+import bpy,bmesh,json,math,sys,numpy as np
 from pathlib import Path
 from mathutils import Vector,kdtree
 sys.path.insert(0,str(Path(__file__).resolve().parent));from device import gpu
@@ -21,7 +21,7 @@ def _half(s):h=_N('MapRange');h.inputs['From Min'].default_value=-1;_W.links.new
 _up=_ramp(_half(_x.outputs[1]),[(0,.02),(.40,.03),(.52,.10),(.60,.75),(.80,.95),(1,.55)]);_side=_ramp(_half(_x.outputs[0]),[(0,.62),(.14,.62),(.22,.0),(1,.0)]);_d=_N('VectorMath',operation='DOT_PRODUCT');_d.inputs[1].default_value=(-.30,.34,.89);_W.links.new(_m.outputs[0],_d.inputs[0]);_card=_ramp(_half(_d.outputs['Value']),[(0,.0),(.84,.0),(.93,.22),(.975,.6),(1,.75)]);_a=_N('MixRGB',blend_type='ADD');_a.inputs[0].default_value=1;_W.links.new(_up,_a.inputs[1]);_W.links.new(_side,_a.inputs[2]);_s=_N('MixRGB',blend_type='ADD');_s.inputs[0].default_value=1;_W.links.new(_a.outputs[0],_s.inputs[1]);_W.links.new(_card,_s.inputs[2])
 _bg=_N('Background');_W.links.new(_s.outputs[0],_bg.inputs[0]);_lp=_N('LightPath');_mx=_N('MixShader');_out=next(n for n in _W.nodes if n.type=='OUTPUT_WORLD');_plain=next(n for n in _W.nodes if n.type=='BACKGROUND' and n!=_bg)
 _W.links.new(_lp.outputs['Is Camera Ray'],_mx.inputs[0]);_W.links.new(_bg.outputs[0],_mx.inputs[1]);_W.links.new(_plain.outputs[0],_mx.inputs[2]);_W.links.new(_mx.outputs[0],_out.inputs[0])
-bpy.ops.import_scene.gltf(filepath=str(R/f'game/{name}_LOD0.glb'))
+bpy.ops.import_scene.gltf(filepath=str(R/f'game/{name}_LOD0.glb'));sys.path.insert(0,str(Path(__file__).resolve().parent));from onesided import onesided;onesided()
 if len(a)>1:
  for i in bpy.data.images:
   for f in Path(a[1]).resolve().glob('*.png'):
@@ -68,6 +68,13 @@ for m_ in bpy.data.materials:
 def shine(on):
  for g_,o_,a_,b_ in SHINE:g_.links.new(b_ if on else a_,o_.inputs[0])
  if on:sc.view_settings.view_transform='Raw';sc.cycles.samples=4
+def glint(n):
+ "From where a flat face mirrors the edge of the first lamp: half of it bright, half of it not, if it is smooth."
+ n=Vector(n).normalized();l=Vector((-.9,1.,.9)).normalized();z=Vector((0,0,1));e=l.lerp(z,0);w=l.angle(z)-math.atan(.5);e=(z*math.sin(l.angle(z)-w)+l*math.sin(w)).normalized();h=(z+e).normalized();best=None
+ for i in range(6000):
+  c=1-2*(i+.5)/6000;a=math.pi*(1+5**.5)*(i+.5);s=math.sqrt(1-c*c);v=Vector((s*math.cos(a),s*math.sin(a),c));m=(-v).to_track_quat('-Z','Y').to_matrix();k=(m.col[0]*h.x+m.col[1]*h.y+m.col[2]*h.z).dot(n)
+  if best is None or k>best[0]:best=(k,v)
+ return best[1]
 CHALK=bpy.data.materials.new('Chalk');CHALK.use_nodes=True;CHALK.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(1,1,1,1);CHALK.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=1
 for q in L:
  new=[]
@@ -77,7 +84,7 @@ for q in L:
   n=o.copy();n.hide_render=False;n.data=o.data.copy();sc.collection.objects.link(n);b=bmesh.new();b.from_mesh(n.data);b.faces.ensure_lookup_table();bmesh.ops.delete(b,geom=[f for f in b.faces if f.index not in keep],context='FACES');b.to_mesh(n.data);b.free();new.append(n)
  if not new:print('LOD0 has nothing of',q['part']);continue
  W=framed(q) or [n.matrix_world@v.co for n in new for v in n.data.vertices];p=sum(W,Vector())/len(W);f=Vector(q['front']).normalized();turn=(f+(Vector((.8,0,.55)) if abs(f.x)<.7 else Vector((0,-.8,.55)))).normalized();C=[]
- for j,v in enumerate((f,turn)):
+ for j,v in enumerate([f,turn]+([glint(q['flat'])] if q.get('flat') else [])): # a flat shiny face mirrors one spot only: one more picture, aimed at the edge of a lamp
   cam.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler();r=cam.rotation_euler.to_matrix();TENT.default_value=r.transposed().to_euler();X=[(k-p)@r.col[0] for k in W];Y=[(k-p)@r.col[1] for k in W];w=max(max(X)-min(X),max(Y)-min(Y))*1.08;c=p+r.col[0]*((max(X)+min(X))/2)+r.col[1]*((max(Y)+min(Y))/2)
   light(c,v,w);cam.location=c+v*max(.1,w*4);cam.data.ortho_scale=w;sc.render.filepath=str(O/f'{q["slug"]}_{j}.png');bpy.ops.render.render(write_still=True);even(True);sc.render.filepath=str(O/f'{q["slug"]}_{j}c.png');bpy.ops.render.render(write_still=True);sc.view_layers[0].material_override=CHALK;sc.render.filepath=str(O/f'{q["slug"]}_{j}w.png');bpy.ops.render.render(write_still=True);sc.view_layers[0].material_override=None;shine(True);sc.render.filepath=str(O/f'{q["slug"]}_{j}r.png');bpy.ops.render.render(write_still=True);shine(False);even(False);C.append(dict(at=list(c),x=list(r.col[0]),y=list(r.col[1]),z=list(v),wide=w))
  (O/f'{q["slug"]}.json').write_text(json.dumps(C))

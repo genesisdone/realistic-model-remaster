@@ -2,10 +2,11 @@
 Each part of drawings.json is baked alone (art/SHEET_own.npy). The shading the painter uses (art/SHEET_ao.npy) then adds only what is fixed to it for good:
 pieces that move together (fit.json travel) or come off together (model.json "comes_off": {"scope":["scope*"]}) shade each other and nothing else, and nothing else shades them. No floor, no wall: a gun is held.
 Writes art/baked_parts.json, which gun_check.py reads."""
-import fnmatch
+import fnmatch,json,sys
+built=lambda J:[(p['part'],p['pieces']) for p in J.get('parts',[]) if p.get('pieces')] # a part that nobody can see stays on the list without pieces
 def by_part(all_,dup):
  J=lambda f:json.loads((D/f).read_text(encoding='utf8')) if (D/f).is_file() else {}
- hit=lambda n,L:any(fnmatch.fnmatchcase(n,q) for q in L);PARTS=[(p['part'],p['pieces']) for p in J('drawings.json')['parts']]
+ hit=lambda n,L:any(fnmatch.fnmatchcase(n,q) for q in L);PARTS=built(J('drawings.json'))
  SETS=[('comes off: '+k,v) for k,v in CFG.get('comes_off',{}).items()]+[('moves: '+t['name'],t['on']) for t in J('fit.json').get('travel',[])]
  part=lambda n:next((k for k,v in PARTS if hit(n,v)),None);rigid=lambda n:next((k for k,v in SETS if hit(n,v)),'fixed');CLEAR=set(CFG.get('clear',()))
  names=list(SHEETS);seen={o.name:o.hide_render for o in bpy.context.scene.objects};note={'laid':LAID,'parts':{},'sets':{}}
@@ -63,3 +64,5 @@ def by_part(all_,dup):
  for m,a in zip(names,own):
   np.save(D/f'art/{m}_own.npy',a.astype('f2'))
  (D/'art/baked_parts.json').write_text(json.dumps(note,indent=1))
+if __name__=='__main__' and sys.argv[1:]==['--test']:
+ J=dict(parts=[dict(part='housing',pieces=['body']),dict(part='battery',number='12-3',left_out='inside the closed housing'),dict(part='nut',pieces=[])]);assert built(J)==[('housing',['body'])],'a part without pieces';print('bake by part: a list with parts that are not built is read')

@@ -31,7 +31,7 @@ def material(name):
 def finish(q):
  m=material(q)
  if q in CFG.get('clear',()):
-  n=m.node_tree;t=next(x for x in n.nodes if x.type=='TEX_IMAGE' and 'BaseColor' in x.image.name);n.links.new(t.outputs['Alpha'],n.nodes['Principled BSDF'].inputs['Alpha']);m.surface_render_method='BLENDED'
+  n=m.node_tree;t=next(x for x in n.nodes if x.type=='TEX_IMAGE' and 'BaseColor' in x.image.name);n.links.new(t.outputs['Alpha'],n.nodes['Principled BSDF'].inputs['Alpha']);m.surface_render_method='BLENDED';m.use_backface_culling=q in CFG.get('one_sided',())
 
  if q in CFG.get('glow',{}):
   n=m.node_tree;t=n.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(str(OUT/'game/textures'/f'{q}_LOD{lod}_Glow.png'),check_existing=True);b=n.nodes['Principled BSDF'];n.links.new(t.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=CFG['glow'][q]

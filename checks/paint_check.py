@@ -18,6 +18,16 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from match_check import fits,lst
 from drawings_check import load
 TOL,WASHED=16.,30.
+def pane(q,T,N):
+ "The direction a shiny, nearly flat face looks (a pane, a plate), else None. Such a face mirrors one single spot of the room, so from the two usual sides it can miss every lamp: it gets a third picture, turned until the edge of a lamp lies across it. A smooth face shows that edge, a dull one does not."
+ f=np.asarray((q.get('match') or {}).get('front') or [0,-1,.3],float);f/=np.linalg.norm(f)
+ for e in lst(q.get('paint') or []):
+  if not isinstance(e,dict) or e.get('shine') not in('mirror metal','bright metal','gloss'):continue
+  t=T[np.array([fits(k,lst(e.get('on') or [])) for k in N],bool)]
+  if not len(t):continue
+  n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);n=n[n@f>.1*np.linalg.norm(n,axis=1)];s=n.sum(0);l=np.linalg.norm(s)
+  if l>0 and l>.97*np.linalg.norm(n,axis=1).sum():return [round(float(v),5) for v in s/l]
+ return None
 slug=lambda s:re.sub(r'[^a-z0-9]+','_',s.lower()).strip('_')
 def photo(q,root):
  m=q.get('match') if isinstance(q.get('match'),dict) else {};o=q.get('own_photo') or {}
@@ -93,7 +103,7 @@ def owner(J,N):
  P=[q for q in J['parts'] if q.get('pieces')];U=sorted(set(N));at={u:next((i for i,q in enumerate(P) if fits(u,q['pieces'])),-1) for u in U};return P,np.array([at[k] for k in N])
 def listing(d,want=(),shape=None):
  J=load(d);T,N=model(d,shape);P,o=owner(J,N);O=d/'proof/paint';O.mkdir(parents=True,exist_ok=True);w=[s.lower() for s in want]
- L=[dict(n=i,part=q['part'],slug=slug(q['part']),front=(q.get('match') or {}).get('front') or [0,-1,.3],aim=sorted({u for e in lst(q.get('paint') or []) if isinstance(e,dict) for u in set(N[o==i]) if fits(u,lst(e.get('on') or []))})) for i,q in enumerate(P) if (o==i).any() and (not w or q['part'].lower() in w)]
+ L=[dict(n=i,part=q['part'],slug=slug(q['part']),front=(q.get('match') or {}).get('front') or [0,-1,.3],aim=sorted({u for e in lst(q.get('paint') or []) if isinstance(e,dict) for u in set(N[o==i]) if fits(u,lst(e.get('on') or []))}),flat=pane(q,T[o==i],N[o==i])) for i,q in enumerate(P) if (o==i).any() and (not w or q['part'].lower() in w)]
  X=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])
  for q in L: # a print or sheet turned away from the camera would be photographed, and measured, from behind
   v=X@np.array(q['front'],float);k=[u for u in q['aim'] if (v[N==u]>0).any()];q['aim']=k or q['aim']
@@ -177,10 +187,10 @@ def run(d,want=()):
    ph,b=seen_on(e,q,d)
    if len(e.get('px',[]))!=4 or ph is None:out.append(f'{q["part"]}: {lst(e.get("on") or ["?"])[0]} was not measured: its photo or its spot is missing');continue
    big=max((b[2]-b[0],b[3]-b[1]) if b else ph.shape[:2]);best=None
-   for v in(0,1):
+   for v in range(len(C)):
     _,m=mask(T,N,o==i,lst(e['on']),C[v]);w_=O/f'{s.stem}_{v}w.png';m=lit(m,read(w_) if w_.is_file() else None);z_=lit(mask(T,N,o==i,lst(e['on']),C[v],face=.15)[1],read(w_) if w_.is_file() else None);r_=O/f'{s.stem}_{v}r.png'
     seen+=[(v,z_)] if m.sum()>150 else []
-    if m.sum()>150 and (best is None or m.sum()>2.5*best[1].sum()):best=read(O/f'{s.stem}_{v}.png'),m,read(O/f'{s.stem}_{v}c.png'),read(r_) if r_.is_file() else None
+    if v<2 and m.sum()>150 and (best is None or m.sum()>2.5*best[1].sum()):best=read(O/f'{s.stem}_{v}.png'),m,read(O/f'{s.stem}_{v}c.png'),read(r_) if r_.is_file() else None
    if best is None:out.append(f'{q["part"]}: {lst(e["on"])[0]} cannot be seen on the picture of the part, although the photo shows it');continue
    A=look(spot(ph,e['px']),None,big);A=(A[0],A[1] if min(spot(ph,e['px']).shape[:2])>=8 else None);k_=hue(e,d);A=(look(k_)[0] if k_ is not None else A[0],A[1]);mirrors=e.get('shine') in('mirror metal','bright metal','gloss');F=best[2] if mirrors else best[0];t_=900./big;B=(look(best[2],best[1])[0],calm(F,best[1],((e['px'][2]-e['px'][0])*t_,(e['px'][3]-e['px'][1])*t_)),look(F,best[1])[1]);Z=min((shiny(q['part'],e,read(O/f'{s.stem}_{v}r.png') if (O/f'{s.stem}_{v}r.png').is_file() else None,read(O/f'{s.stem}_{v}.png'),m) for v,m in seen),key=len) # a mirror shows a lamp only from some sides: it must on one of the two pictures. Looked at over its whole visible width: along the crest of a round bar the mirror image is even, its lights and darks lie side by side across it # color without glare, skin with the lamps on
    r=judge(q['part'],e,A,B);A=real(A[0],e.get('white'),e.get('shine'),B[0],e.get('tinted')),A[1];G=gain(A[0],B[0],len(str(e.get('light','')))>24);tone.append(dict(part=q['part'],on=lst(e['on']),gain=G,dark=bool(A[0][0]<38),off=round(float(np.linalg.norm(A[0]-B[0])),1)));out+=[m+(f'; its paint times {G[0]:.2f} {G[1]:.2f} {G[2]:.2f} (red, green, blue in linear light) would meet the photo' if ' lightness ' in m else '') for m in r]+Z;r=r+Z
@@ -213,6 +223,7 @@ def test():
   col=lambda **k:plan(J(paint=[dict(on,px=[5,5,90,90],color=dict(dict(photo='b.png',px=[5,5,60,60],why="the remake keeps the red of the game's own pad"),**k))]),t)[0];cv.imwrite(t+'/b.png',tile((40,30,130),5));assert not col() and col(why='red') and col(photo='none.png') and col(px=[5,5,6,6]),'a color taken from the original needs a picture, a spot and a reason'
   h=hue(dict(color=dict(photo='b.png',px=[5,5,60,60])),t);assert np.linalg.norm(look(h)[0]-look(tile((40,30,130),5))[0])<2 and judge('x',dict(on,shine='half gloss'),(look(h)[0],1.),(a[0],1.)),'grey paint fails where the original is red'
   assert not plan(J(paint=[dict(on,photo='a.png',px=[5,5,90,90])]),t)[0] and plan(J(paint=[dict(on,photo='none.png',px=[5,5,90,90])]),t)[0],'a spot may be read on another photo of the part, if that is there'
+ sq=np.array([[[0,0,0],[1,0,0],[1,1,0]],[[0,0,0],[1,1,0],[0,1,0]]],float);w2=lambda k,T_:pane(dict(match=dict(front=[.2,.7,1]),paint=[dict(on=['p'],shine=k)]),T_,np.array(['p']*len(T_)));assert w2('gloss',sq)==[0,0,1] and w2('matt',sq) is None and w2('gloss',np.concatenate([sq,sq[:,:,[0,2,1]][:,::-1]])) is None,'a flat shiny face gets a third picture'
  R=lambda r,m:np.uint8(np.full((99,99,3),(m*255,r*255,0)));K=np.ones((99,99),bool);ramp=np.uint8(np.repeat(np.linspace(40,250,99)[:,None],99,1)[...,None]*np.ones(3));flat=np.full((99,99,3),120,np.uint8);s=lambda k,r,m,p:shiny('x',dict(e,shine=k),R(r,m),p,K);assert not s('bright metal',.2,1.,ramp) and s('bright metal',.5,1.,ramp) and s('bright metal',.2,.4,ramp) and s('bright metal',.2,1.,flat) and not s('matt',.7,0.,flat) and s('matt',.2,0.,flat),'polished steel must shine, chalk and black caps on it fail'
  q=lambda x,y,z,s:[[[x,y,z],[x+s,y,z],[x+s,y,z+s]],[[x,y,z],[x+s,y,z+s],[x,y,z+s]]];T=np.array(q(-50,0,-50,100)+q(-20,-10,-20,40),float);N=np.array(['back']*2+['knob']*2);C=dict(at=[0,0,0],x=[1,0,0],y=[0,0,1],z=[0,-1,0],wide=110.)
  a=np.linspace(0,np.pi,41);v=lambda i,z:[40*np.cos(a[i]),-40*np.sin(a[i]),z];B=np.array([t for i in range(40) for t in([v(i,-50),v(i+1,50),v(i+1,-50)],[v(i,-50),v(i,50),v(i+1,50)])],float);nb=np.array(['bar']*80);x_=np.tile(np.linspace(-55,55,900),(900,1));band=np.uint8(np.where((np.abs(x_)>27)&(np.abs(x_)<36),235,60)[...,None]*np.ones(3));cr,wd=[mask(B,nb,np.ones(80,bool),['bar'],C,face=q)[1] for q in(.75,.15)];rw=np.uint8(np.full((900,900,3),(255,51,0)));assert shiny('x',dict(e,shine='bright metal'),rw,band,cr) and not shiny('x',dict(e,shine='bright metal'),rw,band,wd) and shiny('x',dict(e,shine='bright metal'),rw,np.full((900,900,3),60,np.uint8),wd),'a round bar shines across its width, a dull one nowhere'

@@ -18,6 +18,7 @@ In drawings.json, on every part that has pieces:
   "level":   [{"a": "grip*", "b": "frame*", "mm": 0, "tol": 0.7, "seen": "one smooth face, only a gap line between them"}],   a stands out from b by mm, minus = sunk
   "gap":     [{"a": "grip*", "b": "frame*", "mm": 1.6, "tol": 0.7}],
   "size":    [{"on": "keyhole*", "of": ["frame*", "grip*"], "wide": 0.08, "high": 0.33}],   share of the other's width and height, or "mm": [w, h] from a drawing
+  "place":   [{"on": "hole0", "in": ["ring*"], "at": [0.84, 0.27], "tol": 0.05}],   where its middle lies in the other's box on the photo: share from the left, share from the top. A piece can have the right size and depth and still sit on the wrong side. Asked for as soon as a piece compared with another one stands off its middle on the model ("front" if read off another photo)
   "outline": [{"on": ["frame*", "grip*"], "px": [[x, y], ...]}]}   traced on the photo, any scale
 Every button, key and switch moves, so there is an open slot round it that goes down into the panel - never a painted line, a ridge or a button standing on a closed face:
   "buttons": [{"on": "key*", "in": "plate*", "mm": 0.8, "deep": 2}]   slot width read off its photo, and how far down one sees at least; "front" if one looks straight at it from another side. "buttons": "none: why" for a sealed foil keypad.
@@ -210,6 +211,8 @@ def plan(J,root='.'):
    if not {'a','b','mm'}<=set(l):out.append(f'{w}: a gap needs a, b and mm')
   for l in m.get('size',[]):
    if 'on' not in l or not ('mm' in l or 'of' in l and ({'wide','high'}&set(l))):out.append(f'{w}: a size needs on, and mm or of with wide or high')
+  for l in m.get('place',[]):
+   if not {'on','in','at'}<=set(l) or len(l['at'])!=2 or not all(-.5<=float(v)<=1.5 for v in l['at']):out.append(f'{w}: a place needs on, in and at: share from the left and from the top of the other piece on the photo')
   for l in m.get('outline',[]):
    if len(l.get('px',[]))<4 or 'on' not in l:out.append(f'{w}: an outline needs on and at least four points (px)')
   for l in m.get('size',[]):
@@ -375,6 +378,21 @@ def measure(J,T,N,folder=None,looked=None):
     b=side_(l['of']);d=np.ptp(hull(V,b),axis=0)+V.h if b.any() else e*0+1e-9
     for i,z in enumerate(('wide','high')):
      if z in l and abs(e[i]/d[i]-l[z])>l.get('tol',.12)*l[z]+.01:out.append(f"{w}: {l['on']} is {e[i]/d[i]:.2f} of the {'width' if i<1 else 'height'} of {', '.join(lst(l['of']))}, on the photo {l[z]:g}")
+  def spot(on,of,view_): # where the middle of a piece lies in the box of another one: from the left, from the top
+   def its(z): # of two mirrored copies only the one this photo shows, unless the piece is named that it leaves out
+    g=[k for k in names if fits(k,z)];h=[k for k in g if fits(k,m['side'])] if m.get('side') else g;return h or g
+   on,of=its(on),its(of);V=Front(T,N,np.isin(N,on+of),res=420,**view_);a,b=V.mask(on),V.mask(of)
+   if not a.any() or not b.any():return None
+   a,b=hull(V,a),hull(V,a|b) if set(on)<=set(of) else hull(V,b);z=((a.min(0)+a.max(0))/2-b.min(0))/np.maximum(np.ptp(b,axis=0),1e-9);return np.array([z[0],1-z[1]])
+  for l in m.get('place',[]):
+   v=spot(l['on'],l['in'],dict(front=l['front'],turn=l.get('turn',0)) if len(l.get('front',[]))==3 else view)
+   if v is None:out.append(f"{w}: {l['on']} cannot be seen in {l['in']} from the side the photo looks at")
+   elif (np.abs(v-l['at'])>l.get('tol',.05)).any():out.append(f"{w}: the middle of {l['on']} lies at {v[0]:.2f} from the left and {v[1]:.2f} from the top of {', '.join(lst(l['in']))}, on the photo at {l['at'][0]:g} and {l['at'][1]:g}")
+  told=[z for l in m.get('place',[]) for z in lst(l['on'])]
+  for l in m.get('size',[]):
+   if 'of' not in l or any(fits(k,l['of']) for k in names if fits(k,l['on'])) or all(fits(k,told) for k in names if fits(k,l['on'])):continue
+   v=spot(l['on'],l['of'],view)
+   if v is not None and np.abs(v-.5).max()>.1:out.append(f"{w}: {l['on']} stands off the middle of {', '.join(lst(l['of']))} ({v[0]:.2f} from the left, {v[1]:.2f} from the top): read its place off the photo too (place: on, in, at)")
   for l in m['buttons'] if isinstance(m.get('buttons'),list) else ():
    on=[k for k in own if fits(k,l['on'])]
    if not on:out.append(f"{w}: button {l['on']} is not on the model")
@@ -450,7 +468,10 @@ def test():
  assert not o(dict(U,crop_of='kit.jpg',box=[0,0,50,50],laid_out=True),dict(U,crop_of='kit.jpg',box=[60,0,90,50],laid_out=True));N_=lambda k:own_photos(dict(parts=[dict(part='p',number='55-12',pieces=['a'],own_photo=dict(C,searched=sr('x',k)))]));assert not N_('handle 55-12') and N_('handle')
  L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,searched=[]),),only_words=(dict(C,searched=[],looked=['whole gun from the left','whole gun from above','parts shop']),),one_site=(dict(C,searched=sr('one')[:1]*3),),copied=(C,dict(C,box=[60,0,90,50])),not_alone=(dict(U,crop_of='gun.jpg',box=[0,0,50,50]),dict(U,crop_of='gun.jpg',box=[60,0,90,50])),not_said=({k:v for k,v in U.items() if k!='alone'},),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
- strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
+ strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)],place=[{'on':'mould','in':'door','at':[.26,.5]}]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
+ H_=lambda at=None:dict(parts=[dict(part='ring',pieces=['ring','hole'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='hole',of=['ring'],wide=.1,high=.1)],**({'place':[{'on':'hole','in':['ring'],'at':at}]} if at else {})))]);rg=lambda x,y:model(ring=box(-50,50,-50,50,-5,0),hole=box(x-5,x+5,y-5,y+5,0,.1))
+ assert not bad(H_([.8,.3]),rg(30,20)),bad(H_([.8,.3]),rg(30,20));assert bad(H_([.8,.3]),rg(-30,20)) and bad(H_([.8,.3]),rg(30,-20)),'a mirrored hole';assert bad(H_(),rg(30,20)) and not bad(H_(),rg(0,3)),'off the middle, and nobody read where'
+ assert plan(H_([.8]))[0] and not plan(H_([.8,.3]))[0]
  lid=handle(extra=dict(lid=box(-60,200,-60,100,60,63)));off=J(without=dict(lid='the photo was made with the lid lifted off'));assert bad(J(),lid) and not bad(off,lid) and not plan(off)[0] and plan(J(without=dict(lid='off')))[0],'a piece the photo was made without'
  import tempfile,cv2 as cv
  with tempfile.TemporaryDirectory() as t:

@@ -8,12 +8,14 @@ Anything else that opens needs "seen_when" in fit.json: {"piece*": "how it comes
 How it is measured: the model is looked at from 206 sides. A triangle no side can see at all is hidden. Clear pieces (glass, lens, or fit.json "clear") hide nothing.
 It fails when a whole piece is hidden, when more than a third of a piece's triangles are hidden (from 12 triangles on), or more than 4 % of the model's."""
 import fnmatch,json,re,sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 CLEAR=re.compile(r'(glass|lens|glaz|window|clear)',re.I)
 PIECE,MODEL,FEW=1/3,.04,12 # shares of a piece and of the model, and the fewest triangles worth a word (twice that for the whole model)
 FINE=500 # the model's longest side in pixels
+SPLIT=6 # processes that share the views of a big model
 load=lambda f:json.loads(f.read_text(encoding='utf8')) if f.is_file() else {}
 hits=lambda n,q:any(fnmatch.fnmatchcase(n,p) for p in q)
 def sides(n=200):
@@ -31,19 +33,26 @@ def dots(T,step,rim=False):
   t=np.flatnonzero(k==n);a,b=[v.ravel() for v in np.meshgrid(np.arange(n+1),np.arange(n+1),indexing='ij')];m=a+b<n+rim;u=(a[m]+(0 if rim else 1/3))/n;v=(b[m]+(0 if rim else 1/3))/n
   P.append((T[t,0][:,None]+(T[t,1]-T[t,0])[:,None]*u[None,:,None]+(T[t,2]-T[t,0])[:,None]*v[None,:,None]).reshape(-1,3));I.append(np.repeat(O[t],len(u)))
  return np.concatenate(P).astype('f4'),np.concatenate(I)
-def seen(T,clear=None,pick=None):
- "-> for every triangle: can it be seen from anywhere at all? clear = triangles that hide nothing. pick = only these need an answer."
- T=np.asarray(T,'f8');n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);n=(n/np.maximum(l,1e-20)[:,None]).astype('f4');lo=T.reshape(-1,3).min(0);long_=float(np.ptp(T.reshape(-1,3),axis=0).max());px=long_/FINE
- T_=T-lo-np.ptp(T.reshape(-1,3),axis=0)/2;wall=np.ones(len(T),bool) if clear is None else ~clear;out=l<1e-18
- if pick is not None:out=out|~pick
- W=int(FINE*1.9)+4;H_=dots(T_[wall],px*.62,True)[0];P,I=dots(T_,px*2.2)
- for w in sides().astype('f4'):
+def _views(a):
+ H_,P,I,n,out,px,W,S=a;out=out.copy()
+ for w in S:
   s=n@w;j=np.flatnonzero(((~out)&(s>.04))[I]) # only what no side has shown yet
   if not len(j):continue
   u=np.cross((0,0,1) if abs(w[2])<.9 else (0,1,0),w);u/=np.linalg.norm(u);v=np.cross(w,u);B=np.stack([u/px,v/px,w],1).astype('f4')
   def eye(X):Q=X@B;Q[:,:2]+=W/2+.5;return Q[:,1].astype(np.int32)*W+Q[:,0].astype(np.int32),Q[:,2]
   c,z=eye(P[j]);C,Z=eye(H_);spot=np.zeros(W*W,bool);spot[c]=True;m=np.flatnonzero(spot[C]);D=np.full(W*W,-1e9,'f4');np.maximum.at(D,C[m],Z[m]) # the surface nearest to the eye, where it is asked for
   t=I[j];slope=np.sqrt(np.maximum(0,1-s[t]**2))/s[t];out[t[z>=D[c]-px*(.9+1.1*np.minimum(slope,2.5))]]=True
+ return out
+def seen(T,clear=None,pick=None):
+ "-> for every triangle: can it be seen from anywhere at all? clear = triangles that hide nothing. pick = only these need an answer."
+ T=np.asarray(T,'f8');n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);n=(n/np.maximum(l,1e-20)[:,None]).astype('f4');lo=T.reshape(-1,3).min(0);long_=float(np.ptp(T.reshape(-1,3),axis=0).max());px=long_/FINE
+ T_=T-lo-np.ptp(T.reshape(-1,3),axis=0)/2;wall=np.ones(len(T),bool) if clear is None else ~clear;out=l<1e-18
+ if pick is not None:out=out|~pick
+ W=int(FINE*1.9)+4;H_=dots(T_[wall],px*.62,True)[0];P,I=dots(T_,px*2.2)
+ S=sides().astype('f4')
+ if len(H_)<4e5:out=_views((H_,P,I,n,out,px,W,S))
+ else: # every process takes its share of the views; what any one of them sees is seen
+  with ProcessPoolExecutor(SPLIT) as pool:out=np.logical_or.reduce(list(pool.map(_views,[(H_,P,I,n,out,px,W,S[q::SPLIT]) for q in range(SPLIT)])))
  return out if pick is None else out&pick
 def look(T,N,groups=(),free=(),clear=()):
  "groups = names of pieces that move or come off together; free = pieces the game shows in some other way"

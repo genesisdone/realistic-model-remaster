@@ -171,13 +171,13 @@ def sheet(name,wears,own):
   clear=np.ones((N,N),'f') if name in CFG.get('clear',()) else None;glow=np.zeros((N,N,3),'f') if name in CFG.get('glow',{}) else None;c=np.full((N,N,3),70,'f');r=np.full((N,N),.6,'f');m=np.zeros((N,N),'f');h=np.full((N,N),.5,'f');s=np.zeros((N,N,2),'f');ao=np.ones((N,N),'f')
   for key,t in I.items():
    if t['mat']!=name:continue
-   p=Piece(key,t,maps);q=own[t['kind']](p,wear);deep=.45+.55*sat(p.ao*1.25);c[p.box]=q[0]*deep[...,None];r[p.box],m[p.box],h[p.box],s[p.box]=q[1],q[2],q[3],q[4];ao[p.box]=sat(p.ao)
+   p=Piece(key,t,maps);q=own[t['kind']](p,wear);deep=.45+.55*sat(p.ao*1.25) if clear is None else np.ones_like(p.ao);c[p.box]=q[0]*deep[...,None];r[p.box],m[p.box],h[p.box],s[p.box]=q[1],q[2],q[3],q[4];ao[p.box]=sat(p.ao)
    far_marks(p,t,near[p.box],marks,c[p.box],r[p.box],m[p.box],h[p.box],s[p.box],ao[p.box])
    if clear is not None and len(q)>5 and q[5] is not None:clear[p.box]=sat(q[5])
    if glow is not None and len(q)>6:glow[p.box]=np.clip(q[6],0,255)
   knit(maps,near,[t for t in I.values() if t['mat']==name],c,r,m)
   c,r,m,h,s,ao,clear,glow=carry_on(maps['on'],[t for t in I.values() if t['mat']==name],c,r,m,h,s,ao,clear,glow)
-  write_set(D if wear else D/'Clean',name,np.clip(c,0,255),np.clip(r,.16,.97),sat(m),sat(h),ao,7.,slope=s);see_through(D if wear else D/'Clean',name,clear);lit(D if wear else D/'Clean',name,glow);print('painted',name,'worn' if wear else 'clean',flush=True)
+  write_set(D if wear else D/'Clean',name,np.clip(c,0,255),np.clip(r,.16 if clear is None else .04,.97),sat(m),sat(h),ao,7.,slope=s);see_through(D if wear else D/'Clean',name,clear);lit(D if wear else D/'Clean',name,glow);print('painted',name,'worn' if wear else 'clean',flush=True)
 def see_through(root,name,clear):
  "Clear plastic, glass and water: how solid each point is goes into the fourth channel of the color picture."
  if clear is None:return

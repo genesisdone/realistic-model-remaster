@@ -34,7 +34,7 @@ The color is measured under an even white sky, so glare does not count. The phot
 
 **Name the pieces that face the camera.** A label, card or sheet with one side is measured from the front only; a piece turned away is left out of the picture. After every build, read the painter's own output too: a sheet that stops with an error keeps its old picture, and old pictures look like finished work.
 
-**Say how it shines** (`shine`): `mirror metal`, `bright metal`, `satin metal`, `dull metal`, `gloss`, `half gloss` or `matt`. What gleams on the photo has to gleam on the model. The check looks at it in a photographer's tent, with bright walls and dark gaps to mirror, and wants real highlights beside real darks; roughness and metalness have to fit too. Bare steel, zinc and aluminium are not matched to the color of the photo, because polished metal shows the color of the room: keep the metal's own light base color and let shine, scratches and dirt vary. Metals with a color of their own (brass, copper, yellow zinc) get `"tinted": true` and are matched. `"white": true` is for things that really are white.
+**Say how it shines** (`shine`): `mirror metal`, `bright metal`, `satin metal`, `dull metal`, `gloss`, `half gloss` or `matt`. What gleams on the photo has to gleam on the model. The check looks at it in a photographer's tent, with bright walls and dark gaps to mirror, and wants real highlights beside real darks; roughness and metalness have to fit too. Bare steel, zinc and aluminium are not matched to the color of the photo, because polished metal shows the color of the room: keep the metal's own light base color and let shine, scratches and dirt vary. Metals with a color of their own (brass, copper, yellow zinc) get `"tinted": true` and are matched. `"white": true` is for things that really are white. A flat shiny face, such as a pane or a plate, mirrors one spot of the room only and can miss every lamp from the two usual sides. It gets a third picture, turned until the edge of a lamp lies across it: smooth glass shows that edge, dull glass does not.
 
 ## What a piece knows
 
@@ -105,6 +105,8 @@ A word touches nothing: not the number beside it, not a screw, not a seam. If it
 ## Things that give light
 
 Displays, lamps and lit panels need the light value (the seventh return) on every piece of them, on the same sheet. If a film or a pane is cut into several pieces, check that all of them glow. Keep dirt on glass thin: a smoked window with blotches looks broken, not old.
+
+Glass with a mirror coating is colored from one side and clear from the other. Give it its own sheet, make it solid there, and name the sheet in `one_sided` in model.json: its back is not drawn, in the game file or in the pictures.
 
 ## Old plastic
 

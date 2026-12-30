@@ -3,7 +3,7 @@ blender -b --python views.py -- OUT_FOLDER NAME=file.glb [NAME=file.glb ...]   w
 import bpy,sys,numpy as np
 from pathlib import Path
 from mathutils import Vector
-sys.path.insert(0,str(Path(__file__).resolve().parent));from device import gpu,sky
+sys.path.insert(0,str(Path(__file__).resolve().parent));from device import gpu,sky;from onesided import onesided
 SIDES={'front':(-.5,-1,.35),'back':(.5,1,.35),'left':(-1,-.14,.16),'right':(1,-.14,.16),'top':(-.35,-1,1.6),'underside':(.3,-.7,-.8)}
 def shoot(models,out,sides=SIDES,size=900):
  out=Path(out);out.mkdir(parents=True,exist_ok=True);boxes=[]
@@ -11,7 +11,7 @@ def shoot(models,out,sides=SIDES,size=900):
  sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.world=bpy.data.worlds.new('Studio');sky(sc.world);sc.render.image_settings.file_format='PNG'
  G={}
  for n,f in models.items():
-  old=set(sc.objects);bpy.ops.import_scene.gltf(filepath=str(f));G[n]=[o for o in sc.objects if o not in old];bpy.context.view_layer.update()
+  old=set(sc.objects);bpy.ops.import_scene.gltf(filepath=str(f));onesided();G[n]=[o for o in sc.objects if o not in old];bpy.context.view_layer.update()
   q=np.array([o.matrix_world@Vector(c) for o in G[n] if o.type=='MESH' for c in o.bound_box]);boxes.append((q.min(0),q.max(0)))
  for (lo,hi),n in zip(boxes,G): # every model stands on the floor, centred like the first one
   if n!=next(iter(G)):

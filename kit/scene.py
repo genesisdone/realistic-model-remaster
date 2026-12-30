@@ -2,7 +2,7 @@
 from pathlib import Path
 import bpy,math,sys
 from mathutils import Vector
-sys.path.insert(0,str(Path(__file__).resolve().parent));from device import gpu,sky
+sys.path.insert(0,str(Path(__file__).resolve().parent));from device import gpu,sky;from onesided import onesided
 D=Path('.').resolve()
 out=D/'proof';out.mkdir(exist_ok=True)
 # direction, point of interest, field width in metres, image size
@@ -18,7 +18,7 @@ def load(mode,l):
  sc.render.image_settings.file_format='PNG'
  sc.render.resolution_percentage=100
  ldir={'clean':D/'Clean','wear':D}[mode]
- bpy.ops.import_scene.gltf(filepath=str(ldir/'game'/f'{CFG["name"]}_LOD{l}.glb'))
+ bpy.ops.import_scene.gltf(filepath=str(ldir/'game'/f'{CFG["name"]}_LOD{l}.glb'));onesided()
  if mode=='wear' and not l and 'save' in args:
   bpy.context.preferences.filepaths.save_version=0
   bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(D/f'{CFG["name"]}.blend'),compress=True)
