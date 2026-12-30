@@ -26,6 +26,11 @@ There are two checks. Reports are in `checks/`.
 
 Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "case_back*"` (the piece it belongs on), `"worn": true` (rubbed off on the real one too), `"moulded": true` (raised letters without paint), `"symbol": true` (no words), `"turned": "why"` (upside down on the real one).
 
+- `"arc": 0.0125`: letters that run round a dial. Radius in metres, their heads point outward, `size` is the length along the arc and the height.
+- `"covered": "photo and why"`: a print that stands partly under a cap or a ring on the real one too. It is then judged on its own surface.
+
+Run `full_check.py FOLDER` once without `--fast` on the finished files before `gate.py --final`. Every legend needs its row in `prints` and its box in `prints.json`.
+
 **The full check** runs the light check and everything in the table below, puts each complaint on the part it is about, and then asks of every part in `drawings.json`:
 
 - does every piece one can see belong to a part, and was it compared with the photo?
@@ -113,6 +118,16 @@ For a careful review, `python remaster.py review NAME` puts every planned part b
 1. The first run writes `shown.json`. Fill in `views`: for each part, the pictures in `proof/` that show it. If a detail was left out, name it in `modeled` with the reason.
 2. The second run writes `review.json` and `Inspect.html`, a page with every part, its photos and a question. The photos have to be in the library (`python remaster.py photo ...`).
 3. `python remaster.py review NAME verify` fails parts that are missing, unphotographed, simplified or not yet answered.
+
+## Left, right and place
+
+A round or even part has the same outline from the wrong side. Two rules catch that:
+
+- An outline that only fits mirrored fails. When the photo itself is mirrored, or shows the twin from the other side, write `"mirror": "why"` in the outline line.
+- `place`: `{"on": [...], "in": [...], "at": [from left, from top]}` says where the middle of a small piece lies on a bigger one, as a share of its box on the photo. It is asked for whenever a compared piece sits off the middle.
+- A piece that slides or screws in and out may leave one direction open: `"at": [0.5, null]` with `why`.
+
+See-through pictures are laid over white before they are measured. Their hidden color is never read.
 
 ## What checks cannot do
 

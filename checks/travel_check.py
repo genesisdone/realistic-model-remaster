@@ -101,7 +101,7 @@ def model(d,shape=None):
  if shape:z=np.load(shape,allow_pickle=True);return z['T'].astype(float),z['N'].astype(str)
  from assembly_check import true_names
  from fit_check import load
- g=sorted((d/'game').glob('*_LOD0.glb'));G=load(g[0]);N=true_names(d,G['T'],None)
+ g=sorted((d/'game').glob('*_LOD0.glb'));G=load(g[0]);N=true_names(d,G['T']*1000,np.full(len(G['T']),'?',object)) # the list of names is in millimetres, the file in metres
  if N is None:sys.exit('NOT CHECKED: art/names0.npz is missing or belongs to another shape')
  return G['T'],N
 def test():
@@ -129,6 +129,10 @@ def test():
  with tempfile.TemporaryDirectory() as q:
   q=Path(q);(q/'art').mkdir();P=lambda m,*n:((q/'model.json').write_text(json.dumps(m)),(q/'art/pieces.json').write_text(json.dumps({'0':n})),gun(q))[2]
   assert P({},'trigger','barrel') and P({'gun':False},'trigger_1','hammer') and P({'gun':True},'body') and not P({},'trigger','bottle') and not P({},'barrel','lid'),'a gun must be known as one, a spray bottle not'
+ with tempfile.TemporaryDirectory() as q: # the finished file itself, y up and in metres, with the names beside it in millimetres
+  from light_check import write_glb
+  q=Path(q);[(q/x).mkdir() for x in('art','game')];T,N=toy();np.savez(q/'art/names0.npz',T=T*1000,N=N);write_glb(q/'game/M_LOD0.glb',T,np.zeros((len(T),3,2)),{})
+  A,B=model(q);assert list(B)==list(N) and abs(A-T).max()<1e-6 and judge(A,B,S())==[] and judge(A,B,S(30),False),'the finished file must be read like the unpainted one'
  print('ok   the travel check refuses what it must')
 if __name__=='__main__':
  if '--test' in sys.argv:test();sys.exit()

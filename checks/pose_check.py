@@ -8,10 +8,11 @@ Works on photos with an even background; the others are named, not guessed at. R
 import sys,json,re,fnmatch
 from pathlib import Path
 import numpy as np,cv2 as cv
+from photo import shot
 LEAST=.92;EACH=.85;N=112
 def mask_of(path,box=None):
  "Outline of the thing in the photo: everything that is not the even background. None when the background is not even."
- i=cv.imread(str(path))
+ i=shot(path)
  if i is None:return None,None
  if box:
   x0,y0,x1,y1=[int(v) for v in box];i=i[max(0,y0):y1,max(0,x0):x1]

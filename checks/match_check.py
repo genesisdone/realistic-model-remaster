@@ -28,6 +28,7 @@ While building the tool finds by itself which pieces meet and fails when the pla
 import sys,json,re,fnmatch,hashlib
 from pathlib import Path
 import numpy as np
+from photo import shot
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from drawings_check import load,pieces
 from detail_check import SMALL,KEYED
@@ -70,12 +71,12 @@ def good_photo(J,root='.'):
   if y:out.append(f"{q['part']}: only_photo excuses nothing yet: {searched(q)[1] or 'say why nothing better exists'}")
   sharp=False # more pictures of the same part, each laid over the model by pose_check.py: one good one is enough
   for v in m.get('pose_photos',[]):
-   p=next((p for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(p),'uint8'),cv.IMREAD_COLOR) if p else None
+   p=next((p for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=shot(p) if p else None
    if i is not None:sharp|=detail_of(i)>=LEAST and np.percentile(cv.cvtColor(np.float32(i)/255,cv.COLOR_BGR2LAB)[...,0],75)>=DIM
   if sharp:continue
   f=next((p for v in(m.get('photo'),o.get('file')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);w=q['part']
   if f is None:out.append(f'{w}: its photo is not on this computer, so nobody measured it: save it and name the file');continue
-  i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR)
+  i=shot(f)
   if i is None:out.append(f'{w}: {f.name} is not a picture');continue
   b=m.get('box') if m.get('photo') and Path(str(m['photo'])).name==f.name else None
   if b and len(b)==4 and b[2]>b[0]+8 and b[3]>b[1]+8:i=i[max(0,int(b[1])):int(b[3]),max(0,int(b[0])):int(b[2])]
@@ -117,14 +118,14 @@ def shown(J,root='.'):
   if not isinstance(s,dict) or not isinstance(s.get('share'),(int,float)) or not str(s.get('covered','')).strip() or not str(s.get('marks','')).strip():out.append(f'{w}: look at its photo and write how much of the part it shows (own_photo: shown: share, covered, marks)');continue
   if only:continue
   if s['share']<.8:out.append(f"{w}: its photo shows only {s['share']:.0%} of it, behind {s['covered']}: {say}")
-  f=next((p for v in(o.get('file'),m.get('photo')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR) if f else None
+  f=next((p for v in(o.get('file'),m.get('photo')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=shot(f) if f else None
   if i is not None and not o.get('crop_of'):
    c=cut_off(i);d=drawn_on(i)
    if c and len(str(s.get('edge','')))<15:out.append(f"{w}: the {' and '.join(c)} edge of the picture cuts through the part ({f.name}): {say}; if only something else is cut there, say what (shown: edge)")
    if d and str(s['marks']).strip().lower() in('none','no','nothing'):out.append(f"{w}: thin pure {' and '.join(d)} lines lie over its photo ({f.name}), yet marks says none: {say}; if they belong to the part, say so in marks")
   b=o.get('box')
   if o.get('alone') and b and len(b)==4: # the box drawn in the photo must hold the whole part too, and nothing of its neighbour
-   f=next((p for v in(o.get('crop_of'),o.get('file')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=cv.imdecode(np.fromfile(str(f),'uint8'),cv.IMREAD_COLOR) if f else None
+   f=next((p for v in(o.get('crop_of'),o.get('file')) if v for p in(Path(str(v)),Path(root)/str(v)) if p.is_file()),None);i=shot(f) if f else None
    if i is not None:
     x0,y0,x1,y1=[max(0,int(v)) for v in b];c=cut_off(i[y0:y1,x0:x1],.02)
     if c and len(str(s.get('edge','')))<15:out.append(f"{w}: the {' and '.join(c)} side of the box {b} cuts through something ({f.name}): draw it round the whole part and nothing else; if the picture itself ends there, say so (shown: edge)")
@@ -212,9 +213,11 @@ def plan(J,root='.'):
   for l in m.get('size',[]):
    if 'on' not in l or not ('mm' in l or 'of' in l and ({'wide','high'}&set(l))):out.append(f'{w}: a size needs on, and mm or of with wide or high')
   for l in m.get('place',[]):
-   if not {'on','in','at'}<=set(l) or len(l['at'])!=2 or not all(-.5<=float(v)<=1.5 for v in l['at']):out.append(f'{w}: a place needs on, in and at: share from the left and from the top of the other piece on the photo')
+   if not {'on','in','at'}<=set(l) or len(l['at'])!=2 or l['at'][0] is l['at'][1] is None or not all(v is None or -.5<=float(v)<=2.5 for v in l['at']):out.append(f'{w}: a place needs on, in and at: share from the left and from the top of the other piece on the photo')
+   elif None in l['at'] and len(str(l.get('why','')))<25:out.append(f'{w}: a place with one direction left open (None) is only for a piece that travels: say in why how it moves and how the photo differs (25 letters)')
   for l in m.get('outline',[]):
    if len(l.get('px',[]))<4 or 'on' not in l:out.append(f'{w}: an outline needs on and at least four points (px)')
+   if 'mirror' in l and len(str(l['mirror']))<25:out.append(f'{w}: outline taken mirrored: say in mirror which two copies are each other mirrored and why the photographed one cannot be named (at least 25 letters)')
   for l in m.get('size',[]):
    if 'of' in l and sorted(map(str,lst(l['on'])))==sorted(map(str,lst(l['of']))):out.append(f"{w}: size of {lst(l['on'])[0]} against itself is always 100%, that measures nothing: compare it with another piece, or trace its outline")
   nz=sum(('wide' in l)+('high' in l)+2*('mm' in l) for l in m.get('size',[]))
@@ -279,8 +282,8 @@ class Front:
   return out,M
 def hull(s,m):
  y,x=np.nonzero(m);return s.lo+np.stack([x,y],1)*s.h
-def overlay(px,m):
- "Lays a traced outline over a silhouette: only moved, turned, scaled, a little leaned or squeezed. Returns the share both have in common, how much it was squeezed, and the outline in the picture."
+def overlay(px,m,mirror=False):
+ "Lays a traced outline over a silhouette: only moved, turned, scaled, a little leaned or squeezed. Returns the share both have in common, how much it was squeezed, and the outline in the picture. A mirrored one counts only when the plan says why (mirror), else a part seen from its wrong side would pass."
  import cv2 as cv
  from scipy.optimize import minimize
  P=np.asarray(px,float)*[1,-1];P=P-P.mean(0);H,W=m.shape
@@ -288,15 +291,15 @@ def overlay(px,m):
  A=raster((P-P.min(0))/np.ptp(P,axis=0).max()*min(H,W)*.8+min(H,W)*.05);ya,xa=np.nonzero(m);c=np.array([xa.mean(),ya.mean()]);sc=np.sqrt(m.sum()/max(cv.contourArea(P.astype('f')),1e-9));best=(0,1,None)
  def place(v,f):a,k,l,t=v[2],np.exp(v[3]),v[4],np.exp(v[5]);M=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])@np.array([[k*t,l],[0,k/t]]);return (P*[f,1]*sc)@M.T+c+v[:2]*10
  def cost(v,f):r=raster(place(v,f));u=(r|m).sum();return 1-(r&m).sum()/max(u,1)+.25*max(0,abs(v[5])-.05)+.12*max(0,abs(v[4])-.12)
- for f in(1,-1):
+ for f in((1,-1) if mirror else (1,)):
   for a0 in(0,.18,-.18):
    r=minimize(cost,np.array([0,0,a0,0,0,0.]),args=(f,),method='Nelder-Mead',options=dict(maxiter=500,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([[0,0,a0,0,0,0]]+[[(q==i)*e+(i==2)*a0 for i,e in enumerate((.6,.6,.12,.1,.12,.08))] for q in range(6)])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
    if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
- for f in(1,-1): # second start: the outline's own box laid on the box of the silhouette, else a row of equal slots catches one slot too far along
+ for f in((1,-1) if mirror else (1,)): # second start: the outline's own box laid on the box of the silhouette, else a row of equal slots catches one slot too far along
   Q=place(np.zeros(6),f);w0=np.ptp(Q,axis=0);k=np.log(max((np.ptp(xa)+1)/max(w0[0],1e-9),(np.ptp(ya)+1)/max(w0[1],1e-9)));d=np.array([xa.min()+xa.max(),ya.min()+ya.max()])/2+.5-c-(Q.min(0)+Q.max(0)-2*c)/2*np.exp(k)
   x=np.array([d[0]/10,d[1]/10,0,k,0,0]);r=minimize(cost,x,args=(f,),method='Nelder-Mead',options=dict(maxiter=400,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([x]+[x+np.eye(6)[q]*g*.3 for q,g in enumerate((.6,.6,.12,.1,.12,.08))])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
- for e,x,f in((.5,None,0),(.25,None,0),(.2,np.zeros(6),1),(.2,np.zeros(6),-1),(.25,None,0)) if best[2] is not None else (): # the search stops early in a dent: start again from the best place, so the result no longer hangs on the picture's size
+ for e,x,f in((.5,None,0),(.25,None,0),(.2,np.zeros(6),1),*([(.2,np.zeros(6),-1)] if mirror else []),(.25,None,0)) if best[2] is not None else (): # the search stops early in a dent: start again from the best place, so the result no longer hangs on the picture's size
   x,f=X if x is None else (x,f);r=minimize(cost,x,args=(f,),method='Nelder-Mead',options=dict(maxiter=400,xatol=1e-3,fatol=1e-4,initial_simplex=np.array([x]+[x+np.eye(6)[q]*d*e for q,d in enumerate((.6,.6,.12,.1,.12,.08))])));Q=place(r.x,f);R=raster(Q);j=(R&m).sum()/max((R|m).sum(),1)
   if j>best[0]:best=(float(j),float(np.exp(2*abs(r.x[5]))),Q);X=(r.x,f)
  return best
@@ -308,7 +311,7 @@ def picture(F,q,m,out,line=None):
  if line is not None:cv.polylines(im,[np.round(line*f).astype(np.int32)],True,(40,60,235),1,cv.LINE_AA)
  im=im[::-1].copy();S=[im];p=str(m.get('photo',''))
  if p and not p.startswith('http') and Path(p).is_file():
-  a=cv.imdecode(np.fromfile(p,np.uint8),cv.IMREAD_COLOR);x0,y0,x1,y1=[int(v) for v in m['box']];a=a[max(0,y0):y1,max(0,x0):x1]
+  a=shot(p);x0,y0,x1,y1=[int(v) for v in m['box']];a=a[max(0,y0):y1,max(0,x0):x1]
   if a.size:a=cv.resize(a,None,fx=2*w/a.shape[1],fy=2*w/a.shape[1],interpolation=cv.INTER_CUBIC);S=[a,im]
  out.parent.mkdir(parents=True,exist_ok=True);o=np.vstack([cv.copyMakeBorder(v,0,12,0,max(0,2*w-v.shape[1]),cv.BORDER_CONSTANT,value=(255,255,255))[:,:2*w] for v in S]);cv.imencode('.png',o)[1].tofile(str(out));return len(S)>1
 def slot(T,N,k,panel,front,mm,turned=0):
@@ -353,6 +356,14 @@ def measure(J,T,N,folder=None,looked=None):
   v_=seen_from(poses,q) # the photo's own direction, when pose_check could work it out
   if v_ and not any(not fits(k,q['pieces']) for z in hang for k in names if fits(k,z)):s_=np.isin(N,own);T,N=T[s_],N[s_] # a loose part on an even background
   view=dict(front=v_['front'],up=v_['up']) if v_ else dict(front=m['front'],turn=m.get('turn',0))
+  def spot(on,of,view_): # where the middle of a piece lies in the box of another one: from the left, from the top
+   def its(z): # of two mirrored copies only the one this photo shows, unless the piece is named that it leaves out
+    g=[k for k in names if fits(k,z)];h=[k for k in g if fits(k,m['side'])] if m.get('side') else g;return h or g
+   on,of=its(on),its(of);V=Front(T,N,np.isin(N,on+of),res=420,**view_);a,b=V.mask(on),V.mask(of)
+   if not a.any() or not b.any():return None
+   a,b=hull(V,a),hull(V,a|b) if set(on)<=set(of) else hull(V,b);z=((a.min(0)+a.max(0))/2-b.min(0))/np.maximum(np.ptp(b,axis=0),1e-9);return np.array([z[0],1-z[1]])
+  if v_ and m.get('place'): # the outline of a round part fits many directions: where its marks sit tells which one the photo has
+   far=lambda z:sum(float('inf') if v is None else float(np.nanmax(np.abs(v-np.array(l['at'],float)))) for l in m['place'] if len(l.get('front',[]))!=3 for v in[spot(l['on'],l['in'],z)]);view=min(view,dict(front=m['front'],turn=m.get('turn',0)),key=far)
   n+=1;F=Front(T,N,np.isin(N,own),**view);side=lambda z:F.mask(z)&(F.mask(m['side']) if m.get('side') else True)
   for l in m.get('level',[]):
    E=Front(T,N,np.isin(N,own),front=l['front']) if len(l.get('front',[]))==3 else F # one seam may be read off another photo or a square view of the drawing
@@ -378,16 +389,10 @@ def measure(J,T,N,folder=None,looked=None):
     b=side_(l['of']);d=np.ptp(hull(V,b),axis=0)+V.h if b.any() else e*0+1e-9
     for i,z in enumerate(('wide','high')):
      if z in l and abs(e[i]/d[i]-l[z])>l.get('tol',.12)*l[z]+.01:out.append(f"{w}: {l['on']} is {e[i]/d[i]:.2f} of the {'width' if i<1 else 'height'} of {', '.join(lst(l['of']))}, on the photo {l[z]:g}")
-  def spot(on,of,view_): # where the middle of a piece lies in the box of another one: from the left, from the top
-   def its(z): # of two mirrored copies only the one this photo shows, unless the piece is named that it leaves out
-    g=[k for k in names if fits(k,z)];h=[k for k in g if fits(k,m['side'])] if m.get('side') else g;return h or g
-   on,of=its(on),its(of);V=Front(T,N,np.isin(N,on+of),res=420,**view_);a,b=V.mask(on),V.mask(of)
-   if not a.any() or not b.any():return None
-   a,b=hull(V,a),hull(V,a|b) if set(on)<=set(of) else hull(V,b);z=((a.min(0)+a.max(0))/2-b.min(0))/np.maximum(np.ptp(b,axis=0),1e-9);return np.array([z[0],1-z[1]])
   for l in m.get('place',[]):
    v=spot(l['on'],l['in'],dict(front=l['front'],turn=l.get('turn',0)) if len(l.get('front',[]))==3 else view)
    if v is None:out.append(f"{w}: {l['on']} cannot be seen in {l['in']} from the side the photo looks at")
-   elif (np.abs(v-l['at'])>l.get('tol',.05)).any():out.append(f"{w}: the middle of {l['on']} lies at {v[0]:.2f} from the left and {v[1]:.2f} from the top of {', '.join(lst(l['in']))}, on the photo at {l['at'][0]:g} and {l['at'][1]:g}")
+   elif (np.abs(v-np.array(l['at'],float))>l.get('tol',.05)).any():out.append(f"{w}: the middle of {l['on']} lies at {v[0]:.2f} from the left and {v[1]:.2f} from the top of {', '.join(lst(l['in']))}, on the photo at {l['at'][0]} and {l['at'][1]}")
   told=[z for l in m.get('place',[]) for z in lst(l['on'])]
   for l in m.get('size',[]):
    if 'of' not in l or any(fits(k,l['of']) for k in names if fits(k,l['on'])) or all(fits(k,told) for k in names if fits(k,l['on'])):continue
@@ -408,7 +413,7 @@ def measure(J,T,N,folder=None,looked=None):
    from scipy import ndimage as nd
    a=nd.binary_fill_holes(nd.binary_closing(np.pad(side(l['on']),8),iterations=max(1,int(1.6/F.h/2))))[8:-8,8:-8]
    if not a.any():out.append(f"{w}: nothing of {', '.join(lst(l['on']))} to be seen");continue
-   j,sq,Q=overlay(l['px'],a);line=Q if line is None else line
+   j,sq,Q=overlay(l['px'],a,bool(l.get('mirror')));line=Q if line is None else line
    if j<l.get('same',.93):out.append(f"{w}: only {100*j:.0f}% of its outline is that of the photo")
    elif sq>l.get('squeeze',1.15):out.append(f"{w}: its outline fits the photo only when pulled {100*(sq-1):.0f}% longer one way")
   if small(q):
@@ -451,6 +456,8 @@ def test():
  W=dict(proud=(J(),handle(up=5.)),sunk=(J(),handle(up=-4.)),wide_gap=(J(),handle(gap=5.)),longer=(J(),handle(long=140.)),forgotten=(J(level=m['level'][:1]),handle()),unasked=(J(),handle(extra=dict(keyringL=box(5,20,10,25,12,15)))))
  W['unasked'][0]['parts'][0]['pieces'].append('keyring*')
  for k,v in W.items():assert bad(*v),k
+ hook=lambda f:[[250+f*(x-250),y] for x,y in ((0,0),(500,0),(500,60),(120,60),(120,225),(0,225))];bent=lambda:model(frameL=np.concatenate([box(0,100,33,45,0,12),box(0,24,0,33,0,12)]));mir=lambda f,**k:dict(parts=[dict(part='hook',pieces=['frame*'],match=dict(photo='https://x/y.jpg',front=[0,0,1],outline=[dict(on=['frame*'],px=hook(f),**k)]))])
+ assert not bad(mir(1),bent()),bad(mir(1),bent());assert bad(mir(-1),bent()),'a mirrored part passed';assert not bad(mir(-1,mirror='left and right copy are mirrored twins, the photo shows the other'),bent());assert plan(mir(1,mirror='yes'))[0]
  lean=[[x+.10*y,y+.08*x] for x,y in o];assert not bad(J(outline=[dict(on=['frame*','grip*'],px=lean)]),handle())
  for k,p in dict(nothing=dict(parts=[dict(part='door handle',pieces=['a*'])]),no_level=J(level=[]),no_outline=J(outline=[],size=[]),no_front=J(front=[]),itself=J(size=[dict(on=['grip*'],of='grip*',wide=1.,high=1.)]),hidden=J(hidden='nobody sees it at all, honestly'),why=J(level=[dict(a='grip*',b='frame*',mm=0)])).items():assert plan(p)[0],k
  assert measure(J(),*handle(),None,{})[0]==[]
@@ -470,7 +477,11 @@ def test():
  for k,v in L.items():assert o(*v),k
  strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)],place=[{'on':'mould','in':'door','at':[.26,.5]}]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
  H_=lambda at=None:dict(parts=[dict(part='ring',pieces=['ring','hole'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='hole',of=['ring'],wide=.1,high=.1)],**({'place':[{'on':'hole','in':['ring'],'at':at}]} if at else {})))]);rg=lambda x,y:model(ring=box(-50,50,-50,50,-5,0),hole=box(x-5,x+5,y-5,y+5,0,.1))
- assert not bad(H_([.8,.3]),rg(30,20)),bad(H_([.8,.3]),rg(30,20));assert bad(H_([.8,.3]),rg(-30,20)) and bad(H_([.8,.3]),rg(30,-20)),'a mirrored hole';assert bad(H_(),rg(30,20)) and not bad(H_(),rg(0,3)),'off the middle, and nobody read where'
+ assert not bad(H_([.8,.3]),rg(30,20)),bad(H_([.8,.3]),rg(30,20));assert bad(H_([.8,.3]),rg(-30,20)) and bad(H_([.8,.3]),rg(30,-20)),'a mirrored hole';assert bad(H_(),rg(30,20)) and not bad(H_(),rg(0,3)),'off the middle, and nobody read where';assert not bad(H_([.8,None]),rg(30,20)) and bad(H_([.8,None]),rg(-30,20)) and plan(H_([.8,None]))[0]
+ import tempfile
+ with tempfile.TemporaryDirectory() as t_: # an outline that fitted from a wrong side does not mislead, and does not excuse a mark in the wrong place either
+  (Path(t_)/'proof').mkdir();(Path(t_)/'proof/pose.json').write_text(json.dumps({'ring':{'views':{'y':dict(iou=.99,front=[.5,.5,.7],up=[-.6,-.1,.5])}}}),encoding='utf8');g_=lambda M:[l for l in measure(H_([.8,.3]),*M,t_)[0] if 'the middle of' in l]
+  assert not g_(rg(30,20)) and g_(rg(-30,20)),g_(rg(30,20))
  assert plan(H_([.8]))[0] and not plan(H_([.8,.3]))[0]
  lid=handle(extra=dict(lid=box(-60,200,-60,100,60,63)));off=J(without=dict(lid='the photo was made with the lid lifted off'));assert bad(J(),lid) and not bad(off,lid) and not plan(off)[0] and plan(J(without=dict(lid='off')))[0],'a piece the photo was made without'
  import tempfile,cv2 as cv

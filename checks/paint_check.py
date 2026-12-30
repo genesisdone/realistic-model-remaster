@@ -14,6 +14,7 @@ color: middle color of the material on the photo and on the part, distance in La
 import sys,json,re
 from pathlib import Path
 import numpy as np
+from photo import shot
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from match_check import fits,lst
 from drawings_check import load
@@ -38,7 +39,7 @@ def photo(q,root):
 def shown(q):return bool(q.get('pieces')) and not (isinstance(q.get('match'),dict) and ('hidden' in q['match'] or 'same_as' in q['match']))
 def read(p):
  import cv2 as cv
- return cv.imdecode(np.fromfile(str(p),np.uint8),cv.IMREAD_COLOR)
+ return shot(p)
 def look(a,m=None,big=900.):
  "Middle color (Lab) and skin of a picture, or of the part of it under a mask. big = how many pixels the whole part is wide there."
  import cv2 as cv

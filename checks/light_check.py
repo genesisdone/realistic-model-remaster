@@ -10,6 +10,8 @@ In fit.json each row of "prints" may also say:
  "text": "ULTOR 7000"   what it reads. With it the check compares; without it you only get told what was read
  "on": "case_back*"     the piece it belongs on (needs art/islands.json)
  "worn": true           rubbed or faded on the real one too; "moulded": true: raised letters without paint; "symbol": true: a picture, no words; "turned": "why": really upside down on the real thing
+ "arc": .0089           words set round a circle of this radius, heads outward ("size" = length along the arc, height): straightened before they are read
+ "covered": "photo and why": another part really hides some of it; only what lies on its own surface is looked at
 --fast leaves out the slow checks of the whole shape (fit, far levels, triangles)."""
 import sys,json,re,struct,subprocess,shutil,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
@@ -120,7 +122,16 @@ def maps(L,d,out):
   for o in pool.map(one,used):out+=o
  bare=(A.G['mat']<0).sum()
  if bare:out.append(('FAIL','maps',f'{bare} triangles have no material'))
-def window(A,c,x,y,z,W,H,px,deep=.03,slot='color'):
+def straight(p,q,x,y,z,W,H,px):
+ "A word on an arc laid out flat: the picture q was taken large enough for the whole arc."
+ R=p['arc'];im,on,dens,I=q;h,w=on.shape;gx,gy=np.meshgrid((np.arange(int(W*px))+.5)/px-W/2,H/2-(np.arange(int(H*px))+.5)/px);a=gx/R;u=(R+gy)*np.sin(a);v=(R+gy)*np.cos(a)-R;mx,my=((u*px+w/2-.5).astype(np.float32),(h/2-v*px-.5).astype(np.float32));near=lambda k:cv.remap(k.astype(np.float32),mx,my,cv.INTER_NEAREST,borderMode=cv.BORDER_CONSTANT,borderValue=-1)
+ return cv.remap(im,mx,my,cv.INTER_LINEAR,borderMode=cv.BORDER_CONSTANT,borderValue=(128,128,128)),near(on)>0,dens,near(I).astype(int)
+def look(A,p,x,y,z,W,H,px,**k):
+ "One label square on: only its own surface where the list says another part hides it, unrolled where it runs round a circle."
+ c=np.array(p['at'],float);front=.0008 if p.get('covered') else .03
+ if not p.get('arc'):return window(A,c,x,y,z,W,H,px,front=front,**k)
+ R=p['arc'];s=min(W/2/R,np.pi/2);w=2*(R+H)*np.sin(s);h=2*(R-(R-H/2)*np.cos(s))+H;return straight(p,window(A,c,x,y,z,w,h,px,front=front,**k),x,y,z,W,H,px)
+def window(A,c,x,y,z,W,H,px,deep=.03,slot='color',front=.03):
  "Square-on picture of a small place, px picture points per metre: color, whether something is there, texture pixels per metre, triangle."
  T=A.G['T'];nx,ny=max(8,int(W*px)),max(8,int(H*px));X,Y,Z=(T-c)@x,(T-c)@y,(T-c)@z;k=np.flatnonzero((X.min(1)<W/2)&(X.max(1)>-W/2)&(Y.min(1)<H/2)&(Y.max(1)>-H/2)&(Z.min(1)<deep)&(Z.max(1)>-deep))
  P=np.stack([(X[k]+W/2)*px-.5,(H/2-Y[k])*px-.5],-1);B=np.full((ny,nx),-1e9);I=np.full((ny,nx),-1);UV=np.zeros((ny,nx,2),np.float32)
@@ -129,7 +140,7 @@ def window(A,c,x,y,z,W,H,px,deep=.03,slot='color'):
   if D>=-1e-9:continue # turned away from us
   x0,y0=np.maximum(np.ceil(P[i].min(0)),0).astype(int);x1,y1=np.minimum(np.floor(P[i].max(0)),(nx-1,ny-1)).astype(int)
   if x1<x0 or y1<y0:continue
-  gx,gy=np.meshgrid(np.arange(x0,x1+1),np.arange(y0,y1+1));v=((gx-a[0])*(q[1]-a[1])-(gy-a[1])*(q[0]-a[0]))/D;w=((b[0]-a[0])*(gy-a[1])-(b[1]-a[1])*(gx-a[0]))/D;u=1-v-w;zz=u*Z[t,0]+v*Z[t,1]+w*Z[t,2];S=np.s_[y0:y1+1,x0:x1+1];g=(u>=-1e-6)&(v>=-1e-6)&(w>=-1e-6)&(zz>B[S])&(zz<deep)
+  gx,gy=np.meshgrid(np.arange(x0,x1+1),np.arange(y0,y1+1));v=((gx-a[0])*(q[1]-a[1])-(gy-a[1])*(q[0]-a[0]))/D;w=((b[0]-a[0])*(gy-a[1])-(b[1]-a[1])*(gx-a[0]))/D;u=1-v-w;zz=u*Z[t,0]+v*Z[t,1]+w*Z[t,2];S=np.s_[y0:y1+1,x0:x1+1];g=(u>=-1e-6)&(v>=-1e-6)&(w>=-1e-6)&(zz>B[S])&(zz<front)
   if not g.any():continue
   B[S]=np.where(g,zz,B[S]);I[S]=np.where(g,t,I[S]);U=A.G['uv'][t];UV[S]=np.where(g[...,None],u[...,None]*U[0]+v[...,None]*U[1]+w[...,None]*U[2],UV[S])
  on=I>=0;out=np.full((ny,nx,3),128,np.uint8);dens=[]
@@ -192,11 +203,11 @@ def labels(A,S,names,out,tiles):
  "Every print of fit.json looked at square on, and read."
  R=S.get('prints',[]);P=[]
  for p in R:
-  z,y=unit(p['normal']),unit(p['up']);x=unit(np.cross(y,z));y=np.cross(z,x);W,H=p.get('whole',p['size']);c=np.array(p['at'],float);px=min(max(1000/max(W,H),200/min(W,H)),2400/max(W,H));_,_,dens,_=window(A,c,x,y,z,W,H,120/max(W,H));px=min(max(px,min(dens*1.5,2400/max(W,H))),2400/max(W,H));im,on,dens,I=window(A,c,x,y,z,W,H,px);P.append((p,im,on,dens,px,I,z,y))
+  z,y=unit(p['normal']),unit(p['up']);x=unit(np.cross(y,z));y=np.cross(z,x);W,H=p.get('whole',p['size']);c=np.array(p['at'],float);px=min(max(1000/max(W,H),200/min(W,H)),2400/max(W,H));_,_,dens,_=look(A,p,x,y,z,W,H,120/max(W,H));px=min(max(px,min(dens*1.5,2400/max(W,H))),2400/max(W,H));im,on,dens,I=look(A,p,x,y,z,W,H,px);P.append((p,im,on,dens,px,I,z,y))
  T={};grey=[stretchd(cv.cvtColor(q[1],cv.COLOR_BGR2GRAY)) for q in P];form=set()
  for i,q in enumerate(P):
   if q[0].get('moulded') or letters(cv.cvtColor(q[1],cv.COLOR_BGR2GRAY))[1]<1.25: # nothing in the color: is it moulded in?
-   p,z,y=q[0],q[6],q[7];W,H=p.get('whole',p['size']);n=window(A,np.array(p['at'],float),np.cross(y,z),y,z,W,H,q[4],slot='normal')[0]
+   p,z,y=q[0],q[6],q[7];W,H=p.get('whole',p['size']);n=look(A,p,np.cross(y,z),y,z,W,H,q[4],slot='normal')[0]
    if p.get('moulded') or n.astype(float)[...,1:].std()>6:form.add(i);grey[i]=raised(n)
  todo=[i for i,q in enumerate(P) if not q[0].get('symbol') and q[2].mean()>=.6];got=[]
  def ask(L):
@@ -217,7 +228,7 @@ def labels(A,S,names,out,tiles):
   if on.mean()<.6:say('FAIL','labels',f'only {100*on.mean():.0f}% of its place is there: it hangs over an edge or lies on nothing');tiles.append((n,im,'FAIL','not there'));continue
   if i in form:
    h=tall=None;cut=0
-   if grey[i].astype(float).std()<8 or window(A,np.array(p['at'],float),np.cross(y,z),y,z,*p.get('whole',p['size']),px,slot='normal')[0].astype(float)[...,1:].std()<3:say('FAIL','text','its letters should be moulded in, but the surface is smooth there')
+   if grey[i].astype(float).std()<8 or look(A,p,np.cross(y,z),y,z,*p.get('whole',p['size']),px,slot='normal')[0].astype(float)[...,1:].std()<3:say('FAIL','text','its letters should be moulded in, but the surface is smooth there')
    if not p.get('moulded') and not p.get('symbol'):say('LOOK','text','has no color of its own, only relief. Moulded letters say "moulded": true')
   elif C<1.25:say('FAIL','text','there is nothing printed where fit.json says it is')
   elif C<STANDS[0] and not worn:say('FAIL','text',f'too faint to read, contrast {C:.1f}')
@@ -352,15 +363,17 @@ def test():
    o=check(d,say=lambda *a:None,others=False);F=[q[2] for q in o if q[0]=='FAIL'];assert (d/'checks/light.jpg').is_file()
    if want is None:return f'{name}: must pass, but: {F}' if F else None
    return None if any(want in q for q in F) else f'{name}: must fail with "{want}", got {F or o}'
+ def bent(q,R=.07): # the same plate with its middle line laid round a circle
+  gx,gy=np.meshgrid((np.arange(n)+.5)/n*.2-.1,.1-(np.arange(n)+.5)/n*.2);a=np.arctan2(gx,gy+R)*R;b=np.hypot(gx,gy+R)-R;return cv.remap(q,((a+.1)/.2*n-.5).astype(np.float32),((.1-b)/.2*n-.5).astype(np.float32),cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
  flip=lambda U:np.stack([1-U[...,0],U[...,1]],-1);over=lambda U:1-U
  reader=read([art()]) is not None;C=[('an honest model',None,{}),('moulded letters',None,dict(pics=dict(color=np.full((n,n,3),(172,190,196),np.uint8)+rng.integers(0,4,(n,n,1),np.uint8),normal=stamp),fit=dict(moulded=True))),('a rubbed label that says so',None,dict(pics=dict(color=art(ink=(150,145,130))),fit=dict(worn=True))),
   ('moulded letters that are not there','smooth there',dict(fit=dict(moulded=True),pics=dict(normal=np.full((n,n,3),(255,128,128),np.uint8)+rng.integers(0,2,(n,n,1),np.uint8)*0))),('faint print','too faint',dict(pics=dict(color=art(ink=(158,152,136))))),('blurred print','texture pixels high' if False else 'should say' if reader else 'faint',dict(pics=dict(color=art(blur=16)))),('a place beside the label','should say' if reader else 'nothing printed',dict(fit=dict(at=[0,-.1,.07]))),('a place that cuts the letters','cuts through',dict(fit=dict(size=[.16,.009]))),('a label over the edge','hangs over an edge',dict(fit=dict(at=[.11,-.1,0]))),
   ('color and normal swapped','holds a normal map',dict(pics=dict(color=norm(),normal=art()))),('DirectX normal map','wrong way round',dict(pics=dict(normal=norm(-1)))),('no roughness map','is missing',dict(pics=dict(orm=None))),('one roughness','one value',dict(pics=dict(orm=np.full((n,n,3),(0,128,255),np.uint8)))),('old texture inside','export it again',dict(files=dict(color=255-art()))),
   ('a level that moved','not in the same place',dict(dx=.02)),('a level with another map','another color map',dict(far=dict(color=np.full((n,n,3),(40,60,150),np.uint8))))]
- if reader:C+=[('mirrored print','mirrored',dict(uv=flip)),('print upside down','upside down',dict(uv=over)),('the wrong word','should say',dict(pics=dict(color=art('STILTECH 12'))))]
+ if reader:C+=[('mirrored print','mirrored',dict(uv=flip)),('print upside down','upside down',dict(uv=over)),('the wrong word','should say',dict(pics=dict(color=art('STILTECH 12')))),('a word on an arc',None,dict(pics=dict(color=bent(art())),fit=dict(arc=.07))),('a word on an arc nobody told of','should say',dict(pics=dict(color=bent(art()))))]
  with ThreadPoolExecutor(4) as pool:bad=[q for q in pool.map(lambda c:run(c[0],c[1],**c[2]),C) if q]
  assert not bad,'\n'.join(bad)
- print(f"light: 3 honest models pass, {len(C)-3} broken ones fail"+('' if reader else ' (no text reader here: words were not read)'))
+ print(f"light: {sum(c[1] is None for c in C)} honest models pass, {sum(c[1] is not None for c in C)} broken ones fail"+('' if reader else ' (no text reader here: words were not read)'))
 if __name__=='__main__':
  sys.stdout.reconfigure(encoding='utf8');A=[a for a in sys.argv[1:] if a!='--fast']
  if A==['--test']:test()

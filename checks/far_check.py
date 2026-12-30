@@ -76,7 +76,7 @@ def bent(G,L,p,l,n=(11,7)):
  un=lambda v:np.asarray(v,float)/np.linalg.norm(v);c=np.array(p['at'],float);z=un(p['normal']);y=un(p['up']);x=np.cross(y,z);W,H=p.get('whole',p['size']);up=min(.03,max(W,H)*.6+.004)
  if H>W:n=n[::-1]
  P_=c+z*up;O=np.array([P_+x*W*i+y*H*j for i in np.linspace(-.47,.47,n[0]) for j in np.linspace(-.47,.47,n[1])]);A={}
- deep=max(.002,.012*np.ptp(G['T'].reshape(-1,3),axis=0).max()) # a far level may fill in the recess a label lies in, which brings the label forward
+ deep=.0008 if p.get('covered') else max(.002,.012*np.ptp(G['T'].reshape(-1,3),axis=0).max()) # a far level may fill in the recess a label lies in, which brings the label forward
  def front(M,i,t,k,want,near=.002): # the face that is seen where the print should be, not what lies a hair behind it
   T=M['T'][k];return np.cross(T[1]-T[0],T[2]-T[0])@z>0 and (abs(t-want)>near,t if abs(t-want)<=near else abs(t-want))
  for i,t,f,uv,X in cast(G,O,-z,2*up):
@@ -98,7 +98,7 @@ def bent(G,L,p,l,n=(11,7)):
  if K:
   Y=np.array([S[i][1] for i in K]);Q=Y+(up-(Y-c)@z)[:,None]*z
   for i,t,*_ in cast(G,Q,-z,2*up):
-   if t>up-(Y[i]-c)@z-.003:top[i]=min(top.get(i,9.),t)
+   if t>up-(Y[i]-c)@z-(deep if p.get('covered') else .003):top[i]=min(top.get(i,9.),t)
   S={k:S[k][0] for i,k in enumerate(K) if top.get(i,9.)>up-(Y[i]-c)@z-6e-5}
  return (float(np.percentile(list(S.values()),95)) if S else 0.),1-len(S)/len(A)
 def bends(G,L,S,l):

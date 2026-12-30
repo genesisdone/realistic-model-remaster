@@ -11,6 +11,7 @@ import sys,json,os,re,hashlib,subprocess,tempfile,time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE))
+from photo import shot
 NEED=('drawings_check.py','detail_check.py','match_check.py','size_check.py','paint_check.py','form_check.py','hidden_check.py') # must be there and know --plan
 FILES=('drawings.json','fasteners.json','model.json')
 ELSE={'plan_check.py':'run on plan.json by the gate','finish_check.py':'calls this gate','full_check.py':'run by the gate, sorts everything part by part','light_check.py':'run by the gate on the finished files'}
@@ -74,7 +75,7 @@ def sheet(d,J,R):
   why=f"not built: {q.get('left_out','no reason given')}" if gone else f"no photo: {m['hidden']}" if m.get('hidden') else f"same as {m['same_as']}" if m.get('same_as') else 'NO PHOTO' if not f else f"THE PHOTO SHOWS ONLY {part_seen:.0%} OF IT" if part_seen<.8 else 'photo of this part alone' if o.get('alone') is True else 'ONLY A PIECE OF A BIGGER PICTURE' if o.get('alone') is False else 'NOT SAID WHETHER IT SHOWS THE PART ALONE'
   c=(110,112,116) if gone else (214,170,60) if m.get('hidden') else (92,176,104) if not bad and (o.get('alone') is True and part_seen>=.8 or m.get('same_as')) else (222,72,62);own+=c==(92,176,104)
   if f and not gone:
-   g=Image.open(f).convert('RGB')
+   g=Image.fromarray(shot(f)[...,::-1])
    if b and len(b)==4:g=g.crop(tuple(int(v) for v in b))
    g.thumbnail((W-24,250)) if max(g.size)>W-24 or g.height>250 else None
    if g.width<W-24 and g.height<250:k=min((W-24)/g.width,250/g.height,3.);g=g.resize((max(1,int(g.width*k)),max(1,int(g.height*k))))

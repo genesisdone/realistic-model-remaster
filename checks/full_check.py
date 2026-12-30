@@ -15,6 +15,7 @@ python full_check.py MODEL_FOLDER --shape F.npz   while shaping: only seen, comp
 import sys,json,re,base64,html,time,fnmatch
 from pathlib import Path
 import numpy as np
+from photo import shot
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import run_checks
 lst=lambda z:[z] if isinstance(z,str) else list(z or [])
@@ -125,7 +126,7 @@ def sort(R,F,W,mine,T=None,N=None,most=8):
    elif k==most:o.append(('FAIL',f"{c}: and more of the same, all in checks/{c.replace(' ','_')}.txt"))
 def small(p,h=230):
  import cv2 as cv
- i=cv.imdecode(np.fromfile(str(p),np.uint8),cv.IMREAD_COLOR) if Path(p).is_file() else None
+ i=shot(p) if Path(p).is_file() else None
  if i is None:return ''
  k=min(1,h/i.shape[0],760/i.shape[1]);i=cv.resize(i,None,fx=k,fy=k,interpolation=cv.INTER_AREA) if k<1 else i;return 'data:image/jpeg;base64,'+base64.b64encode(cv.imencode('.jpg',i,[cv.IMWRITE_JPEG_QUALITY,82])[1]).decode()
 def page(d,name,J,F,W,mine,G,R,old):
