@@ -22,10 +22,11 @@ def jobs(f,kind='all'):
   J.append(('far levels','far_check.py',[g[0],f/'fit.json'],'far levels show what the closest one shows'))
   if (f/'art/islands.json').is_file():J.append(('joins','join_check.py',[f],'the pattern runs on where two texture pieces meet'))
   J+=[(n,s,[g[0],f/k],w) for n,s,k,w in (('raised marks','seat_check.py','seat.json','symbols stand clear'),('sockets','socket_check.py','sockets.json','ports have the real outline and depth')) if (f/k).is_file()]
-  if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));c.mkdir(exist_ok=True);p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p],'words can be read'))
+  if (f/'prints.json').is_file():q=json.loads((f/'prints.json').read_text(encoding='utf8'));c.mkdir(exist_ok=True);p=c/'prints_list.json';p.write_text(json.dumps(q['list']));J.append(('print','print_check.py',[f/q['picture'],p,f],'words can be read'))
  if kind in('all','real'):
   J+=[(n,s,[f],w) for n,s,w in(
    ('out of sight','hidden_check.py','only what can be seen is modelled: no piece, end or back that no side of the model shows'),
+   ('see-through','through_check.py','nobody can look right through it: no end, back or underside is missing where a side of the model shows it, at any level'),
    ('fasteners','fastener_check.py','every screw, bolt and nut is a real one, with its real size'),
    ('assembly','assembly_check.py','bolts sit whole and can be reached, no cut pipe ends, nothing through glass, a real photo for every piece'),
    ('drawings','drawings_check.py',"built from blueprints and the maker's parts list, every part there or explained"),

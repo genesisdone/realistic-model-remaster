@@ -24,7 +24,7 @@ There are two checks. Reports are in `checks/`.
 - places: nothing floats, sinks or flickers, all levels have the same size and place, and fewer triangles each
 - textures: nothing flat, stretched, unpainted or broken off at a join
 
-Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "case_back*"` (the piece it belongs on), `"worn": true` (rubbed off on the real one too), `"moulded": true` (raised letters without paint), `"symbol": true` (no words), `"turned": "why"` (upside down on the real one).
+Rows of `prints` may say more: `"text": "ULTOR 7000"` (what it reads), `"on": "case_back*"` (the piece it belongs on), `"worn": true` (rubbed off on the real one too), `"moulded": true` (cut, stamped or raised letters without paint: the check measures how deep they are, at least 0.076 mm and 1.6 mm high, and clear of the skin round them), `"symbol": true` (no words), `"turned": "why"` (upside down on the real one), `"real": [{"photo", "box", "source", "says"}]` (the same print on photos of the real product: no more is asked than the real one reaches there, measured by the check itself).
 
 - `"arc": 0.0125`: letters that run round a dial. Radius in metres, their heads point outward, `size` is the length along the arc and the height.
 - `"covered": "photo and why"`: a print that stands partly under a cap or a ring on the real one too. It is then judged on its own surface.
@@ -53,6 +53,7 @@ If the shape was built again after the game file was made, both checks say so in
 | unpainted | a level shows texture that was never painted | |
 | pieces | a piece of LOD0 is missing on LOD1 or LOD2 | `unseen` in `fit.json`: `{"name": "why nobody can see it"}` |
 | out of sight | something is built that nobody can see: a whole piece inside another, more than a third of a piece's triangles, or more than 4 % of the model's; a part whose list says it is hidden is built all the same | `left_out` in `drawings.json` and no pieces. Only for what the game shows in another state: `travel` in `fit.json`, `comes_off` in `model.json`, or `seen_when` in `fit.json`: `{"piece*": "how the game brings it into view"}` |
+| see-through | one can look right through the model somewhere, at any of its levels: a ring without a back, a follower without an underside, a slit at a lid. A game draws only the front of a triangle; preview pictures draw both sides and hide the fault | `against` in `fit.json` for a side that stands on a wall or the floor, with the reason; nothing else |
 | fasteners | a screw, bolt, nut, stud, rivet or washer on the model is not in `fasteners`, has no photo or source, or has another head, width or number than the real one | `fasteners` in `plan.json`, `not_fasteners` in `fit.json`: `{"washer_tank": "what it is instead"}` |
 | assembly | a bolt, nut or screw hangs over an edge, sinks in, is cut by the piece beside it or has no room for a wrench; a hose, cable or bent pipe stops in the air with a cut end; something passes through glass or a mirror; a piece has no photo of the real one | in `fit.json`: `seated`: `{"nut#": "photo x: why"}`, `open_ends` and `through`: `{"at", "within", "why"}`; photos in `plan.json`, or `pieces.json`: `{"hose*": {"photo", "source", "shows"}}` |
 | drawings | the maker's parts list is not the first document, a part has no number from it, no blueprint, exploded parts drawing or assembly plan was looked up, a part of the maker's parts list is neither on the model nor explained, or the model has a piece no parts list knows | `drawings.json`, or `drawings` in `plan.json`: `documents` (`kind`, `title`, `source`, `page`, `shows`), `parts` (`part`, `drawing`, `pieces` or `left_out`), `none_found` (`looked`, `nearest`) |
@@ -70,7 +71,7 @@ If the shape was built again after the game file was made, both checks say so in
 | joins | the pattern of a material breaks off in a line where two texture pieces meet on a smooth surface | `joined` in `fit.json`: `{"at", "within", "why"}` |
 | raised marks | a symbol or letter sinks into its surface | `seat.json` |
 | sockets | a port has the wrong outline or is too shallow | `sockets.json` |
-| print | a legend cannot be read | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |
+| print | a legend cannot be read: printed ones need 7 to 1, 4.5 where worn, or what the real one reaches on a photo of the parts list; cut ones are measured in depth | `prints.json`: `{"picture": "proof/x.png", "list": [{"name", "box", "worn"}]}` |
 
 The header of each script in `checks/` explains its list in full.
 

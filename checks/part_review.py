@@ -165,7 +165,7 @@ def intent_failures(spec,root):
   except (OSError,ValueError,KeyError,IndexError) as e:out.append('Cannot measure curves: '+str(e))
  q=spec.get('prints') or {}
  if not str(q.get('none','')).strip():
-  try:out+=print_check.check(root/q['picture'],json.loads((root/q['list']).read_text(encoding='utf8')))
+  try:out+=print_check.check(root/q['picture'],json.loads((root/q['list']).read_text(encoding='utf8')),root)
   except KeyError:out.append('Print people read was never measured. Give prints: {picture, list}, or {none: why nothing on it is read}')
   except (OSError,ValueError) as e:out.append('Cannot measure print: '+str(e))
  return out

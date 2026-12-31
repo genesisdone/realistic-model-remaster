@@ -59,6 +59,7 @@ Model what shows, not what is there. A screw in its hole is a head, a tap in the
 A part that is covered completely stays on the parts list with `left_out` and the reason, without `pieces`. Read its photo all the same when it decides how a visible neighbour looks.
 
 What the game opens, moves or takes off is seen: the trunk under its lid, the seat of a magazine, the frame behind a slide. Behind clear glass is seen too. `python checks/hidden_check.py MODEL --shape F.npz` names every piece with triangles no side shows and where they lie.
+The other way round it is a fault as well: what is left out must not open a view. Game engines draw the front of a triangle only, so a missing end, back or underside shows the sky through the model, while every preview still looks whole. `python checks/through_check.py MODEL --shape F.npz --level N` finds it before the bake; do it for all four levels, most of these holes are in the far ones. Let the piece reach in under its neighbour, or give it the missing face.
 
 ## Habits that save time
 
