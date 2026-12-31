@@ -40,11 +40,12 @@ def expose(sc,name,mode,l,light):
  bpy.data.objects['Plane'].hide_render=ang.z<0
  if 'Wall' in bpy.data.objects:bpy.data.objects['Wall'].hide_render=ang.y>0
 
+ far=max(1,w/2.7) # wide pictures: the lamps step back, or they stand inside a long model
  def lamp(vec,energy,size,other,color):
-  data=bpy.data.lights.new('Strip','AREA');data.energy=energy;data.shape='RECTANGLE'
-  data.size=size;data.size_y=other;data.color=color
+  data=bpy.data.lights.new('Strip','AREA');data.energy=energy*far*far;data.shape='RECTANGLE'
+  data.size=size*far;data.size_y=other*far;data.color=color
   obj=bpy.data.objects.new('Strip',data);sc.collection.objects.link(obj)
-  obj.location=p+Vector(vec).normalized()*1.65
+  obj.location=p+Vector(vec).normalized()*1.65*far
   obj.rotation_euler=(p-obj.location).to_track_quat('-Z','Y').to_euler()
  if ang.z<0:lamp((.36,-.6,-1),68,1.5,1.45,(1,.96,.87))
  s=1 if ang.y<0 else -1

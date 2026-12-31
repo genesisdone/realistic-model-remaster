@@ -76,6 +76,7 @@ def solve(T,m,n=N,dirs=170,skip=None,known=None,side=None):
   R=turn(np.array([0,0,b[2]]))@look(np.array(b[1]))
   if all(np.trace(R@k.T)<2.72 for k in keep):keep.append(R)
   if len(keep)>=7:break
+ if known is not None:keep.insert(0,K) # the side it was told is always a start of its own: the coarse steps above miss a narrow limit
  def score(v,R,X=H):
   if known is not None and len(known)>2 and not near_(turn(v[:3])@R):return -1 # the walk may not leave the side it was told
   q,_=seen(X,turn(v[:3])@R,np.clip(v[3],0,.9));q=place(q,n);q=(q-(n-1)/2)*np.exp(v[4])+(n-1)/2+v[5:7]*n;return iou(paint(q,n)*G,M)
@@ -111,7 +112,7 @@ def test():
  def box(w,d,h,o=(0,0,0)):
   c=np.array([[x,y,z] for x in(0,w) for y in(0,d) for z in(0,h)],float)+o;f=[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)];return c[np.array(f)]
  A=np.concatenate([box(10,3,2),box(3,3,7,(0,0,2)),box(2,6,2,(8,0,0))]);B=np.concatenate([box(10,3,2),box(3,3,3,(4,0,2)),box(2,9,2,(8,0,0))]);R=turn(np.array([.5,.9,.2]))@look(np.array([.4,.7,-.5]));T=(A-5)/12;q,_=seen(T,R,.3);m=paint(place(q,300),300)
- g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));v=-R[2];e=solve(A,m,side=v);w=float(-e['R'][2]@v);print('from the side given',round(e['iou'],3),'within',round(np.degrees(np.arccos(min(1,w)))),'degrees');kn=lambda t:solve(A,m,known=[R[2],-turn(R[2]*np.deg2rad(t))@R[1],25]);h,l=kn(0),kn(90);print('camera told',round(h['iou'],3),'told a quarter turn off',round(l['iou'],3));a=np.full((200,200,3),255,np.uint8);cv.rectangle(a,(40,40),(160,150),(20,20,20),2);c=a.copy();cv.rectangle(c,(40,40),(160,150),(150,150,60),-1);from tempfile import TemporaryDirectory as Y;y=Y();cv.imwrite(y.name+'/a.png',a);cv.imwrite(y.name+'/c.png',c);ink=(inked(y.name+'/a.png'),inked(y.name+'/c.png'));print('line drawing known as one',ink[0],'photo taken for one',ink[1]);y.cleanup();ok=ink==(True,False) and g>.97 and b<LEAST and e['iou']>.97 and w>.5 and h['iou']>.97 and l['iou']<LEAST;print('self-test','passed' if ok else 'FAILED');return ok
+ g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));v=-R[2];e=solve(A,m,side=v);w=float(-e['R'][2]@v);print('from the side given',round(e['iou'],3),'within',round(np.degrees(np.arccos(min(1,w)))),'degrees');kn=lambda t:solve(A,m,known=[R[2],-turn(R[2]*np.deg2rad(t))@R[1],25]);h,l=kn(0),kn(90);t1,t2=(solve(A,m,known=[R[2],-turn(R[2]*np.deg2rad(t))@R[1],1]) for t in(0,20));print('held within one degree',round(t1['iou'],3),'held on a wrong side',round(t2['iou'],3));print('camera told',round(h['iou'],3),'told a quarter turn off',round(l['iou'],3));a=np.full((200,200,3),255,np.uint8);cv.rectangle(a,(40,40),(160,150),(20,20,20),2);c=a.copy();cv.rectangle(c,(40,40),(160,150),(150,150,60),-1);from tempfile import TemporaryDirectory as Y;y=Y();cv.imwrite(y.name+'/a.png',a);cv.imwrite(y.name+'/c.png',c);ink=(inked(y.name+'/a.png'),inked(y.name+'/c.png'));print('line drawing known as one',ink[0],'photo taken for one',ink[1]);y.cleanup();ok=ink==(True,False) and g>.97 and b<LEAST and e['iou']>.97 and w>.5 and h['iou']>.97 and l['iou']<LEAST and t1['iou']>.97 and t2['iou']<LEAST;print('self-test','passed' if ok else 'FAILED');return ok
 def main():
  a=sys.argv[1:]
  if '--test' in a:sys.exit(0 if test() else 1)
