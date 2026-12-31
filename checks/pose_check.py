@@ -3,7 +3,8 @@ A product photo is nearly always taken at an angle. This turns the part until it
 then says how much of the two outlines overlap (1 = the same) and draws photo, model and difference side by side in proof/pose/PART.jpg.
 Works on photos with an even background; the others are named, not guessed at. Reads drawings.json: match.photo, match.box, match.without; optional "pose_photos": more pictures of the same part, the best must reach LEAST and every one EACH.
 "pose_least" lowers the limit for one part and needs "pose_why" (25 letters or more: what in the photo is not part of the model).
-"pose_leave": {"photo name": [[x0,y0,x1,y1],...]} leaves a region of the photo out on both sides, as fractions of the thing's own box (what sits hidden in the neighbour part); it needs "pose_why" too. "pose_from": {"photo name": [direction the camera looks, up in the photo]} in the model's axes, when the part could also lie the wrong way round. The part's own photo is only tried from within 60 degrees of match.front: a flat outline is nearly the same from behind, so a fit from the wrong side proves nothing. "pose_skip": reason, for drawings and photos of the mounted part.
+"pose_leave": {"photo name": [[x0,y0,x1,y1],...]} leaves a region of the photo out on both sides, as fractions of the thing's own box (what sits hidden in the neighbour part); it needs "pose_why" too. "pose_from": {"photo name": [direction the camera looks, up in the photo, degrees it may be off]} (the degrees are optional; with them the result can not roll onto its side to gain a better outline) in the model's axes, when the part could also lie the wrong way round. The part's own photo is only tried from within 60 degrees of match.front: a flat outline is nearly the same from behind, so a fit from the wrong side proves nothing. "pose_skip": reason, for drawings and photos of the mounted part.
+On a line drawing only the ink would count as the thing, so there the outline traced for match_check (match.outline, "on" and "px") is filled and used, for the pieces it was traced for; "pose_outline" (same form) is one traced only for this check, when the drawing looks from another side than match.front; a drawing without a traced outline is a fault. "pose_traced": true does the same for a drawing with grey or colored fields.
 --test : checks itself on shapes whose answer is known."""
 import sys,json,re,fnmatch
 from pathlib import Path
@@ -25,6 +26,12 @@ def mask_of(path,box=None):
  big=s[1:,4].max();m=np.isin(l,1+np.flatnonzero(s[1:,4]>=.12*big)).astype(np.uint8)
  inv=1-m;n,l,s,_=cv.connectedComponentsWithStats(inv,connectivity=4);small=1+np.flatnonzero(s[1:,4]<.012*m.sum());m[np.isin(l,small)]=1 # bright glints inside the part are not holes
  return m,i
+def inked(path,box=None):
+ "True for a line drawing: paper and ink, hardly a tone or a color between."
+ i=shot(path)
+ if i is None:return False
+ if box:x0,y0,x1,y1=[int(v) for v in box];i=i[max(0,y0):y1,max(0,x0):x1]
+ i=i.astype(int);g=i.max(2);return bool((i.max(2)-i.min(2)<24).mean()>.985 and (g>225).mean()>.6 and ((g>225)|(g<110)).mean()>.88)
 def turn(v):
  a=np.linalg.norm(v)
  if a<1e-9:return np.eye(3)
@@ -55,7 +62,7 @@ def solve(T,m,n=N,dirs=170,skip=None,known=None,side=None):
  "T triangles of the part, m its outline in the photo -> overlap, turn, nearness, place"
  c=(T.reshape(-1,3).min(0)+T.reshape(-1,3).max(0))/2;s=np.linalg.norm(T.reshape(-1,3)-c,axis=1).max();T=(T-c)/s/2;H=hull(T);h=hull(T,420);M,A=fit(m,n);ms,a_=fit(m,48);best=[];w=lambda A,n:(cv.warpAffine(skip.astype(np.float32),A,(n,n))<.5).astype(np.uint8) if skip is not None else 1;G,gs=w(A,n),w(a_,48)
  if known is not None: # which way the photo looks is known: search only around it
-  z=np.array(known[0],float);z/=np.linalg.norm(z);y=-np.array(known[1],float);y-=z*(y@z);y/=np.linalg.norm(y);K=np.array([np.cross(y,z),y,z]);near_=lambda R:np.trace(R@K.T)>1.35
+  z=np.array(known[0],float);z/=np.linalg.norm(z);y=-np.array(known[1],float);y-=z*(y@z);y/=np.linalg.norm(y);K=np.array([np.cross(y,z),y,z]);far=1+2*np.cos(np.deg2rad(known[2])) if len(known)>2 else 1.35;near_=lambda R:np.trace(R@K.T)>far
  for d in directions(dirs*3 if known is not None else dirs*2 if side is not None else dirs):
   if known is not None and d@z<.7:continue
   if known is None and side is not None and -(d@side)<.5*np.linalg.norm(side):continue
@@ -70,6 +77,7 @@ def solve(T,m,n=N,dirs=170,skip=None,known=None,side=None):
   if all(np.trace(R@k.T)<2.72 for k in keep):keep.append(R)
   if len(keep)>=7:break
  def score(v,R,X=H):
+  if known is not None and len(known)>2 and not near_(turn(v[:3])@R):return -1 # the walk may not leave the side it was told
   q,_=seen(X,turn(v[:3])@R,np.clip(v[3],0,.9));q=place(q,n);q=(q-(n-1)/2)*np.exp(v[4])+(n-1)/2+v[5:7]*n;return iou(paint(q,n)*G,M)
  out=(0,None,None)
  for R in keep:
@@ -90,19 +98,20 @@ def picture(o,photo,out,title,h=420):
  A=o['A']*k;ph=cv.warpAffine(photo,A,(h,h),flags=cv.INTER_AREA if A[0,0]<1 else cv.INTER_CUBIC,borderValue=(235,235,235));m=paint(q,n);d=np.full((n,n,3),235,np.uint8);d[(np.ones((n,n))*o['G']<1)]=(205,225,235);d[(m&o['M'])>0]=(170,170,170);d[(m>0)&(o['M']==0)]=(60,60,230);d[(m==0)&(o['M']>0)]=(230,120,40);d=cv.resize(d,(h,h),interpolation=cv.INTER_NEAREST)
  b=np.hstack([ph,im,d]);cv.putText(b,f'{title}  {o["iou"]:.2f}',(8,20),0,.55,(0,0,0),1,cv.LINE_AA);cv.putText(b,'red: model only  blue: photo only',(2*h+8,h-10),0,.45,(0,0,0),1,cv.LINE_AA);cv.imwrite(str(out),b)
 def one(job):
- cv.setNumThreads(1);part,T,f,box,out,leave,known,side=job;m,i=mask_of(f,box)
+ cv.setNumThreads(1);part,T,f,box,out,leave,known,side,px=job;m,i=mask_of(f,box) if px is None else (None,shot(f))
+ if px is not None:m=np.zeros(i.shape[:2],np.uint8);cv.fillPoly(m,[np.round(np.array(px,float)).astype(np.int32)],1)
  if m is None:return part,None
  skip=None
  if leave:
   y,x=np.nonzero(m);X,Y,W,H=x.min(),y.min(),np.ptp(x)+1,np.ptp(y)+1;skip=np.zeros_like(m)
   for a,b,c,d in leave:skip[Y+round(b*H):Y+round(d*H),X+round(a*W):X+round(c*W)]=1
   m=m*(1-skip)
- o=solve(T,m,skip=skip,known=known,side=None if side is None else np.array(side,float));picture(o,i,out,part+' '+Path(f).stem);return part,dict(iou=round(o['iou'],3),photo=str(f),front=[round(float(v),3) for v in -o['R'][2]],up=[round(float(v),3) for v in -o['R'][1]],near=round(o['near'],2))
+ o=solve(T,m,skip=skip,known=known,side=None if side is None else np.array(side,float));picture(o,i,out,part+' '+Path(f).stem);return part,dict(iou=round(o['iou'],3),photo=str(f),front=[round(float(v),3) for v in -o['R'][2]],up=[round(float(v),3) for v in -o['R'][1]],near=round(o['near'],2),drawn=px is not None)
 def test():
  def box(w,d,h,o=(0,0,0)):
   c=np.array([[x,y,z] for x in(0,w) for y in(0,d) for z in(0,h)],float)+o;f=[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)];return c[np.array(f)]
  A=np.concatenate([box(10,3,2),box(3,3,7,(0,0,2)),box(2,6,2,(8,0,0))]);B=np.concatenate([box(10,3,2),box(3,3,3,(4,0,2)),box(2,9,2,(8,0,0))]);R=turn(np.array([.5,.9,.2]))@look(np.array([.4,.7,-.5]));T=(A-5)/12;q,_=seen(T,R,.3);m=paint(place(q,300),300)
- g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));v=-R[2];e=solve(A,m,side=v);w=float(-e['R'][2]@v);print('from the side given',round(e['iou'],3),'within',round(np.degrees(np.arccos(min(1,w)))),'degrees');ok=g>.97 and b<LEAST and e['iou']>.97 and w>.5;print('self-test','passed' if ok else 'FAILED');return ok
+ g,b=solve(A,m)['iou'],solve(B,m)['iou'];print('same shape',round(g,3),'other shape',round(b,3));v=-R[2];e=solve(A,m,side=v);w=float(-e['R'][2]@v);print('from the side given',round(e['iou'],3),'within',round(np.degrees(np.arccos(min(1,w)))),'degrees');kn=lambda t:solve(A,m,known=[R[2],-turn(R[2]*np.deg2rad(t))@R[1],25]);h,l=kn(0),kn(90);print('camera told',round(h['iou'],3),'told a quarter turn off',round(l['iou'],3));a=np.full((200,200,3),255,np.uint8);cv.rectangle(a,(40,40),(160,150),(20,20,20),2);c=a.copy();cv.rectangle(c,(40,40),(160,150),(150,150,60),-1);from tempfile import TemporaryDirectory as Y;y=Y();cv.imwrite(y.name+'/a.png',a);cv.imwrite(y.name+'/c.png',c);ink=(inked(y.name+'/a.png'),inked(y.name+'/c.png'));print('line drawing known as one',ink[0],'photo taken for one',ink[1]);y.cleanup();ok=ink==(True,False) and g>.97 and b<LEAST and e['iou']>.97 and w>.5 and h['iou']>.97 and l['iou']<LEAST;print('self-test','passed' if ok else 'FAILED');return ok
 def main():
  a=sys.argv[1:]
  if '--test' in a:sys.exit(0 if test() else 1)
@@ -114,23 +123,28 @@ def main():
   G=named(M.resolve())
   if not G:sys.exit('no finished model to compare: export it, or give --shape')
   T,N=G[0]/1000,[str(n).split('/')[0] for n in G[1]]
- names=np.array([re.sub(r'~.*','',str(n)) for n in N]);D=json.loads((M/'drawings.json').read_text(encoding='utf8'));(M/'proof/pose').mkdir(parents=True,exist_ok=True);J=[];skip=[];least={}
+ names=np.array([re.sub(r'~.*','',str(n)) for n in N]);D=json.loads((M/'drawings.json').read_text(encoding='utf8'));(M/'proof/pose').mkdir(parents=True,exist_ok=True);J=[];skip=[];least={};bare=0
  for p in D['parts']:
   if get('--only') and p['part']!=get('--only'):continue
   t=p.get('match')
   if t and t.get('pose_skip'):print(f"by eye {p['part']}: {t['pose_skip']}" if len(t['pose_skip'])>=25 else f"POSE {p['part']}: pose_skip needs a reason of 25 letters");continue
   if not t or t.get('drawing'):continue
   pp=t.get('pose_pieces');w=[k[1:] for k in pp if k[0]=='!'] if pp else list((t.get('without') or {}));pos=[k for k in pp or p['pieces'] if k[0]!='!'];ok=lambda n:any(fnmatch.fnmatch(n,k) for k in pos) and not any(fnmatch.fnmatch(n,k) for k in w)
+  L=t.get('pose_outline') or t.get('outline') or [];L=[L] if isinstance(L,dict) else L;px=None
+  if t.get('photo') and not t.get('pose_photos') and (t.get('pose_traced') or inked(t['photo'],t.get('box'))):
+   L=[l for l in L if len(l.get('px',[]))>=8 and l.get('on')]
+   if not L:print(f"POSE {p['part']}: {Path(t['photo']).name} is a line drawing; trace the outline of the part on it (match.outline), add a photo of the loose part (pose_photos) or say why neither goes (pose_skip)");bare+=1;continue
+   l=max(L,key=lambda l:len(l['px']));px=l['px'];ok=lambda n,on=([l['on']] if isinstance(l['on'],str) else l['on']):any(fnmatch.fnmatch(n,k) for k in on)
   k=np.isin(names,[n for n in set(names) if ok(n)])
   if not k.any():continue
-  fs=[(f,None) for f in t.get('pose_photos',[])] or ([(t['photo'],t.get('box'))] if t.get('photo') else []);gone=t.get('pose_leave',{});J+=[(p['part'],T[k],f,b,M/'proof/pose'/(re.sub(r'\W+','_',p['part'])+f'_{j}.jpg'),gone.get(Path(f).stem),t.get('pose_from',{}).get(Path(f).stem),t.get('front') if Path(f).stem==Path(t.get('photo') or '').stem else None) for j,(f,b) in enumerate(fs)];least[p['part']]=(t.get('pose_least',LEAST),t.get('pose_why',''),bool(gone))
+  fs=[(f,None) for f in t.get('pose_photos',[])] or ([(t['photo'],t.get('box'))] if t.get('photo') else []);gone=t.get('pose_leave',{});J+=[(p['part'],T[k],f,b,M/'proof/pose'/(re.sub(r'\W+','_',p['part'])+f'_{j}.jpg'),gone.get(Path(f).stem),t.get('pose_from',{}).get(Path(f).stem),t.get('front') if Path(f).stem==Path(t.get('photo') or '').stem else None,px) for j,(f,b) in enumerate(fs)];least[p['part']]=(t.get('pose_least',LEAST),t.get('pose_why',''),bool(gone))
  from concurrent.futures import ProcessPoolExecutor as E
- bad=0;out={};views={}
+ bad=bare;out={};views={}
  with E(int(get('--jobs',6))) as e:
   for part,r in e.map(one,J):
    if r is None:skip.append(part);continue
    if r['iou']>out.get(part,{}).get('iou',0):out[part]={**r,'all':out.get(part,{}).get('all',[])}
-   out[part]['all'].append([Path(r['photo']).stem,r['iou']]);views.setdefault(part,{})[Path(r['photo']).stem]={k:r[k] for k in('iou','front','up')}
+   out[part]['all'].append([Path(r['photo']).stem,r['iou']]);views.setdefault(part,{})[Path(r['photo']).stem]={k:r[k] for k in('iou','front','up','drawn')}
   for part,r in out.items():
    l,w,cut=least[part];low=min(b for _,b in r['all']);f=r['iou']<l or low<min(EACH,l) or ((l<LEAST or cut) and len(w)<25);bad+=f;print(('POSE ' if f else 'ok   ')+f"{part}: outline overlaps {r['iou']:.2f} (at least {l:.2f}) with {Path(r['photo']).name}"+(' ('+', '.join(f'{b:.2f}' for _,b in r['all'])+')' if len(r['all'])>1 else '')+('' if not f else ': look at proof/pose, red is model without photo, blue is photo without model'))
  skip=[k for k in dict.fromkeys(skip) if k not in out]

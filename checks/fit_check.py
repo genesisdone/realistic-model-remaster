@@ -220,6 +220,10 @@ def lights(path,rows):
   if (want or {}).get('pattern')!=(have or {}).get('pattern'):out.append(f"{r['name']} should {'animate as '+want['pattern'] if want else 'be steady'}, but its material says {have['pattern'] if have else 'steady'}")
  return out
 def excused(c,rows):return any(np.linalg.norm(np.asarray(c)-np.asarray(l['at'],float))<=l['within'] and str(l.get('why','')).strip() for l in rows)
+WIDE=.2 # an excuse may cover this share of the model's longest side; more would switch the test off
+def wide(S,size):
+ "Excuses that reach over so much of the model that the test behind them can no longer fail."
+ return [f"{k}: the excuse at {q.get('at')} reaches {q['within']*1000:.0f} mm round, over {WIDE*100:.0f}% of the model; name the spot itself, one entry each" for k in('loose','hollow','clear','tucked','facets','far') for q in S.get(k) or [] if isinstance(q,dict) and q.get('within') and q['within']>WIDE*size]
 def floating(T,mat=None,names=None,loose=(),reach=.006,seen=None,span=None):
  """[(centre, size, nearest gap or None, material)] of every group of pieces that does not touch the main body. span is how close counts as touching; far levels are cut coarser and get more."""
  far=span is not None;span_=span if far else TOUCH;reach=max(reach,span_*1.5)
@@ -360,6 +364,7 @@ def section(job):
  """One independent part of the check, so several can run at once."""
  glb,spec,what,arg=job;glb=Path(glb);root=Path(spec).parent if spec else glb.parent;S=json.loads(Path(spec).read_text(encoding='utf8')) if spec else {};hollow=S.get('hollow',[]);G=load(glb);out=[]
  if what=='main':
+  out+=wide(S,np.ptp(G['T'].reshape(-1,3),axis=0).max())
   c,n=crumbs(G['T']);out+=[f'{n} triangles without any size, round {place(c)}: merge their corners'] if n else []
   bad,seen=looks(G);bad['open']=[b for b in bad['open'] if not excused(b[0],hollow)]
   out+=[f'Strap at {place(c)} is up to {d*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d,g in sunk(G['T'],0,S.get('tucked',[]))]
@@ -371,7 +376,7 @@ def section(job):
   c,n=crumbs(L['T']);out+=[f'LOD{arg}: {n} triangles without any size, round {place(c)}: merge their corners'] if n else []
   out+=[f'LOD{arg}: strap at {place(c)} is up to {d_*1000:.1f} mm below the surface it lies on, over {100*g:.0f}% of its length' for c,d_,g in sunk(L['T'],arg,S.get('tucked',[]))]
   out+=[f"LOD{arg}: floating piece at {place(c)}, {' x '.join(f'{x*1000:.0f}' for x in s)} mm, {m}: what held it is gone at this level" for c,s,g,m in floating(L['T'],L['mat'],L['names'],S.get('loose',[]),seen=seen_,span=max(TOUCH,size*(0,.001,.002,.004)[arg]))]
-  out+=[f'LOD{arg} open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in bad_['open'] if not excused(c,hollow)]
+  out+=[f'LOD{arg} open surface at {place(c)}, {a:.0f} mm2 of {m} shows its inside' for c,a,m in bad_['open'] if not excused(c,hollow)]+[f'LOD{arg}: two faces in the same plane at {place(c)}, {a:.0f} mm2, {m}, will flicker' for c,a,m in bad_['flicker']]
   if e>most:out.append(f"LOD{arg} outline moves {100*e:.1f}% of the model's size seen from {SIDE.get(d,'a corner')}, {100*most:g}% allowed")
  elif what=='moves':
   l,a,b=arg;out+=moves(G['T'] if not l else load(glb.with_name(glb.name.replace('LOD0','LOD1')))['T'],S['moving'][a:b],' at LOD1' if l else '')

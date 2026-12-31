@@ -76,7 +76,8 @@ The header of each script in `checks/` explains its list in full.
 
 `fit.json` tells the fit check what the file alone cannot:
 
-- `loose`, `hollow`: pieces that really hang free or are really open, each with a reason from the real object
+- `loose`, `hollow`: pieces that really hang free or are really open, each with a reason from the real object Name the spot itself, one entry each: an entry whose `within` reaches over more than a fifth of the model is refused, because the test behind it could no longer fail
+- outline on a line drawing: ink cannot be laid over a model, so trace the part's outline on the drawing, `pose_outline: [{on: [pieces], px: [[x, y], ...8 or more]}]` (`pose_traced: true` for drawings with grey fields). A drawing without a tracing, a loose photo (`pose_photos`) or an honest `pose_skip` is a fault. `pose_from` takes a third value, how many degrees the camera may lie off, so that a part turned a quarter round cannot pass
 - `flat`: stickers and print, with test points on and beside them
 - `moving`: buttons, wheels, levers: `{"name", "at": [x, y, z]}`, in metres
 - `tucked`: a strap or strip that really lies in a groove, `{"at", "within", "why"}`

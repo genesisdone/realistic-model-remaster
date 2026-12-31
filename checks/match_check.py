@@ -234,7 +234,7 @@ def plan(J,root='.'):
  return out,n
 def seen_from(poses,q,least=.86):
  "Where the camera of the part's own photo stood, off proof/pose.json; None when the outline did not fit well enough."
- v=poses.get(q['part'],{}).get('views',{}).get(Path((q.get('match') or {}).get('photo','')).stem);f=np.asarray(q['match']['front'],float);return v if v and v['iou']>=least and f@np.asarray(v['front'])>.35*np.linalg.norm(f) else None # an outline can fit just as well from behind: the side has to agree
+ v=poses.get(q['part'],{}).get('views',{}).get(Path((q.get('match') or {}).get('photo','')).stem);f=np.asarray(q['match']['front'],float);return v if v and v['iou']>=least and not v.get('drawn') and f@np.asarray(v['front'])>.35*np.linalg.norm(f) else None # an outline can fit just as well from behind: the side has to agree
 def closer(E,T,N,own,l,m,view):
  "A step of 2 mm between two small pieces is lost in a picture of a part 700 mm long (one point = 2.7 mm, measured 5.4 for a true 2.2): such a pair is looked at again in a picture round its smaller piece."
  if E.h<=1:return E
