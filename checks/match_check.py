@@ -11,6 +11,8 @@ Every part has its OWN photo: one that shows this part alone (a parts shop, a te
  Every own_photo says "alone": true (this part by itself, off the machine; "laid_out": true when it lies loose beside other loose parts on one picture) or false (a crop of the thing put together).
  Only when nobody shows it alone, a close crop of the built-in part: {"alone": false, "crop_of": "photo", "box": [x0, y0, x1, y1], "source": "page",
   "searched": [{"where": "address of the shop, parts or repair page opened", "words": "part number or name looked for there", "found": "what it showed instead"}, ...]}: three or more pages of three different sites, one of them under the part's own number.
+ Searching is not enough: a crop is refused until the person the model is for has agreed to it for this very part. Show them what was searched and ask. Then write down the question and their own words, never yours:
+  "agreed": {"asked": "May I use the crop of the whole gun for the slide?", "words": "what they answered", "when": "2026-12-31"}   The gate prints every such part each time it runs.
  This holds for every kind of model: furniture, cars, guns, trees. No two parts may share a picture or a crop.
 A list of features says that a part is there, not that it is right: a grip that stands proud of its frame passes it although the photo shows the two level. So every part is measured off its close-up BEFORE it is shaped, and the finished shape is measured the same way and laid beside the photo.
 In drawings.json, on every part that has pieces:
@@ -156,6 +158,13 @@ def by_hand(J):
  for (a,t),k in same.items():
   if len(k)>1:out.append(f"{', '.join(k[:4])}: one and the same sentence stands under {a} ({t[:40]}): look at every part by itself")
  return out
+def agreed(w,o):
+ "Did the person the model is for agree to do without a photo of this very part? -> what is missing, '' when they did."
+ a=(o or {}).get('agreed')
+ if not isinstance(a,dict):return 'nobody has agreed to do without one: show what was searched and ask (agreed: asked, words, when)'
+ if not re.search(rf"(?<!\w){re.escape(w.lower())}(?!\w)",str(a.get('asked','')).lower()):return 'the question that was asked does not name this part (agreed: asked)'
+ if not str(a.get('words','')).strip():return 'their own words are missing (agreed: words)'
+ return '' if re.fullmatch(r'\d{4}-\d\d-\d\d.*',str(a.get('when',''))) else 'the day they said so is missing (agreed: when)'
 def own_photos(J,root='.'):
  "Every part on its own picture; a crop of a wider one only after looking for it alone."
  out=[];used=[];said={};lone=[];pics=[]
@@ -175,6 +184,8 @@ def own_photos(J,root='.'):
   elif not a:
    ok,why=searched(q)
    if why:out.append(f'{w}: its photo is only a piece of a picture of the whole thing: '+why)
+   no=agreed(w,o)
+   if no:out.append(f'{w}: its photo is only a piece of a picture of the whole thing, and '+no)
    for z in ok:
     t=re.sub(r'\W+',' ',str(z['found'])).strip().lower()
     if said.setdefault(t,w)!=w:out.append(f'{w}: the same words as for {said[t]} stand under searched: look for every part by itself')
@@ -484,10 +495,10 @@ def test():
  for k,M_ in dict(closed=key_('closed'),wide=key_('cut',3.),shallow=key_('cut',1.,1.)).items():assert bad(B(buttons=sl),M_),'button '+k
  M_=key_('cut');sign=(np.concatenate([M_[0],box(-7,7,-3,3,3,3.1)]),np.concatenate([M_[1],np.full(12,'key1mark',dtype=object)]));own=B(buttons=[dict(sl[0],on='key1')]);own['parts'][0]['pieces']=['key1','plate'];assert not [q for q in bad(own,sign) if 'slot' in q],'a sign printed on the button is not its edge'
  assert plan(B())[0] and plan(B(buttons='no'))[0],'a button without a word about its slot'
- U=dict(alone=True,source='https://shop.com/part/123',shows='handle 123, front');sr=lambda w,k='handle 55-12':[dict(where=f'https://{h}/p/{w}',words=k,found=f'{w}: {h} shows only the whole door') for h in('a-parts.com','b-shop.com','c-repair.org')];o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,alone=False,crop_of='car.jpg',box=[0,0,50,50],searched=sr('one'))
+ U=dict(alone=True,source='https://shop.com/part/123',shows='handle 123, front');sr=lambda w,k='handle 55-12':[dict(where=f'https://{h}/p/{w}',words=k,found=f'{w}: {h} shows only the whole door') for h in('a-parts.com','b-shop.com','c-repair.org')];o=lambda *P:own_photos(dict(parts=[dict(part=f'p{i}',pieces=['a'],own_photo=x) if x else dict(part=f'p{i}',pieces=['a']) for i,x in enumerate(P)]));C=dict(U,alone=False,crop_of='car.jpg',box=[0,0,50,50],searched=sr('one'),agreed=dict(asked='a crop for p0, p1, p2, p3 and p?',words='yes',when='2026-12-31'))
  assert not o(U,dict(U,shows='lock 456, front'),C,dict(C,box=[60,0,90,50],searched=sr('two')))
  assert not o(dict(U,crop_of='kit.jpg',box=[0,0,50,50],laid_out=True),dict(U,crop_of='kit.jpg',box=[60,0,90,50],laid_out=True));N_=lambda k:own_photos(dict(parts=[dict(part='p',number='55-12',pieces=['a'],own_photo=dict(C,searched=sr('x',k)))]));assert not N_('handle 55-12') and N_('handle')
- L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,searched=[]),),only_words=(dict(C,searched=[],looked=['whole gun from the left','whole gun from above','parts shop']),),one_site=(dict(C,searched=sr('one')[:1]*3),),copied=(C,dict(C,box=[60,0,90,50])),not_alone=(dict(U,crop_of='gun.jpg',box=[0,0,50,50]),dict(U,crop_of='gun.jpg',box=[60,0,90,50])),not_said=({k:v for k,v in U.items() if k!='alone'},),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
+ L=dict(none=(None,),search=(dict(U,source='https://www.google.com/search?q=handle'),),shared=(U,U),same_crop=(C,dict(C,box=[2,1,52,50])),lazy_crop=(dict(C,searched=[]),),only_words=(dict(C,searched=[],looked=['whole gun from the left','whole gun from above','parts shop']),),one_site=(dict(C,searched=sr('one')[:1]*3),),copied=(C,dict(C,box=[60,0,90,50])),not_alone=(dict(U,crop_of='gun.jpg',box=[0,0,50,50]),dict(U,crop_of='gun.jpg',box=[60,0,90,50])),not_said=({k:v for k,v in U.items() if k!='alone'},),not_asked=({k:v for k,v in C.items() if k!='agreed'},),other_part=(dict(C,agreed=dict(C['agreed'],asked='a crop for the wheel?')),),no_words=(dict(C,agreed=dict(C['agreed'],words=' ')),),no_day=(dict(C,agreed=dict(C['agreed'],when='lately')),),no_box=(dict(C,box=[]),),unsaid=(dict(U,shows='x'),),lost=(dict(U,file='nowhere.png'),))
  for k,v in L.items():assert o(*v),k
  strip=dict(parts=[dict(part='moulding strip',pieces=['mould'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='mould',of=['door'],wide=.5,high=.05)],place=[{'on':'mould','in':'door','at':[.26,.5]}]))]);on_=model(door=box(-500,500,-400,400,-5,0),mould=box(-490,10,-20,20,0,8));assert not bad(strip,on_),bad(strip,on_);assert bad(strip,model(door=box(-500,500,-400,400,-5,0),mould=box(-490,300,-20,20,0,8)))
  H_=lambda at=None:dict(parts=[dict(part='ring',pieces=['ring','hole'],match=dict(photo='https://x/y.jpg',front=[0,0,1],size=[dict(on='hole',of=['ring'],wide=.1,high=.1)],**({'place':[{'on':'hole','in':['ring'],'at':at}]} if at else {})))]);rg=lambda x,y:model(ring=box(-50,50,-50,50,-5,0),hole=box(x-5,x+5,y-5,y+5,0,.1))

@@ -12,7 +12,7 @@ Color is 0 to 255 in RGB, the rest 0 to 1. Relief comes from `p.slope(...)`. A s
 
 Do not paint a whole group with one finish called `cast`. A water pump, a compressor and a belt tensioner are all cast aluminium, and no two of them look alike. Go part by part:
 
-1. Open the part's own photo. Say what you see: base tone, tint, how fine the skin is, how it shines, where it is worn, stained or machined.
+1. Open the part's own photo, the one of this part by itself. A finish read off a picture of the whole thing is refused unless the person the model is for agreed to it for this part. Say what you see: base tone, tint, how fine the skin is, how it shines, where it is worn, stained or machined.
 2. Write a finish for this part alone. It may start from a shared one, and must keep what that one draws (grooves, print):
 
         @own('water pump', 'cast')              # the part as named in drawings.json, and the finish it replaces
@@ -23,7 +23,7 @@ Do not paint a whole group with one finish called `cast`. A water pump, a compre
 
    `only='pumpnose'` limits it to some of its pieces.
 3. `python remaster.py part NAME "water pump"` paints that part only, takes its picture alone and lays it beside its photo in `proof/paint`, in about half a minute. The model itself is not touched.
-4. Look at the picture, then read the numbers: how far the color is off, and how busy the skin is on both. Fix and repeat. Go on to the next part only when this one holds.
+4. Look at the picture, then read the numbers: how far the color is off, and how busy the skin is on both. Fix and repeat. Then write in `looks.json` what you compared on the side-by-side picture (`key` as printed, `same`: three things or more, `differs`: what and why); without it the part does not pass. Go on to the next part only when this one holds.
 5. When all parts are done, `python remaster.py paint NAME` paints them together, so that color runs on across seams and all parts share one sheet.
 
 Both ways were tried on the same six engine parts. Painted as a group, the color was off by 18.8 on average and the castings wore lumps like leather. Painted one by one it was 11.8 at the first try, and the lumps were gone. The part picture also showed wrong shapes nobody had noticed on pictures of the whole: when the photo and the part do not show the same thing, fix the shape first.

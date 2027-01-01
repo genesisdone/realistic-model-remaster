@@ -35,6 +35,7 @@ def jobs(f,kind='all'):
    ('nothing skipped','listed_check.py','everything that moves, glows, cushions or plugs is on its list and measured, marks lie whole'),
    ('photo match','match_check.py','every part has its own photo and measures like it: outline, sizes, gaps, what is level, proud or sunk'),
    ('round shapes','form_check.py','cast, forged, moulded and pressed parts are as round as the real ones, not put together from boxes'),
+   ('too simple','relief_check.py',"every edge, step, slope, hollow and rib its photo shows is on the plain grey model too"),
    ('outline','pose_check.py',"every part lies on its photo's outline when it is seen through the photo's own camera"),
    ('texture runs','paint_check.py','every part has its own finish, and it looks like its own photo'))]
   from travel_check import gun

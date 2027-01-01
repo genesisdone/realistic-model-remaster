@@ -45,7 +45,7 @@ def fit_tests(t):
      'sticker on a raised block':('lie flat',(box,label(.001)),dict(flat=mark())),'raised sticker on a sloping top':('lie flat',(tilt(box),tilt(label(.001))),dict(flat=slope)),'sticker with no test points':('test points',(box,label(.0001)),dict(flat=[dict(name='sticker',normal=[0,0,1],points=ring[:3])])),'sticker missing from the case':('nothing under',(box,),dict(flat=[dict(name='sticker',normal=[0,0,1],points=[((1,0,i),(1,0,i)) for i in range(8)])]))}
     for k,(word,parts,spec) in cases.items():
         why=go(*parts,**spec);assert any(word in w for w in why),(k,why);print('Failed as it should:',k,'->',next(w for w in why if word in w))
-    assert go(box,block((0,0,.106),(.02,.02,.006)),loose=[dict(at=[0,0,.106],within=.01,why='hangs on its cord')])==[];assert go(block((0,0,.05),(.1,.1,.1),'z'),hollow=[dict(at=[0,0,.07],within=.09,why='open moulding underneath')])==[]
+    assert go(box,block((0,0,.106),(.02,.02,.006)),loose=[dict(at=[0,0,.106],within=.01,why='hangs on its cord')])==[];assert go(block((0,0,.05),(.1,.1,.1),'z'),hollow=[dict(at=p,within=.02,why='open moulding underneath') for p in([0,0,.1],[.033,.033,.023],[.033,-.033,.023],[-.033,.033,.023],[-.033,-.033,.023])])==[]
     # Moving parts: a wheel standing in a slot cut through a lid, on an axle
     lid=lambda g:[block((sx*(.03+g/2),0,.05),(.04-g,.1,.01)) for sx in(-1,1)] # two halves with a slot between them
     wheel=block((0,0,.05),(.02,.04,.04));axle=block((0,0,.05),(.0215,.004,.004));row=lambda **k:[dict(dict(name='wheel: scroll wheel',at=[0,0,.07]),**k)]

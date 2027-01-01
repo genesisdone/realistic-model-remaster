@@ -12,7 +12,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE))
 from photo import shot
-NEED=('drawings_check.py','detail_check.py','match_check.py','size_check.py','paint_check.py','form_check.py','hidden_check.py') # must be there and know --plan
+NEED=('drawings_check.py','detail_check.py','match_check.py','size_check.py','paint_check.py','form_check.py','hidden_check.py','relief_check.py') # must be there and know --plan
 FILES=('drawings.json','fasteners.json','model.json')
 ELSE={'plan_check.py':'run on plan.json by the gate','finish_check.py':'calls this gate','full_check.py':'run by the gate, sorts everything part by part','light_check.py':'run by the gate on the finished files'}
 PAINTED=('unpainted_check.py','join_check.py','surface_check.py','print_check.py','paint_check.py') # nothing to measure before the paint is on
@@ -33,7 +33,7 @@ def photos(d,J):
  o=set()
  for q in (J or {}).get('parts',[]):
   p=q.get('own_photo') or {};m=q.get('match') if isinstance(q.get('match'),dict) else {}
-  for v in(p.get('crop_of'),p.get('file'),m.get('photo'),*m.get('pose_photos',[])):
+  for v in(p.get('crop_of'),p.get('file'),m.get('photo'),*m.get('pose_photos',[]),(q.get('relief') or {}).get('photo')):
    for f in(Path(str(v)),d/str(v)) if v else ():
     if f.is_file():o.add(f);break
  return sorted(o)
@@ -69,11 +69,12 @@ def sheet(d,J,R):
  except OSError:F=[ImageFont.load_default()]*2
  P=J.get('parts',[]);W,H,n=370,410,5;S=Image.new('RGB',(W*n,H*-(-len(P)//n)+64),(24,25,27));D=ImageDraw.Draw(S);own=0
  for i,q in enumerate(P):
-  x,y=i%n*W,i//n*H+64;o=q.get('own_photo') or {};m=q.get('match') if isinstance(q.get('match'),dict) else {};w=q.get('part','?');bad=[l for k in('match_check','detail_check','size_check','drawings_check','paint_check','form_check','hidden_check') for l in R.get(k,[]) if re.search(rf'(^|[ ,]){re.escape(w)}[:,]',l)]
+  x,y=i%n*W,i//n*H+64;o=q.get('own_photo') or {};m=q.get('match') if isinstance(q.get('match'),dict) else {};w=q.get('part','?');bad=[l for k in('match_check','detail_check','size_check','drawings_check','paint_check','form_check','hidden_check','relief_check') for l in R.get(k,[]) if re.search(rf'(^|[ ,]){re.escape(w)}[:,]',l)]
   f=next((g for v in(o.get('crop_of'),o.get('file'),m.get('photo')) if v for g in(Path(str(v)),d/str(v)) if g.is_file()),None);b=o.get('box') or (m.get('box') if f and Path(str(m.get('photo',''))).name==f.name else None);gone=not q.get('pieces')
   sh=o.get('shown') if isinstance(o.get('shown'),dict) else {};part_seen=sh['share'] if isinstance(sh.get('share'),(int,float)) else 1.
   why=f"not built: {q.get('left_out','no reason given')}" if gone else f"no photo: {m['hidden']}" if m.get('hidden') else f"same as {m['same_as']}" if m.get('same_as') else 'NO PHOTO' if not f else f"THE PHOTO SHOWS ONLY {part_seen:.0%} OF IT" if part_seen<.8 else 'photo of this part alone' if o.get('alone') is True else 'ONLY A PIECE OF A BIGGER PICTURE' if o.get('alone') is False else 'NOT SAID WHETHER IT SHOWS THE PART ALONE'
   c=(110,112,116) if gone else (214,170,60) if m.get('hidden') else (92,176,104) if not bad and (o.get('alone') is True and part_seen>=.8 or m.get('same_as')) else (222,72,62);own+=c==(92,176,104)
+  if o.get('agreed') and not gone:why='agreed: '+str((o.get('agreed') or {}).get('words',''));c=(214,170,60)
   if f and not gone:
    g=Image.fromarray(shot(f)[...,::-1])
    if b and len(b)==4:g=g.crop(tuple(int(v) for v in b))
@@ -107,6 +108,9 @@ def after(d,bare=False):
  return R
 def show(d,R,what,lines=6,say=print):
  bad={k:v for k,v in R.items() if v};say(f"{'GATE OPEN' if not bad else 'GATE CLOSED'} {Path(d).parent.name}/{Path(d).name}, {what}: {len(R)} checks ran, {len(bad)} failed")
+ for q in (load(Path(d)/'drawings.json') or {}).get('parts',[]):
+  a=(q.get('own_photo') or {}).get('agreed')
+  if a:say(f"  without a photo of its own, by agreement: {q.get('part')} ({a.get('when') if isinstance(a,dict) else '?'}: \"{a.get('words') if isinstance(a,dict) else a}\")")
  for k,v in R.items():
   if v:
    say(f'  {k}: {len(v)} open')

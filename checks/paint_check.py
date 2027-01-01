@@ -9,14 +9,16 @@ In drawings.json, on every part that has its own photo:
    px = a spot in the photo that shows only this material: no edge, no print, no hard highlight. One entry for each material one can see. tol = how far the color may be off (Lab), 16 if not given.
    "light": "why this photo is much brighter, darker or tinted than the part really is" allows 30.
    "color": {"photo": "original.png", "px": [x0, y0, x1, y1], "why": "the remake keeps the red of the game's own pad"} reads the color off another picture, when a remake keeps the color of its original on purpose. Skin, shine and wear still come from the real photo.
+ Every spot lies on the part's OWN photo (own_photo). A picture of the whole thing, even a sharp one of a worn example, is refused unless the person the model is for agreed to it for this part (own_photo: agreed, see match_check.py).
+ After each part picture open proof/paint/PART.jpg, photo and part side by side, and write in looks.json {"part": {"key": as printed, "same": [three or more things compared], "differs": [{"what", "why"}]}}. No part passes without it, a new picture asks for a new look, and no two parts get the same words.
  "paint": {"same_as": "other part"} for a mirrored twin, {"hidden": "why no photo can show it"} for the rest.
 color: middle color of the material on the photo and on the part, distance in Lab.   skin: how busy the surface is, everything finer than a sixtieth of the picture. The color is read under an even white sky, the skin under lamps. Lumpier or flatter than the photo by far fails."""
-import sys,json,re
+import sys,json,re,hashlib
 from pathlib import Path
 import numpy as np
 from photo import shot
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from match_check import fits,lst
+from match_check import fits,lst,agreed
 from drawings_check import load
 TOL,WASHED=16.,30.
 def pane(q,T,N):
@@ -36,6 +38,25 @@ def photo(q,root):
   for p in(Path(str(f)),Path(root)/str(f)) if f else ():
    if p.is_file():return p,b
  return None,None
+def alone(q,root):
+ "The part's own photo and its box: what the finish is made from and laid beside."
+ o=q.get('own_photo') or {}
+ for f in(o.get('crop_of'),o.get('file')):
+  for p in(Path(str(f)),Path(root)/str(f)) if f else ():
+   if p.is_file():return p,o.get('box')
+ return photo(q,root)
+def foreign(e,q,root):
+ "Name of the picture a spot is read on, when that is not the part's own photo and nobody agreed to it."
+ o=q.get('own_photo') or {};own={Path(str(v)).name for v in(o.get('crop_of'),o.get('file')) if v};f=Path(str(e['photo'])) if e.get('photo') else photo(q,root)[0]
+ return f.name if f is not None and own and f.name not in own and agreed(q['part'],o) else ''
+def looked(name,key,g,said):
+ "What is missing in the written comparison of one part with its photo."
+ f=f'{name}: look at proof/paint/{slug(name)}.jpg'
+ if (g or {}).get('key')!=key:return [f'{f}, photo and part side by side, and write down what you compared (looks.json, key {key})']
+ S=[str(x).strip().lower() for x in g.get('same',[]) if len(str(x))>11]
+ if len(S)<3 or any(len(str(x.get('why','')))<15 or len(str(x.get('what','')))<8 for x in g.get('differs',[])):return [f'{name}: looks.json needs three things compared, and a reason for every difference left']
+ k=tuple(sorted(S))
+ return [f'{name}: the same words as for {said[k]} stand in looks.json: look at every part by itself'] if said.setdefault(k,name)!=name else []
 def shown(q):return bool(q.get('pieces')) and not (isinstance(q.get('match'),dict) and ('hidden' in q['match'] or 'same_as' in q['match']))
 def read(p):
  import cv2 as cv
@@ -84,7 +105,8 @@ def plan(J,root='.'):
    if 'same_as' in P and P['same_as'] in all_-{w} or len(str(P.get('hidden','')))>24:continue
    out.append(f'{w}: paint: same_as names another part of the list, hidden says why no photo can show it');continue
   for e in P:
-   i,_=seen_on(e,q,root)
+   i,_=seen_on(e,q,root);z=foreign(e,q,root)
+   if z:out.append(f'{w}: the finish of {lst(e.get("on") or ["?"])[0]} is read off {z}, not off the photo of this part by itself')
    if e.get('shine') not in SHINE:out.append(f'{w}: say how {lst(e.get("on") or ["?"])[0]} shines on the photo (shine: {", ".join(SHINE)})')
    if e.get('photo') and i is None:out.append(f'{w}: the photo {Path(str(e["photo"])).name} named for {lst(e.get("on") or ["?"])[0]} is not there');continue
    if not e.get('on') or len(e.get('px',[]))!=4:out.append(f'{w}: paint needs on (its pieces) and px (a spot on the photo)');continue
@@ -145,7 +167,7 @@ def gain(a,b,light=False):
 def sheet(d,q):
  "Photo | the part from the same side | the part turned."
  import cv2 as cv
- f,b=photo(q,d);s=slug(q['part']);I=[read(p) if p and Path(p).is_file() else np.zeros((900,900,3),np.uint8) for p in(f,d/f'proof/paint/{s}_0.png',d/f'proof/paint/{s}_1.png')];I[0]=spot(I[0],b) if b and I[0].any() else I[0];o=np.full((900,2720,3),41,np.uint8)
+ f,b=alone(q,d);s=slug(q['part']);I=[read(p) if p and Path(p).is_file() else np.zeros((900,900,3),np.uint8) for p in(f,d/f'proof/paint/{s}_0.png',d/f'proof/paint/{s}_1.png')];I[0]=spot(I[0],b) if b and I[0].any() else I[0];o=np.full((900,2720,3),41,np.uint8)
  for k,i in enumerate(I):
   r=900/max(i.shape[:2]);i=cv.resize(i,None,fx=r,fy=r,interpolation=cv.INTER_AREA if r<1 else cv.INTER_CUBIC)[:900,:900];y,x=(900-i.shape[0])//2,(900-i.shape[1])//2+k*910;o[y:y+i.shape[0],x:x+i.shape[1]]=i
  cv.imencode('.jpg',o,[cv.IMWRITE_JPEG_QUALITY,90])[1].tofile(str(d/f'proof/paint/{s}.jpg'))
@@ -168,10 +190,13 @@ def lit(m,w):
  "Leaves out what lies in the shade of the part itself (the inside of a bore, the gaps between fins): w is the part in white chalk under an even sky. Keeps all when nothing lies open."
  if w is None:return m
  k=m&(np.asarray(w).mean(2)>=222);return k if k.sum()>max(150,.04*m.sum()) else m
+def load_looks(d):
+ try:return json.loads((Path(d)/'looks.json').read_text(encoding='utf8'))
+ except (OSError,ValueError):return {}
 def run(d,want=()):
  d=Path(d).resolve();J=load(d)
  if not J:return ['no drawings.json: the parts and their photos come first'],0
- out,n=plan(J,d);O=d/'proof/paint';w=[s.lower() for s in want];out=[] if w else out;tone=[]
+ out,n=plan(J,d);O=d/'proof/paint';seen_by=load_looks(d);said={};w=[s.lower() for s in want];out=[] if w else out;tone=[]
  if not(O/'list.npz').is_file():return out+['no pictures of the single parts yet: python remaster.py part NAME all'],n
  g=[*d.glob('game/*_LOD0.glb')]
  z=np.load(O/'list.npz',allow_pickle=True);T,N,o=z['T'],z['N'].astype(str),z['own'];P=[q for q in J['parts'] if q.get('pieces')]
@@ -182,7 +207,9 @@ def run(d,want=()):
    continue
   if not s.is_file():out.append(f'{q["part"]}: no picture of it by itself');continue
   if not w and g and (O/f'{s.stem}_0.png').stat().st_mtime<g[0].stat().st_mtime-1:out.append(f'{q["part"]}: its picture is older than the model');continue
-  sheet(d,q);C=json.loads(s.read_text())
+  sheet(d,q);C=json.loads(s.read_text());h=hashlib.sha256((O/f'{s.stem}_0.png').read_bytes()+(alone(q,d)[0] or s).read_bytes()).hexdigest()[:12];l_=looked(q['part'],h,seen_by.get(q['part']),said)
+  if w:print(f'   {q["part"]}: compare proof/paint/{s.stem}.jpg and write looks.json, key {h}') if l_ else None
+  else:out+=l_
   for e in q['paint']:
    seen=[]
    ph,b=seen_on(e,q,d)
@@ -224,6 +251,11 @@ def test():
   col=lambda **k:plan(J(paint=[dict(on,px=[5,5,90,90],color=dict(dict(photo='b.png',px=[5,5,60,60],why="the remake keeps the red of the game's own pad"),**k))]),t)[0];cv.imwrite(t+'/b.png',tile((40,30,130),5));assert not col() and col(why='red') and col(photo='none.png') and col(px=[5,5,6,6]),'a color taken from the original needs a picture, a spot and a reason'
   h=hue(dict(color=dict(photo='b.png',px=[5,5,60,60])),t);assert np.linalg.norm(look(h)[0]-look(tile((40,30,130),5))[0])<2 and judge('x',dict(on,shine='half gloss'),(look(h)[0],1.),(a[0],1.)),'grey paint fails where the original is red'
   assert not plan(J(paint=[dict(on,photo='a.png',px=[5,5,90,90])]),t)[0] and plan(J(paint=[dict(on,photo='none.png',px=[5,5,90,90])]),t)[0],'a spot may be read on another photo of the part, if that is there'
+ L=dict(key='k',same=['edge wear along the top','fine matt skin','brown dust in the cuts'],differs=[dict(what='pale rim',why='the real one is newer there')]);assert not looked('arm','k',L,{}) and looked('arm','new',L,{}) and looked('arm','k',None,{}) and looked('arm','k',dict(L,same=['ok','good','fine']),{}) and looked('arm','k',dict(L,differs=[dict(what='pale rim',why='')]),{}) and looked('leg','k',L,{tuple(sorted(x.lower() for x in L['same'])):'arm'}),'a part nobody compared with its photo'
+ with tempfile.TemporaryDirectory() as t:
+  for n in('arm.png','whole.png'):cv.imwrite(f'{t}/{n}',tile(grey,5))
+  F=lambda e={},**o:plan(dict(parts=[dict(part='arm',pieces=['arm*'],own_photo=dict(dict(crop_of='arm.png'),**o),match=dict(photo='arm.png'),paint=[dict(dict(on=['arm*'],what='pressure-cast aluminium, fine matt skin',shine='satin metal',px=[5,5,90,90]),**e)])]),t)[0];yes=dict(agreed=dict(asked='May I paint the arm from the whole picture?',words='yes',when='2026-12-31'))
+  assert not F() and F(dict(photo='whole.png')) and not F(dict(photo='whole.png'),**yes) and F(crop_of='whole.png'),'a finish read off a picture of the whole thing'
  sq=np.array([[[0,0,0],[1,0,0],[1,1,0]],[[0,0,0],[1,1,0],[0,1,0]]],float);w2=lambda k,T_:pane(dict(match=dict(front=[.2,.7,1]),paint=[dict(on=['p'],shine=k)]),T_,np.array(['p']*len(T_)));assert w2('gloss',sq)==[0,0,1] and w2('matt',sq) is None and w2('gloss',np.concatenate([sq,sq[:,:,[0,2,1]][:,::-1]])) is None,'a flat shiny face gets a third picture'
  R=lambda r,m:np.uint8(np.full((99,99,3),(m*255,r*255,0)));K=np.ones((99,99),bool);ramp=np.uint8(np.repeat(np.linspace(40,250,99)[:,None],99,1)[...,None]*np.ones(3));flat=np.full((99,99,3),120,np.uint8);s=lambda k,r,m,p:shiny('x',dict(e,shine=k),R(r,m),p,K);assert not s('bright metal',.2,1.,ramp) and s('bright metal',.5,1.,ramp) and s('bright metal',.2,.4,ramp) and s('bright metal',.2,1.,flat) and not s('matt',.7,0.,flat) and s('matt',.2,0.,flat),'polished steel must shine, chalk and black caps on it fail'
  q=lambda x,y,z,s:[[[x,y,z],[x+s,y,z],[x+s,y,z+s]],[[x,y,z],[x+s,y,z+s],[x,y,z+s]]];T=np.array(q(-50,0,-50,100)+q(-20,-10,-20,40),float);N=np.array(['back']*2+['knob']*2);C=dict(at=[0,0,0],x=[1,0,0],y=[0,0,1],z=[0,-1,0],wide=110.)
